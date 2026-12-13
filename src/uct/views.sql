@@ -16,8 +16,10 @@ SELECT
     COALESCE(v.year, 0)                         AS year,
     COALESCE(v.make, v.listed_make)             AS make,
     COALESCE(v.model, v.listed_model)           AS model,
-    LOWER(TRIM(COALESCE(NULLIF(v.trim, ''), v.listed_trim, '')))  AS trim_key,
-    COALESCE(v.drive_type, '')                  AS drive_type,
+    COALESCE(NULLIF(v.trim_key, ''), LOWER(TRIM(COALESCE(v.trim, ''))))  AS trim_key,
+    CASE WHEN v.drive_type IS NULL OR v.drive_type = '' THEN ''
+         WHEN v.drive_type LIKE '%4WD%' OR v.drive_type LIKE '%AWD%' OR v.drive_type LIKE '%4x4%' THEN '4wd/awd'
+         ELSE '2wd' END                         AS drive_type,
     r.price, r.mileage, r.fees, r.price + COALESCE(r.fees, 0) AS all_in_price,
     CASE WHEN r.mileage IS NULL THEN 'unknown'
          WHEN r.mileage < 30000 THEN '0-30k'

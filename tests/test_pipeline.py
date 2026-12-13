@@ -126,3 +126,11 @@ def test_db_dedupe_and_reports(tmp_path: Path):
     paths = report.write_reports(conn, tmp_path / "reports")
     assert (tmp_path / "reports" / "summary.md").read_text().startswith("# Pricing summary")
     assert len(paths) == 5
+
+
+def test_trim_key():
+    from uct.models import trim_key
+    assert trim_key("LT 5 3/4 ft") == "lt" == trim_key("LT")
+    assert trim_key("LT Trail Boss 5 3/4 ft") == "lt trail boss"
+    assert trim_key("XLT SuperCrew 4WD") == "xlt"
+    assert trim_key("EX-L") == "ex l" and trim_key(None) == ""

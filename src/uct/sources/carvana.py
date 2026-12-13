@@ -114,6 +114,9 @@ class CarvanaSource(Source):
             yield ("raw", f"{slug['make']}_{slug['model']}_p{page}", payload)
             inv = unwrap(payload)
             vehicles = inv.get("vehicles") or []
+            if page == 1 and not vehicles:
+                log.warning("carvana: no vehicles for %s %s; check the model name in targets.yaml",
+                            slug["make"], slug["model"])
             new = 0
             for v in vehicles:
                 lst = parse_vehicle(v)

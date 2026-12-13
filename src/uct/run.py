@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -29,6 +30,13 @@ def load_config(path: Path) -> dict:
     stores_path = path.with_name("stores.yaml")
     cfg["stores"] = yaml.safe_load(stores_path.read_text()) if stores_path.exists() else {}
     return cfg
+
+
+def save_sample(source: str, raw: dict) -> None:
+    """Keep one raw record per source in the repo, to check field names after site changes."""
+    out = ROOT / "reports" / "samples"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{source}.json").write_text(json.dumps(raw, indent=2, default=str)[:200_000])
 
 
 def build_sources(names: list[str], cfg: dict):
@@ -99,6 +107,8 @@ def run(args, cfg: dict) -> int:
                                 if not args.no_raw:
                                     dump_raw(raw_dir, name, event[1], event[2])
                             else:
+                                if rows == 0:
+                                    save_sample(name, event[1].raw)
                                 db.save_listing(conn, event[1], run_id, scraped_at)
                                 rows += 1
                         conn.commit()

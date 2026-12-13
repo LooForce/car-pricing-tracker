@@ -6,7 +6,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .models import Listing
+from .models import Listing, trim_key
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;
@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     listed_make    TEXT,
     listed_model   TEXT,
     listed_trim    TEXT,
+    trim_key       TEXT,
     decoded_at     TEXT,
     decode_error   TEXT
 );
@@ -109,11 +110,22 @@ def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns introduced after a database was first created."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(vehicles)")}
+    if "trim_key" not in cols:
+        conn.execute("ALTER TABLE vehicles ADD COLUMN trim_key TEXT")
+        for vin_, t in conn.execute("SELECT vin, listed_trim FROM vehicles").fetchall():
+            conn.execute("UPDATE vehicles SET trim_key=? WHERE vin=?", (trim_key(t), vin_))
+        conn.commit()
+
+
 def connect(path: str | Path) -> sqlite3.Connection:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    _migrate(conn)
     views = Path(__file__).with_name("views.sql")
     if views.exists():
         conn.executescript(views.read_text())
@@ -161,9 +173,10 @@ def _store_id(lst: Listing) -> str:
 def save_listing(conn: sqlite3.Connection, lst: Listing, run_id: int, scraped_at: str) -> int:
     """Upsert vehicle, store and listing, then add this run's price snapshot."""
     conn.execute(
-        """INSERT INTO vehicles (vin, year, listed_make, listed_model, listed_trim)
-           VALUES (?,?,?,?,?) ON CONFLICT(vin) DO NOTHING""",
-        (lst.vin, lst.year, lst.make, lst.model, lst.trim),
+        """INSERT INTO vehicles (vin, year, listed_make, listed_model, listed_trim, trim_key)
+           VALUES (?,?,?,?,?,?) ON CONFLICT(vin) DO UPDATE SET
+             trim_key = COALESCE(NULLIF(vehicles.trim_key, ''), excluded.trim_key)""",
+        (lst.vin, lst.year, lst.make, lst.model, lst.trim, trim_key(lst.trim)),
     )
     store_id = _store_id(lst)
     conn.execute(

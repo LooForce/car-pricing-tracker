@@ -8,7 +8,7 @@ popularity_source: "Placeholder starting list; replace with a cited 2025-2026 us
 years: [2019, 2021, 2023]
 
 models:
-  - {make: Ford,      model: F-150,          carmax: {make: ford, model: f150},          carvana: {make: Ford, model: F150},           carscom: {make: ford, model: ford-f_150}}
+  - {make: Ford,      model: F-150,          carmax: {make: ford, model: f150},          carvana: {make: Ford, model: F-150},           carscom: {make: ford, model: ford-f_150}}
   - {make: Chevrolet, model: Silverado 1500, carmax: {make: chevrolet, model: silverado-1500}, carvana: {make: Chevrolet, model: Silverado 1500}, carscom: {make: chevrolet, model: chevrolet-silverado_1500}}
   - {make: Toyota,    model: RAV4,           carmax: {make: toyota, model: rav4},        carvana: {make: Toyota, model: RAV4},         carscom: {make: toyota, model: toyota-rav4}}
   - {make: Honda,     model: CR-V,           carmax: {make: honda, model: cr-v},         carvana: {make: Honda, model: CR-V},          carscom: {make: honda, model: honda-cr_v}}

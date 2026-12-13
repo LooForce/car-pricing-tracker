@@ -30,6 +30,22 @@ def vin_checksum_ok(vin: str) -> bool:
     return vin[8] == ("X" if check == 10 else str(check))
 
 
+_TRIM_NOISE = re.compile(
+    r"\b(\d+(\s+\d/\d)?\s*ft|crew\s*cab|double\s*cab|regular\s*cab|extended\s*cab|"
+    r"supercrew|supercab|quad\s*cab|access\s*cab|king\s*cab|cab|pickup|sedan|hatchback|"
+    r"coupe|suv|4d|2d|4dr|2dr|awd|4wd|fwd|rwd|2wd|4x4|4x2|\d\.\dl?|v6|v8|i4|turbo|hybrid)\b",
+    re.I,
+)
+
+
+def trim_key(trim: str | None) -> str:
+    """Comparable trim: 'LT 5 3/4 ft' and 'LT' both become 'lt'; 'LT Trail Boss' stays distinct."""
+    if not trim:
+        return ""
+    t = _TRIM_NOISE.sub(" ", trim.replace("-", " "))
+    return " ".join(t.lower().split())
+
+
 def to_int(value: Any) -> int | None:
     """Parse prices and mileages like '$24,998', '24998.0' or 24998 into an int."""
     if value is None or isinstance(value, bool):

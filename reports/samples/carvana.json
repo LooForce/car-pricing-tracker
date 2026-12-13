@@ -1,0 +1,355 @@
+{
+  "stockNumber": 3006679809,
+  "vehicleId": 4797972,
+  "make": "Ford",
+  "parentModel": "F-150",
+  "model": "F150 SuperCrew Cab",
+  "trim": "XL 5 1/2 ft",
+  "kbbTrim": "XL Pickup 4D 5 1/2 ft",
+  "color": "Black",
+  "interiorColor": "Gray",
+  "bodyStyle": "Pickup",
+  "mileage": 31630,
+  "milesPerGallon": 20,
+  "fuelType": "Gas",
+  "price": {
+    "total": 32990.0,
+    "totalDiscountAmount": 0.0,
+    "transportCost": 0.0,
+    "pricingErrorMessage": "",
+    "totalTaxes": 0.0,
+    "totalFees": 0.0,
+    "kbbValue": 36640.0,
+    "feesMinusShipping": 0.0,
+    "incentivizedPrice": 32990.0,
+    "msrp": 48690.0,
+    "marketAdjustment": -15700.0,
+    "incentives": [],
+    "marketplaceIncentives": [],
+    "appliedIncentives": [],
+    "additionalIncentives": []
+  },
+  "year": 2023,
+  "seatingCapacity": 6,
+  "imageUrl": "/3006679809/post-large/normalized/zoomcrop/3006679809-edc-02.jpg?v=2026.12.13_22.13.12",
+  "standardizedHero": "https://vexgateway.fastly.carvana.io/3006679809/standardizedHero.jpg?v=1797016993.131",
+  "jellyBeanDesktopUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2023_FORD_F150%20SUPERCREW%20CAB_XL%20PICKUP%204D%205%201/2%20FT_BLACK_YZ_stock_1_desktop.png?v=1793821783.013",
+  "jellyBeanMobileUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2023_FORD_F150%20SUPERCREW%20CAB_XL%20PICKUP%204D%205%201/2%20FT_BLACK_YZ_stock_1_mobile.png?v=1793821783.013",
+  "textlessUrl": "https://vexgateway.fastly.carvana.io/3006679809/hero-no-letters.jpg",
+  "passengerSeatImageUrl": "https://vexgateway.fastly.carvana.io/vex-7638561/details/feature-262983375.jpg?v=1792598459.516",
+  "entireDashImageUrl": "https://vexgateway.fastly.carvana.io/vex-7638561/details/feature-262983378.jpg?v=1792598459.516",
+  "infotainmentImageUrl": "https://vexgateway.fastly.carvana.io/vex-7638561/details/feature-262983391.jpg?v=1792598459.516",
+  "steeringImageUrl": "https://vexgateway.fastly.carvana.io/vex-7638561/details/feature-262983380.jpg?v=1792598459.516",
+  "backSeatImageUrl": "https://vexgateway.fastly.carvana.io/vex-7638561/details/feature-262983376.jpg?v=1792598459.516",
+  "trunkImageUrl": "https://vexgateway.fastly.carvana.io/vex-7638561/details/feature-262983382.jpg?v=1792598459.516",
+  "isOnDemand": false,
+  "isPurchasePending": false,
+  "transportCost": 0,
+  "vehicleInventoryType": 1,
+  "fulfillmentType": 3,
+  "vehicleLockType": 0,
+  "isLockedByCurrentUser": false,
+  "vdpSlug": "2023-ford-f150-supercrew-cab-xl-5-12-ft",
+  "priceUpdateDate": "2026-12-08T14:55:05.666Z",
+  "previousPrice": 33590.0,
+  "locationId": 272,
+  "stockRecallStatusType": 0,
+  "vin": "1FTEW1EP8PKE06817",
+  "vehicleTags": [
+    {
+      "tagId": 103,
+      "tagCategoryId": 1,
+      "tagKey": "RecentPriceDrop",
+      "tagName": "New Price",
+      "tagDescription": "New Price",
+      "tagToolTip": "",
+      "sortOrder": 50,
+      "isResultTileDisplayable": true
+    },
+    {
+      "tagId": 104,
+      "tagCategoryId": 1,
+      "tagKey": "KeepMovingPrice",
+      "tagName": "Great Deal",
+      "tagDescription": "This vehicle is priced $3,650 lower than Kelley Blue Book\u00ae Typical Listing Price.<br><br>* Savings amount based on the difference between Kelley Blue Book\u00ae Typical Listing Price and the current Carvana listing price, not including tax, title, registration, or delivery charges. Savings amounts are updated daily.",
+      "tagToolTip": "",
+      "sortOrder": 700,
+      "isResultTileDisplayable": true
+    }
+  ],
+  "matchedFilters": {},
+  "missingFilters": {},
+  "storeKey": "None",
+  "stores": [],
+  "vehiclePurchaseType": "Purchasable",
+  "vehicleReservableReasons": [],
+  "splattingVideos": [
+    {
+      "videoName": "srpvideo-swipe",
+      "h264VideoURL": "https://vexgateway.fastly.carvana.io/executions/368898406/GAUSSIAN_RENDERER/srpvideo-swipe.mp4?v=1792602873.939",
+      "h265VideoURL": "https://vexgateway.fastly.carvana.io/executions/368898406/GAUSSIAN_RENDERER/srpvideo-swipe-h265.mp4?v=1792602873.939",
+      "dimensions": {
+        "width": 450,
+        "height": 240
+      },
+      "pauseFrames": [
+        {
+          "start": 0,
+          "end": 0
+        },
+        {
+          "start": 45,
+          "end": 49
+        },
+        {
+          "start": 69,
+          "end": 73
+        },
+        {
+          "start": 111,
+          "end": 115
+        },
+        {
+          "start": 149,
+          "end": 153
+        },
+        {
+          "start": 192,
+          "end": 196
+        },
+        {
+          "start": 235,
+          "end": 239
+        },
+        {
+          "start": 278,
+          "end": 282
+        },
+        {
+          "start": 321,
+          "end": 325
+        },
+        {
+          "start": 364,
+          "end": 368
+        },
+        {
+          "start": 407,
+          "end": 415
+        },
+        {
+          "start": 471,
+          "end": 475
+        },
+        {
+          "start": 531,
+          "end": 539
+        },
+        {
+          "start": 578,
+          "end": 582
+        },
+        {
+          "start": 621,
+          "end": 625
+        },
+        {
+          "start": 664,
+          "end": 668
+        },
+        {
+          "start": 707,
+          "end": 711
+        },
+        {
+          "start": 750,
+          "end": 754
+        },
+        {
+          "start": 793,
+          "end": 797
+        },
+        {
+          "start": 831,
+          "end": 835
+        },
+        {
+          "start": 873,
+          "end": 877
+        },
+        {
+          "start": 897,
+          "end": 901
+        },
+        {
+          "start": 946,
+          "end": 950
+        }
+      ],
+      "thumbnailURL": "https://vexgateway.fastly.carvana.io/executions/368898406/GAUSSIAN_RENDERER/srpvideo-swipe.jpg?v=1792602873.939",
+      "frameCount": 950,
+      "fps": 30.0
+    },
+    {
+      "videoName": "srpvideo-photo-cards",
+      "h264VideoURL": "https://vexgateway.fastly.carvana.io/executions/368898406/GAUSSIAN_RENDERER/srpvideo-photo-cards-h264.mp4?v=1792602873.939",
+      "h265VideoURL": "https://vexgateway.fastly.carvana.io/executions/368898406/GAUSSIAN_RENDERER/srpvideo-photo-cards-h265.mp4?v=1792602873.939",
+      "dimensions": {
+        "width": 450,
+        "height": 240
+      },
+      "pauseFrames": [
+        {
+          "start": 0,
+          "end": 0
+        },
+        {
+          "start": 33,
+          "end": 39
+        },
+        {
+          "start": 66,
+          "end": 72
+        },
+        {
+          "start": 99,
+          "end": 105
+        },
+        {
+          "start": 132,
+          "end": 138
+        },
+        {
+          "start": 165,
+          "end": 171
+        },
+        {
+          "start": 198,
+          "end": 204
+        },
+        {
+          "start": 231,
+          "end": 237
+        },
+        {
+          "start": 263,
+          "end": 269
+        },
+        {
+          "start": 302,
+          "end": 308
+        },
+        {
+          "start": 341,
+          "end": 347
+        },
+        {
+          "start": 373,
+          "end": 379
+        },
+        {
+          "start": 406,
+          "end": 412
+        },
+        {
+          "start": 439,
+          "end": 445
+        },
+        {
+          "start": 472,
+          "end": 478
+        },
+        {
+          "start": 505,
+          "end": 511
+        },
+        {
+          "start": 538,
+          "end": 544
+        },
+        {
+          "start": 571,
+          "end": 577
+        },
+        {
+          "start": 610,
+          "end": 616
+        }
+      ],
+      "thumbnailURL": "https://vexgateway.fastly.carvana.io/executions/368898406/GAUSSIAN_RENDERER/srpvideo-photo-cards.jpg?v=1792602873.939",
+      "frameCount": 616,
+      "fps": 30.0
+    }
+  ],
+  "earliestDaysToDeliveryOrPickupType": "Pickup",
+  "isNewSinceLastVisit": false,
+  "drivingMiles": 13,
+  "score": 3.5026925,
+  "isSprinkle": false,
+  "earliestLocalLocation": {
+    "locationId": 483,
+    "activityType": "unknown"
+  },
+  "analyticsOnlyGetItByDays": 1,
+  "offering": "Used",
+  "luxuryType": "Non-Luxury",
+  "sportType": "Non-Sport",
+  "horsePower": 400,
+  "torque": 400,
+  "overallLength": 231.7,
+  "cargoVolumeFolded": 50.9,
+  "cargoVolumeMax": 50.9,
+  "truckBedVolume": 52.8,
+  "towingCapacity": 14000.0,
+  "remainingWarrantyMonths": 0,
+  "remainingWarrantyMiles": 4100,
+  "remainingDriveTrainWarrantyMonths": 18,
+  "remainingDriveTrainWarrantyMiles": 28100,
+  "factoryUpgrades": {
+    "msrpTotal": 3660.0,
+    "factoryUpgradesMsrp": 3660.0,
+    "packagesAndOptions": [
+      {
+        "name": "2.7L V6 ECOBOOST",
+        "displayName": "2.7L V6 EcoBoost",
+        "msrp": 1285.0,
+        "description": "",
+        "equipmentCategory": "",
+        "equipmentCategoryDisplayName": ""
+      },
+      {
+        "name": "XL CHROME APPEARANCE PACKAGE",
+        "displayName": "XL Chrome Appearance Package",
+        "msrp": 895.0,
+        "description": "17-inch silver painted aluminum wheels, Chrome front and rear bumpers",
+        "equipmentCategory": "",
+        "equipmentCategoryDisplayName": ""
+      },
+      {
+        "name": "BED UTILITY PACKAGE",
+        "displayName": "Bed Utility Package",
+        "msrp": 695.0,
+        "description": "Boxlink, Zone lighting, LED box lighting, Tailgate step with tailgate work surface",
+        "equipmentCategory": "",
+        "equipmentCategoryDisplayName": ""
+      },
+      {
+        "name": "3.55 ELECTRONIC LOCK RR AXLE",
+        "displayName": "3.55 electronic lock RR axle",
+        "msrp": 470.0,
+        "description": "",
+        "equipmentCategory": "",
+        "equipmentCategoryDisplayName": ""
+      },
+      {
+        "name": "CLASS IV TRAILER HITCH",
+        "displayName": "Class IV trailer hitch",
+        "msrp": 315.0,
+        "description": "",
+        "equipmentCategory": "",
+        "equipmentCategoryDisplayName": ""
+      }
+    ]
+  },
+  "marketplaceIncentives": []
+}

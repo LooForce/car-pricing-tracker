@@ -1,0 +1,7 @@
+# Explicit store names (as Cars.com shows them) for dealer groups whose stores don't carry
+# the group's name. Lithia acquires stores and often keeps the local name, so most LAD
+# rooftops need to be listed here. Fill from Lithia's and AutoNation's public store locators.
+#
+# Format: group -> list of exact or partial seller names (case-insensitive substring match).
+AN: []
+LAD: []

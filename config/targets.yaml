@@ -1,0 +1,56 @@
+# What the collector searches for. Edit this file to change scope; no code changes needed.
+#
+# Models: 10 high-volume used nameplates. Years: three points on the depreciation curve
+# (about 2, 4 and 6 years old). Replace with a sourced top-10 list before the final run
+# and note the source in `popularity_source`.
+popularity_source: "Placeholder starting list; replace with a cited 2025-2026 used-sales ranking"
+
+years: [2019, 2021, 2023]
+
+models:
+  - {make: Ford,      model: F-150,          carmax: {make: ford, model: f150},          carvana: {make: Ford, model: F150},           carscom: {make: ford, model: ford-f_150}}
+  - {make: Chevrolet, model: Silverado 1500, carmax: {make: chevrolet, model: silverado-1500}, carvana: {make: Chevrolet, model: Silverado 1500}, carscom: {make: chevrolet, model: chevrolet-silverado_1500}}
+  - {make: Toyota,    model: RAV4,           carmax: {make: toyota, model: rav4},        carvana: {make: Toyota, model: RAV4},         carscom: {make: toyota, model: toyota-rav4}}
+  - {make: Honda,     model: CR-V,           carmax: {make: honda, model: cr-v},         carvana: {make: Honda, model: CR-V},          carscom: {make: honda, model: honda-cr_v}}
+  - {make: Toyota,    model: Camry,          carmax: {make: toyota, model: camry},       carvana: {make: Toyota, model: Camry},        carscom: {make: toyota, model: toyota-camry}}
+  - {make: Honda,     model: Civic,          carmax: {make: honda, model: civic},        carvana: {make: Honda, model: Civic},         carscom: {make: honda, model: honda-civic}}
+  - {make: Toyota,    model: Corolla,        carmax: {make: toyota, model: corolla},     carvana: {make: Toyota, model: Corolla},      carscom: {make: toyota, model: toyota-corolla}}
+  - {make: Nissan,    model: Rogue,          carmax: {make: nissan, model: rogue},       carvana: {make: Nissan, model: Rogue},        carscom: {make: nissan, model: nissan-rogue}}
+  - {make: Jeep,      model: Grand Cherokee, carmax: {make: jeep, model: grand-cherokee}, carvana: {make: Jeep, model: Grand Cherokee}, carscom: {make: jeep, model: jeep-grand_cherokee}}
+  - {make: Chevrolet, model: Equinox,        carmax: {make: chevrolet, model: equinox},  carvana: {make: Chevrolet, model: Equinox},     carscom: {make: chevrolet, model: chevrolet-equinox}}
+
+# Metros where CarMax, AutoNation and Lithia/Driveway all have stores and Carvana delivers.
+# Starting candidates: confirm each against the store locators before the final run.
+markets:
+  - {id: dfw,     name: Dallas-Fort Worth, zip: "75201", radius_mi: 50}
+  - {id: hou,     name: Houston,           zip: "77002", radius_mi: 50}
+  - {id: atl,     name: Atlanta,           zip: "30303", radius_mi: 50}
+  - {id: phx,     name: Phoenix,           zip: "85004", radius_mi: 50}
+  - {id: den,     name: Denver,            zip: "80202", radius_mi: 50}
+  - {id: mia,     name: Miami,             zip: "33131", radius_mi: 50}
+  - {id: orl,     name: Orlando,           zip: "32801", radius_mi: 50}
+  - {id: tpa,     name: Tampa,             zip: "33602", radius_mi: 50}
+  - {id: las,     name: Las Vegas,         zip: "89101", radius_mi: 50}
+  - {id: sea,     name: Seattle,           zip: "98101", radius_mi: 50}
+
+# How a Cars.com seller name is assigned to a public company. Matched case-insensitively
+# against the dealer name; first match wins. Lithia keeps many legacy store names, so
+# `name_contains` is backed by an explicit store list in config/stores.yaml.
+dealer_groups:
+  AN:  {name_contains: ["autonation"]}
+  LAD: {name_contains: ["lithia", "driveway"]}
+  KMX: {name_contains: ["carmax"]}
+  CVNA: {name_contains: ["carvana"]}
+
+# Politeness. One request at a time per site, with this pause between requests.
+throttle_seconds: 4
+max_pages_per_search: 10
+
+# Carvana pages per model (24 cars a page, national inventory).
+carvana_max_pages: 40
+
+# First-party cross-check sources. Fill url_template with a public search URL from the site,
+# using {zip}, {radius}, {make}, {model}. Left empty, the source is skipped.
+cross_check:
+  autonation: {group: AN,  url_template: ""}
+  driveway:   {group: LAD, url_template: ""}

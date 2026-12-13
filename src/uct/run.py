@@ -1,0 +1,169 @@
+"""Command line entry point.
+
+    python -m uct run                     # full daily run: every source, model and market
+    python -m uct run --sources carmax --markets dfw --models 2   # a small test run
+    python -m uct decode                  # decode new VINs with NHTSA vPIC
+    python -m uct report                  # write like-for-like comparison CSVs to reports/
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+import yaml
+
+from . import db, report, vin
+from .db import dump_raw, utcnow
+from .groups import GroupMatcher
+from .http import Blocked, Disallowed, PoliteClient
+
+log = logging.getLogger("uct")
+ROOT = Path(__file__).resolve().parents[2]
+ALL_SOURCES = ["carmax", "carvana", "carscom", "autonation", "driveway"]
+
+
+def load_config(path: Path) -> dict:
+    cfg = yaml.safe_load(path.read_text())
+    stores_path = path.with_name("stores.yaml")
+    cfg["stores"] = yaml.safe_load(stores_path.read_text()) if stores_path.exists() else {}
+    return cfg
+
+
+def build_sources(names: list[str], cfg: dict):
+    """Create the requested sources. Browser sources share one headless Chromium."""
+    throttle = cfg.get("throttle_seconds", 4)
+    max_pages = cfg.get("max_pages_per_search", 10)
+    out, closers, browser = {}, [], None
+
+    def get_browser():
+        nonlocal browser
+        if browser is None:
+            from .sources.browser import BrowserSession
+            browser = BrowserSession(throttle_s=throttle)
+            closers.append(browser.close)
+        return browser
+
+    for name in names:
+        if name == "carmax":
+            from .sources.carmax import CarMaxSource
+            client = PoliteClient(throttle)
+            closers.append(client.close)
+            out[name] = CarMaxSource(client, max_pages)
+        elif name == "carvana":
+            from .sources.carvana import CarvanaSource
+            client = PoliteClient(throttle)
+            closers.append(client.close)
+            out[name] = CarvanaSource(client, max_pages=cfg.get("carvana_max_pages", 40))
+        elif name == "carscom":
+            from .sources.browser import CarsComSource
+            matcher = GroupMatcher(cfg["dealer_groups"], cfg.get("stores"))
+            out[name] = CarsComSource(get_browser(), matcher, max_pages)
+        elif name in ("autonation", "driveway"):
+            spec = (cfg.get("cross_check") or {}).get(name)
+            if not spec or not spec.get("url_template"):
+                log.warning("%s: no url_template in config cross_check; skipping", name)
+                continue
+            from .sources.browser import CaptureSource
+            out[name] = CaptureSource(name, spec["group"], spec["url_template"], get_browser())
+        else:
+            raise SystemExit(f"unknown source {name}")
+    return out, closers
+
+
+def run(args, cfg: dict) -> int:
+    conn = db.connect(args.db)
+    db.seed_targets(conn, cfg)
+    raw_dir = Path(args.raw_dir)
+    markets = [m for m in cfg["markets"] if args.markets in (None, "all") or m["id"] in args.markets.split(",")]
+    models = cfg["models"][: args.models] if args.models else cfg["models"]
+    names = args.sources.split(",") if args.sources else ALL_SOURCES
+    sources, closers = build_sources(names, cfg)
+    total_errors = 0
+    try:
+        for name, src in sources.items():
+            run_id = db.start_run(conn, name)
+            searches = rows = errors = 0
+            notes = []
+            search_markets = markets[:1] if src.national else markets
+            for model_cfg in models:
+                if name not in model_cfg and name in ("carmax", "carvana", "carscom"):
+                    continue
+                for market in search_markets:
+                    searches += 1
+                    scraped_at = utcnow()
+                    try:
+                        for event in src.search(model_cfg, cfg["years"], market):
+                            if event[0] == "raw":
+                                if not args.no_raw:
+                                    dump_raw(raw_dir, name, event[1], event[2])
+                            else:
+                                db.save_listing(conn, event[1], run_id, scraped_at)
+                                rows += 1
+                        conn.commit()
+                    except Disallowed as exc:
+                        errors += 1
+                        notes.append(f"robots.txt disallows {exc}")
+                        log.error("%s: robots.txt disallows %s; stopping this source", name, exc)
+                        break
+                    except Blocked as exc:
+                        errors += 1
+                        notes.append(str(exc))
+                        log.error("%s: blocked (%s); stopping this source for today", name, exc)
+                        break
+                    except Exception as exc:  # noqa: BLE001 - one bad search must not end the run
+                        errors += 1
+                        notes.append(f"{model_cfg['model']}/{market['id']}: {exc!r}"[:300])
+                        log.exception("%s: %s in %s failed", name, model_cfg["model"], market["id"])
+                    log.info("%s: %s %s -> %d rows so far", name, model_cfg["model"], market["id"], rows)
+                else:
+                    continue
+                break  # a Blocked/Disallowed break above ends this source
+            db.finish_run(conn, run_id, searches, rows, errors, "; ".join(notes[:20]))
+            total_errors += errors
+            log.info("%s done: %d searches, %d rows, %d errors", name, searches, rows, errors)
+    finally:
+        for close in closers:
+            try:
+                close()
+            except Exception:  # noqa: BLE001
+                pass
+    if not args.skip_decode:
+        vin.decode_pending(conn)
+    conn.close()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="uct", description="Used car pricing tracker")
+    p.add_argument("--config", default=str(ROOT / "config" / "targets.yaml"))
+    p.add_argument("--db", default=str(ROOT / "data" / "pricing.db"))
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="scrape listings into the database")
+    r.add_argument("--sources", help=f"comma list from {ALL_SOURCES}; default all")
+    r.add_argument("--markets", help="comma list of market ids, or all")
+    r.add_argument("--models", type=int, help="only the first N models (for testing)")
+    r.add_argument("--raw-dir", default=str(ROOT / "data" / "raw"))
+    r.add_argument("--no-raw", action="store_true", help="don't keep raw responses")
+    r.add_argument("--skip-decode", action="store_true")
+    sub.add_parser("decode", help="decode new VINs with NHTSA vPIC")
+    rep = sub.add_parser("report", help="write comparison CSVs")
+    rep.add_argument("--out", default=str(ROOT / "reports"))
+    args = p.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    cfg = load_config(Path(args.config))
+    if args.cmd == "run":
+        return run(args, cfg)
+    conn = db.connect(args.db)
+    if args.cmd == "decode":
+        vin.decode_pending(conn)
+    elif args.cmd == "report":
+        for path in report.write_reports(conn, Path(args.out)):
+            print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

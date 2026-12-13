@@ -1,0 +1,73 @@
+# Car pricing tracker
+
+A daily, VIN-level scrape of used car listings for CarMax (KMX), AutoNation (AN), Lithia/Driveway (LAD) and Carvana (CVNA). It stores the listings in SQLite and compares like-for-like prices across the four groups.
+
+All data comes from public, logged-out listing pages and NHTSA's free vPIC VIN decoder.
+
+## How it works
+
+```
+config/targets.yaml ──► source adapters ──► raw JSON (data/raw, kept 30 days)
+ (models, years,          carmax  (JSON API)            │
+  markets, groups)        carvana (JSON API)            ▼
+                          carscom (headless browser) ► SQLite data/pricing.db ──► reports/*.csv
+                          autonation / driveway        ▲   vehicles · listings ·
+                          (optional cross-checks)      │   price_snapshots · stores
+                                                  NHTSA vPIC (new VINs only)
+```
+
+| Group | Source | Notes |
+| --- | --- | --- |
+| KMX | `carmax.com/cars/api/search/run` | No-haggle price. `shipping=0` keeps only cars at stores in the radius. robots.txt allows `/cars/api/`, so detail pages are never fetched. |
+| CVNA | `apik.carvana.io/merch/search/api/v2/search` | One national inventory, so each model is searched once and copied into every market for comparison. The delivery fee is stored in `fees` when the payload has one. |
+| AN, LAD | Cars.com search results, by ZIP and radius | Each seller name is matched to a group through `dealer_groups` in `targets.yaml` and `config/stores.yaml`. Lithia keeps many legacy store names, so those stores must be listed in `stores.yaml`. |
+| AN, LAD (cross-check) | autonation.com, driveway.com | Optional. Put a public search URL template under `cross_check` in `targets.yaml`. The source pulls every VIN-plus-price object from the page's JSON and JSON-LD. |
+
+## Data model
+
+- `vehicles` has one row per VIN, with fields decoded by NHTSA vPIC (year, make, model, trim, drivetrain, engine).
+- `listings` has one row per VIN per dealer group. The same car seen on Cars.com and on AutoNation's own site is one listing, and `sources` records both.
+- `price_snapshots` has one row per listing per run. Prices are never overwritten, which gives price-cut and days-on-market history.
+- `stores`, `markets`, `target_models` and `scrape_runs` hold reference data and the run log.
+- `views.sql` defines `v_latest`, `v_latest_by_market`, `v_like_for_like` (price index per group within each cell) and `v_price_history`.
+
+A **like-for-like cell** is year + make + model + trim + drivetrain + market + mileage band (0-30k, 30-60k, 60-90k, 90k+). A cell is kept only when at least two groups compete in it.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python -m playwright install chromium
+export PYTHONPATH=src
+
+python -m uct run --sources carmax --markets dfw --models 1   # small test
+python -m uct run                                             # everything
+python -m uct decode                                          # decode new VINs (run does this too)
+python -m uct report                                          # writes reports/*.csv and summary.md
+python -m pytest -q                                           # offline tests
+```
+
+Outputs in `reports/`:
+
+- `like_for_like.csv`: per cell, each group's count, median price, median miles, and percentage gap to the cell median.
+- `dealer_scorecard.csv`: each group's median gap across cells, and how often it is the cheapest.
+- `price_cuts.csv`: the share of listings with a cut, and the average cut.
+- `coverage.csv`: listings and VINs by group and market.
+
+## Scheduling
+
+- **GitHub Actions**: `.github/workflows/daily.yml` runs daily at 11:15 UTC and commits `data/pricing.db` and `reports/`. You can also start it by hand from the Actions tab, with optional source, market and model filters.
+- **Local**: `scripts/run_daily.sh` runs the same thing from your own machine, and can be scheduled with cron. Use this if a site blocks GitHub's cloud IPs.
+
+## Politeness and compliance
+
+- One request at a time per site, with a 4 to 6 second gap, and one run a day.
+- robots.txt is checked before every request. A disallowed path stops that source.
+- Only logged-out, public pages are read. A 403, a challenge page or repeated 429s stops that source for the day and is logged in `scrape_runs`. The collector does not solve challenges or rotate proxies.
+- Review each site's terms of use before scaled runs.
+
+## Known gaps
+
+- `config/targets.yaml` starts with a placeholder top-10 model list and candidate markets. Replace them with cited sources before the final run.
+- Lithia store names in `config/stores.yaml` must be filled in from Lithia's public store locator.
+- The response fields were taken from public documentation of these endpoints and are covered by offline tests. The first live run confirms them, and a parser fix can be replayed against the saved raw JSON.

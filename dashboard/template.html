@@ -102,7 +102,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=n=>n==null?"":"$"+Math.round(n).toLocaleString("en-US");
 const num=n=>n==null?"":Math.round(n).toLocaleString("en-US");
 const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
-const mktName=r=>r.dealer==="CVNA"?"National (ships)":(D.markets[r.market]||(r.mk.map(m=>D.markets[m]).join(", ")||""));
+const mktName=r=>r.dealer==="CVNA"?($("f-market").value?D.markets[$("f-market").value]+" (delivered)":"All (ships nationally)"):(D.markets[r.market]||(r.mk.map(m=>D.markets[m]).join(", ")||""));
 
 // filter options
 const opt=(id,vals,lab=v=>v)=>{$(id).insertAdjacentHTML("beforeend",vals.map(v=>`<option value="${esc(v)}">${esc(lab(v))}</option>`).join(""))};

@@ -1,0 +1,10 @@
+market_id,year,make,model,trim,drive_type,mileage_band,KMX_n,KMX_median_price,KMX_median_miles,KMX_vs_cell_pct,AN_n,AN_median_price,AN_median_miles,AN_vs_cell_pct,LAD_n,LAD_median_price,LAD_median_miles,LAD_vs_cell_pct,CVNA_n,CVNA_median_price,CVNA_median_miles,CVNA_vs_cell_pct
+dfw,2021,Chevrolet,Silverado,custom,4x2,60-90k,1,27998,86433,4.5,0,,,,0,,,,15,25590,75427,-4.5
+dfw,2021,Chevrolet,Silverado,rst,4WD/4-Wheel Drive/4x4,30-60k,1,36998,51350,3.8,0,,,,0,,,,12,34290,46218,-3.8
+dfw,2021,Chevrolet,Silverado,rst,4x2,30-60k,1,34998,49561,4.5,0,,,,0,,,,3,31990,51336,-4.5
+dfw,2021,Chevrolet,Silverado,trail boss - lt,4WD/4-Wheel Drive/4x4,60-90k,1,36998,86090,4.8,0,,,,0,,,,5,33590,72301,-4.8
+dfw,2021,Chevrolet,Silverado,trail boss custom,4WD/4-Wheel Drive/4x4,60-90k,1,30998,77084,-1.6,0,,,,0,,,,8,31990,66398,1.6
+dfw,2023,Chevrolet,Silverado,custom,4WD/4-Wheel Drive/4x4,60-90k,1,30998,65555,4.0,0,,,,0,,,,5,28590,73676,-4.0
+dfw,2023,Chevrolet,Silverado,lt,4WD/4-Wheel Drive/4x4,0-30k,1,36998,25574,0.6,0,,,,0,,,,6,36590,24063,-0.6
+dfw,2023,Chevrolet,Silverado,lt,4x2,30-60k,2,35998,39084,8.1,0,,,,0,,,,5,30590,39022,-8.1
+dfw,2023,Chevrolet,Silverado,ltz,4WD/4-Wheel Drive/4x4,30-60k,1,43998,36130,5.3,0,,,,0,,,,5,39590,44338,-5.3

@@ -6,6 +6,7 @@ carry vehicles (17-character VINs). Used to find how a new source delivers its l
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -51,6 +52,10 @@ def probe(url: str) -> dict:
             "json_with_vins": found, "other_json": other[:40],
             "html_head": html[:3000],
         }
+        import gzip
+        OUT.mkdir(parents=True, exist_ok=True)
+        key = urlsplit(url).netloc.replace(".", "_") + "_" + hashlib.md5(url.encode()).hexdigest()[:8]
+        (OUT / f"{key}.html.gz").write_bytes(gzip.compress(html.encode()))
         browser.close()
     return result
 
@@ -59,7 +64,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for url in sys.argv[1:]:
         res = probe(url)
-        name = urlsplit(url).netloc.replace(".", "_") + "_" + str(abs(hash(url)) % 10000)
+        name = urlsplit(url).netloc.replace(".", "_") + "_" + hashlib.md5(url.encode()).hexdigest()[:8]
         (OUT / f"{name}.json").write_text(json.dumps(res, indent=2))
         print(url, "->", res["status"], res["title"], "| html VINs:", res["html_vins"],
               "| JSON calls with VINs:", [(e["method"], e["url"][:150], e["vins"]) for e in res["json_with_vins"]])

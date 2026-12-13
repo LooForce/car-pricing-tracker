@@ -45,7 +45,10 @@ def build_payload(zip5: str, page: int, filters: dict, cookie_id: str, session_i
 
 
 def _fee(v: dict) -> int | None:
-    """Delivery or shipping fee, if the vehicle payload carries one under any likely key."""
+    """Delivery or shipping fee. Carvana reports it as price.transportCost for the search ZIP."""
+    price = v.get("price")
+    if isinstance(price, dict) and price.get("transportCost") is not None:
+        return to_int(price["transportCost"])
     for container in (v, v.get("price") or {}, v.get("delivery") or {}):
         if not isinstance(container, dict):
             continue

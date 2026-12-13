@@ -57,7 +57,7 @@ def test_carmax_parse_and_facets():
 def test_carvana_parse():
     payload = {"inventory": {"pagination": {"totalMatchedPages": 1}, "vehicles": [
         {"vehicleId": 3456789, "vin": VIN_B, "year": 2022, "make": "Honda", "model": "Civic",
-         "trim": "EX", "mileage": 28000, "price": {"total": 24590, "shippingFee": 490}}]}}
+         "trim": "EX", "mileage": 28000, "price": {"total": 24590, "transportCost": 490}}]}}
     lst = parse_vehicle(unwrap(payload)["vehicles"][0])
     assert (lst.price, lst.fees, lst.dealer_group) == (24590, 490, "CVNA")
 

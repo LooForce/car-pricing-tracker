@@ -22,9 +22,9 @@ from .http import Blocked, Disallowed, PoliteClient
 
 log = logging.getLogger("uct")
 ROOT = Path(__file__).resolve().parents[2]
-ALL_SOURCES = ["carmax", "carvana", "carscom", "autonation", "driveway"]
+ALL_SOURCES = ["carmax", "carvana", "driveway", "capitalone", "carscom", "autonation"]
 # Cars.com and autonation.com block automated browsers, so the default run skips them.
-DEFAULT_SOURCES = ["carmax", "carvana", "driveway"]
+DEFAULT_SOURCES = ["carmax", "carvana", "driveway", "capitalone"]
 
 
 def load_config(path: Path) -> dict:
@@ -73,6 +73,11 @@ def build_sources(names: list[str], cfg: dict):
         elif name == "driveway":
             from .sources.driveway import DrivewaySource
             out[name] = DrivewaySource(get_browser(), max_pages=cfg.get("driveway_max_pages", 40))
+        elif name == "capitalone":
+            from .sources.capitalone import CapitalOneSource
+            matcher = GroupMatcher(cfg["dealer_groups"], cfg.get("stores"))
+            out[name] = CapitalOneSource(get_browser(), matcher, cfg.get("capitalone_max_pages", 8),
+                                         cfg.get("capitalone_keep_other_dealers", False))
         elif name == "autonation":
             spec = (cfg.get("cross_check") or {}).get(name)
             if not spec or not spec.get("url_template"):

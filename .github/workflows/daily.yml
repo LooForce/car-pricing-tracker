@@ -25,7 +25,7 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 340   # GitHub-hosted jobs can run up to 6 hours; a full run is about 3
     steps:
       - uses: actions/checkout@v4
 

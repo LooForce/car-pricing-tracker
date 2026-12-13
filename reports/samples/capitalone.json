@@ -1,0 +1,127 @@
+{
+  "cabStyle": "Crew Cab",
+  "checkAvailabilityEnabled": true,
+  "city": "Arlington",
+  "daysInInventory": 2,
+  "dealerAdvertisedPrice": 26216,
+  "dealershipDistance": "20.617662448276505",
+  "dealershipId": "9324",
+  "dealershipName": "Autonation Ford Arlington",
+  "disclosures": [
+    {
+      "disclosureDescription": "Dealer advertised price is the price given by the dealer. It may exclude charges such as tax, title and license fees, or other governmental fees. This price can change, so you should check with the dealer.",
+      "disclosureName": "dealerAdvertisedPrice"
+    }
+  ],
+  "driveTrain": "4WD",
+  "eligibleLenders": [
+    {
+      "lenderId": "23a14478-5080-488a-ba91-b11ba33a4c2e",
+      "lenderName": ""
+    },
+    {
+      "lenderId": "3ff0d4e4-6401-440c-af38-4ebb765f9c7f",
+      "lenderName": ""
+    },
+    {
+      "lenderId": "4103e67b-461f-4128-b016-6d66456315e4",
+      "lenderName": ""
+    },
+    {
+      "lenderId": "86c64e83-3e97-49db-ad61-d7d751055e7d",
+      "lenderName": ""
+    },
+    {
+      "lenderId": "COF",
+      "lenderName": ""
+    }
+  ],
+  "engine": "8 Cyl",
+  "exteriorColorDetails": {
+    "brandColor": "Agate Black Metallic",
+    "brandColorCode": "UM",
+    "color": "Black",
+    "rgb": "0A0A0C"
+  },
+  "fuelType": "Flexible-Fuel",
+  "imageUrls": [
+    "https://autoimage.capitalone.com/dealer/2019-Ford-F-150-XL-1FTEW1E55KFA95847-AutoNationFeed_1FTEW1E55KFA95847_2843-54e54fdc65739982749a1ee6dc199ad69645b4b17e92c65076183386783f0eba.jpg?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/evox/2019-Ford-F-150-XLT-UM-13233_cc2400_032_UM-D1.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/evox/2019-Ford-F-150-XLT-UM-13233_cc2400_001_UM-D1.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/evox/2019-Ford-F-150-XLT-UM-13233_cc2400_014_UM-D1.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110055_2100_11.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110058_2100_18.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110063_2100_44.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110062_2100_43.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110057_2100_13.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110061_2100_28.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110059_2100_24.png?width=640&height=480",
+    "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110060_2100_25.png?width=640&height=480"
+  ],
+  "interiorColorDetails": {
+    "brandColor": "Black",
+    "brandColorCode": "9B",
+    "color": "Black",
+    "rgb": "0A0A0C"
+  },
+  "isMsrpDisplayRequired": false,
+  "isNewInventory": true,
+  "isPartnerDealership": true,
+  "isPaidANLPDealership": false,
+  "isFeaturedDealership": false,
+  "keyFeatures": [
+    "Crew Cab",
+    "Tow Hitch",
+    "Heated Seats",
+    "Leather Seats",
+    "Sunroof",
+    "Rear View Camera",
+    "Bluetooth",
+    "Blind Spot Monitor",
+    "Cooled Seats"
+  ],
+  "make": "Ford",
+  "mileage": 142135,
+  "model": "F-150",
+  "mpgCity": 16,
+  "mpgHighway": 22,
+  "recommendedScore": 9.25735855102539,
+  "recommendedScoreVariant1": 9.25735855102539,
+  "recommendedScoreVariant2": 0.30027392506599426,
+  "recommendedScoreAttractive": 0.20962186115214182,
+  "recommendedScoreIntrinsic": -0.16674869266386674,
+  "stateCode": "TX",
+  "stockNumber": "KFA95847",
+  "styleId": "403564",
+  "trim": "Platinum",
+  "updatedImageUrls": {
+    "comingSoonImageUrl": "https://autoimage.capitalone.com/static/640x480/coming-soon.jpg",
+    "dealerImageUrls": [
+      "https://autoimage.capitalone.com/dealer/2019-Ford-F-150-XL-1FTEW1E55KFA95847-AutoNationFeed_1FTEW1E55KFA95847_2843-54e54fdc65739982749a1ee6dc199ad69645b4b17e92c65076183386783f0eba.jpg?width=640&height=480"
+    ],
+    "processedImageUrls": [
+      "https://autoimage.capitalone.com/dealer/2019-Ford-F-150-XL-1FTEW1E55KFA95847-AutoNationFeed_1FTEW1E55KFA95847_2843-54e54fdc65739982749a1ee6dc199ad69645b4b17e92c65076183386783f0eba-bg_1.jpg?width=640&height=480",
+      "https://autoimage.capitalone.com/dealer/2019-Ford-F-150-XL-1FTEW1E55KFA95847-AutoNationFeed_1FTEW1E55KFA95847_2843-54e54fdc65739982749a1ee6dc199ad69645b4b17e92c65076183386783f0eba-bg_2.jpg?width=640&height=480",
+      "https://autoimage.capitalone.com/dealer/2019-Ford-F-150-XL-1FTEW1E55KFA95847-AutoNationFeed_1FTEW1E55KFA95847_2843-54e54fdc65739982749a1ee6dc199ad69645b4b17e92c65076183386783f0eba-bg_3.jpg?width=640&height=480"
+    ],
+    "stockImageUrls": [
+      "https://autoimage.capitalone.com/stock-media/evox/2019-Ford-F-150-XLT-UM-13233_cc2400_032_UM-D1.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/evox/2019-Ford-F-150-XLT-UM-13233_cc2400_001_UM-D1.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/evox/2019-Ford-F-150-XLT-UM-13233_cc2400_014_UM-D1.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110055_2100_11.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110058_2100_18.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110063_2100_44.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110062_2100_43.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110057_2100_13.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110061_2100_28.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110059_2100_24.png?width=640&height=480",
+      "https://autoimage.capitalone.com/stock-media/chrome/2019-Ford-F-150-Platinum-2019FOT110060_2100_25.png?width=640&height=480"
+    ]
+  },
+  "vehicleCondition": "USED",
+  "vin": "1FTEW1E55KFA95847",
+  "vinEnc": "yk4s%5k%uu74vnu6lf5wp11",
+  "year": "2019",
+  "inventoryPrice": 26216,
+  "inventoryPricingTransparency": "ALL_FEES_INCLUDED"
+}

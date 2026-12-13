@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Used car pricing database</title>
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mute:light-dark(#5d5d58,#a6a6a0);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#e4e4e0,#33332f);--hi:#ffe600;--hiink:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:20px max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0 0 6px;font-weight:600}
+header p{margin:0;color:var(--mute)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 32px}
+.figs div{display:grid}
+.figs b{font-size:26px;font-weight:600;line-height:1.1}
+.figs span{color:var(--mute);font-size:13px}
+.ctl{background:var(--plane);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,input[type=search]{font:inherit;font-size:16px;min-height:40px;padding:6px 8px;border:1px solid transparent;border-radius:4px;background:var(--bg);color:var(--ink)}
+input[type=search]{width:min(220px,100%)}
+.chk{display:flex;gap:6px;align-items:center;min-height:40px;font-size:15px;color:var(--ink)}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:40px;padding:6px 14px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-bottom:8px}
+.bar p{margin:0;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.scroll{overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none;position:sticky;top:0;background:var(--bg)}
+th[data-s]::after{content:" " attr(data-s)}
+td.n,th.n{text-align:right}
+td.best{background:var(--hi);color:var(--hiink);font-weight:600}
+td small{color:var(--mute)}td.best small{color:#444}
+a{color:inherit}
+.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:12px}
+.pg span{color:var(--mute)}
+#msg{min-height:1.5em;color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:4px 0 0}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Used car pricing database</h1>
+    <p id="upd">KMX, AN, LAD and CVNA listings for 10 popular models in 10 overlapping markets</p>
+  </div>
+  <div class="figs" id="figs"></div>
+</header>
+
+<form class="band ctl" id="f" onsubmit="return false">
+  <label>Dealer<select id="f-dealer"><option value="">All dealers</option></select></label>
+  <label>Market<select id="f-market"><option value="">All markets</option></select></label>
+  <label>Model<select id="f-model"><option value="">All models</option></select></label>
+  <label>Year<select id="f-year"><option value="">All years</option></select></label>
+  <label>Mileage<select id="f-band"><option value="">Any mileage</option></select></label>
+  <label>Search<input type="search" id="f-q" placeholder="Trim, store or VIN"></label>
+  <button type="button" id="reset">Reset</button>
+</form>
+
+<main class="band">
+  <div class="bar">
+    <div class="seg" role="tablist">
+      <button type="button" id="v-list" class="on">Listings</button>
+      <button type="button" id="v-cmp">Compare dealers</button>
+    </div>
+    <label class="chk" id="only2wrap" hidden><input type="checkbox" id="only2" checked> Only cars two or more dealers sell</label>
+    <div class="acts">
+      <button type="button" id="dl">Download CSV</button>
+      <button type="button" id="dlall">Download all listings</button>
+    </div>
+  </div>
+  <p id="count"></p>
+  <div id="msg" role="status"></div>
+  <div class="scroll"><table id="t"><thead></thead><tbody></tbody></table></div>
+  <div class="pg"><button type="button" id="prev">Previous</button><span id="pgn"></span><button type="button" id="next">Next</button></div>
+  <p class="note" id="cmpnote" hidden>Each row is one like-for-like car: same year, model, trim, drivetrain and mileage band. Cells show the median listed price and the number of listings; the cheapest dealer is highlighted. Carvana ships nationally, so its cars count in every market.</p>
+</main>
+
+<script>
+{
+const D=/*__DATA__*/null;
+const C=D.cols, ix=Object.fromEntries(C.map((c,i)=>[c,i]));
+const NAMES={KMX:"CarMax",AN:"AutoNation",LAD:"Lithia",CVNA:"Carvana"};
+const DEALERS=["KMX","AN","LAD","CVNA"];
+const BANDS=["0-30k","30-60k","60-90k","90k+","unknown"];
+const rows=D.rows.map(r=>Object.fromEntries(C.map((c,i)=>[c,r[i]])));
+for(const r of rows){r.mk=D.mk[r.id]||(r.market?[r.market]:[]);r.carModel=r.make+" "+r.model}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const money=n=>n==null?"":"$"+Math.round(n).toLocaleString("en-US");
+const num=n=>n==null?"":Math.round(n).toLocaleString("en-US");
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const mktName=r=>r.dealer==="CVNA"?"National (ships)":(D.markets[r.market]||(r.mk.map(m=>D.markets[m]).join(", ")||""));
+
+// filter options
+const opt=(id,vals,lab=v=>v)=>{$(id).insertAdjacentHTML("beforeend",vals.map(v=>`<option value="${esc(v)}">${esc(lab(v))}</option>`).join(""))};
+opt("f-dealer",DEALERS,d=>`${NAMES[d]} (${d})`);
+opt("f-market",Object.keys(D.markets),m=>D.markets[m]);
+opt("f-model",[...new Set(rows.map(r=>r.carModel))].sort());
+opt("f-year",[...new Set(rows.map(r=>r.year))].sort());
+opt("f-band",BANDS);
+
+// headline figures
+const upd=D.updated?new Date(D.updated):null;
+if(upd)$("upd").textContent+=". Prices as of "+upd.toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})+".";
+const present=DEALERS.filter(d=>rows.some(r=>r.dealer===d));
+$("figs").innerHTML=[[num(rows.length),"listings"],[num(new Set(rows.map(r=>r.vin)).size),"unique VINs"],
+  [present.length+" of 4","dealers with data"],[Object.keys(D.markets).length,"markets"]]
+  .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+// state
+const st={view:"list",page:0,sort:{list:["price",1],cmp:["spread",-1]}};
+const PER=100;
+const F=()=>({dealer:$("f-dealer").value,market:$("f-market").value,model:$("f-model").value,year:$("f-year").value,band:$("f-band").value,q:$("f-q").value.trim().toLowerCase()});
+function filtered(){
+  const f=F();
+  return rows.filter(r=>(!f.dealer||r.dealer===f.dealer)&&(!f.market||r.mk.includes(f.market))&&(!f.model||r.carModel===f.model)
+    &&(!f.year||String(r.year)===f.year)&&(!f.band||r.band===f.band)
+    &&(!f.q||[r.trim,r.store,r.vin,r.state].join(" ").toLowerCase().includes(f.q)));
+}
+
+// listings view
+const LCOLS=[["dealer","Dealer"],["market","Market"],["store","Store"],["year","Year",1],["make","Make"],["model","Model"],["trim","Trim"],["drive","Drive"],
+  ["mileage","Miles",1],["price","Price",1],["fees","Fees",1],["all_in","All-in",1],["first_seen","First seen"],["vin","VIN"]];
+const listCsvCols=["dealer","market","store","state","year","make","model","trim","drive","mileage","band","price","fees","all_in","first_seen","last_seen","vin","url"];
+
+// compare view
+function compare(list){
+  const g=new Map();
+  for(const r of list){const k=[r.year,r.make,r.model,r.trim||"",r.drive||"",r.band].join("|");
+    if(!g.has(k))g.set(k,{year:r.year,make:r.make,model:r.model,trim:r.trim||"",drive:r.drive||"",band:r.band,by:{}});
+    (g.get(k).by[r.dealer]??=[]).push(r.price)}
+  const out=[];
+  for(const x of g.values()){
+    const ds=Object.keys(x.by);x.n=ds.reduce((s,d)=>s+x.by[d].length,0);x.dealers=ds.length;
+    for(const d of ds)x[d]=median(x.by[d]);
+    const meds=ds.map(d=>x[d]);x.best=ds.length>1?ds[meds.indexOf(Math.min(...meds))]:"";
+    x.spread=ds.length>1?(Math.max(...meds)/Math.min(...meds)-1)*100:null;out.push(x)}
+  return out.filter(x=>!$("only2").checked||x.dealers>1);
+}
+const cmpCols=()=>[["year","Year",1],["make","Make"],["model","Model"],["trim","Trim"],["drive","Drive"],["band","Miles"],
+  ...present.map(d=>[d,NAMES[d],1]),["best","Cheapest"],["spread","Gap",1]];
+
+function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
+  if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;
+  return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y)))*dir})}
+
+let current=[];
+function render(){
+  const list=filtered(),cmp=st.view==="cmp";
+  const cols=cmp?cmpCols():LCOLS, s=st.sort[st.view];
+  current=sorted(cmp?compare(list):list,s);
+  const pages=Math.max(1,Math.ceil(current.length/PER));st.page=Math.min(st.page,pages-1);
+  $("t").tHead.innerHTML="<tr>"+cols.map(([k,l,n])=>`<th data-k="${k}" class="${n?"n":""}" ${s[0]===k?`data-s="${s[1]>0?"↑":"↓"}"`:""} tabindex="0">${esc(l)}</th>`).join("")+"</tr>";
+  const slice=current.slice(st.page*PER,st.page*PER+PER);
+  $("t").tBodies[0].innerHTML=slice.map(r=>"<tr>"+(cmp?cmpRow(r):listRow(r))+"</tr>").join("");
+  $("count").textContent=cmp?`${num(current.length)} like-for-like cars from ${num(list.length)} listings`:`${num(current.length)} listings`;
+  $("pgn").textContent=`Page ${st.page+1} of ${pages}`;$("prev").disabled=st.page===0;$("next").disabled=st.page>=pages-1;
+  $("only2wrap").hidden=!cmp;$("cmpnote").hidden=!cmp;
+  $("v-list").classList.toggle("on",!cmp);$("v-cmp").classList.toggle("on",cmp);
+}
+function listRow(r){
+  const vin=r.url&&/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.vin)}</a>`:esc(r.vin);
+  return `<td>${esc(r.dealer)}</td><td>${esc(mktName(r))}</td><td>${esc(r.store)}</td><td class="n">${esc(r.year)}</td><td>${esc(r.make)}</td><td>${esc(r.model)}</td><td>${esc(r.trim)}</td><td>${esc(r.drive)}</td>`+
+  `<td class="n">${num(r.mileage)}</td><td class="n">${money(r.price)}</td><td class="n">${money(r.fees)}</td><td class="n">${money(r.all_in)}</td><td>${esc(r.first_seen)}</td><td>${vin}</td>`;
+}
+function cmpRow(x){
+  return `<td class="n">${esc(x.year)}</td><td>${esc(x.make)}</td><td>${esc(x.model)}</td><td>${esc(x.trim)}</td><td>${esc(x.drive)}</td><td>${esc(x.band)}</td>`+
+  present.map(d=>x[d]==null?"<td></td>":`<td class="n${x.best===d?" best":""}">${money(x[d])} <small>(${x.by[d].length})</small></td>`).join("")+
+  `<td>${esc(x.best)}</td><td class="n">${x.spread==null?"":x.spread.toFixed(1)+"%"}</td>`;
+}
+
+// CSV
+const cell=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csv=(head,data)=>[head.map(cell).join(","),...data.map(r=>r.map(cell).join(","))].join("\n");
+function listCsv(list){return csv(listCsvCols,list.map(r=>listCsvCols.map(k=>k==="market"?mktName(r):r[k])))}
+function cmpCsv(list){const h=["year","make","model","trim","drive","mileage_band",...present.flatMap(d=>[d+"_median_price",d+"_listings"]),"cheapest","gap_pct"];
+  return csv(h,list.map(x=>[x.year,x.make,x.model,x.trim,x.drive,x.band,...present.flatMap(d=>[x[d]==null?"":Math.round(x[d]),x.by[d]?.length??""]),x.best,x.spread==null?"":x.spread.toFixed(1)]))}
+const stamp=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dlns=window.claude?.use?window.claude.use("downloads").catch(()=>null):null;
+async function save(name,text){
+  $("msg").textContent="";
+  try{
+    const ns=dlns?await Promise.race([dlns,new Promise(r=>setTimeout(()=>r(null),4000))]):null;
+    if(ns){await ns.save({filename:name,data:text});$("msg").textContent="Saved "+name;return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;document.body.append(a);a.click();a.remove();
+    $("msg").textContent="Downloaded "+name;
+  }catch(e){
+    if(e?.code==="declined"){$("msg").textContent="Download cancelled.";return}
+    try{await navigator.clipboard.writeText(text);$("msg").textContent="Downloads aren't available here, so the CSV was copied to your clipboard instead."}
+    catch{$("msg").textContent="Downloads aren't available in this view."}
+  }
+}
+
+// events
+for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2"])$(id).addEventListener("change",()=>{st.page=0;render()});
+$("f-q").addEventListener("input",()=>{st.page=0;render()});
+$("reset").addEventListener("click",()=>{$("f").reset();st.page=0;render()});
+$("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
+$("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
+$("prev").addEventListener("click",()=>{st.page--;render()});
+$("next").addEventListener("click",()=>{st.page++;render()});
+const sortBy=th=>{if(!th)return;const k=th.dataset.k,s=st.sort[st.view];st.sort[st.view]=[k,s[0]===k?-s[1]:1];render()};
+$("t").tHead.addEventListener("click",e=>sortBy(e.target.closest("th")));
+$("t").tHead.addEventListener("keydown",e=>{if(e.key==="Enter")sortBy(e.target.closest("th"))});
+$("dl").addEventListener("click",()=>save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
+$("dlall").addEventListener("click",()=>save(`all_listings_${stamp()}.csv`,listCsv(rows)));
+render();
+}
+</script>
+</body>
+</html>

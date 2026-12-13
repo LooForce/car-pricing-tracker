@@ -72,3 +72,7 @@ Outputs in `reports/`:
 - AutoNation has no working public source yet (see the table above).
 - Driveway gives only the store's state, so in states with two markets (TX: Dallas and Houston; FL: Miami, Orlando and Tampa) a Lithia car counts in each of them.
 - The response fields were taken from public documentation of these endpoints and are covered by offline tests. The first live run confirms them, and a parser fix can be replayed against the saved raw JSON.
+
+## Dashboard
+
+`python dashboard/build.py` writes `reports/dashboard.html`, one self-contained page built from the database. Open it in a browser to filter listings by dealer, market, model, year and mileage, compare like-for-like median prices across dealers, and download either view as CSV.

@@ -23,6 +23,8 @@ from .http import Blocked, Disallowed, PoliteClient
 log = logging.getLogger("uct")
 ROOT = Path(__file__).resolve().parents[2]
 ALL_SOURCES = ["carmax", "carvana", "carscom", "autonation", "driveway"]
+# Cars.com and autonation.com block automated browsers, so the default run skips them.
+DEFAULT_SOURCES = ["carmax", "carvana", "driveway"]
 
 
 def load_config(path: Path) -> dict:
@@ -68,7 +70,10 @@ def build_sources(names: list[str], cfg: dict):
             from .sources.browser import CarsComSource
             matcher = GroupMatcher(cfg["dealer_groups"], cfg.get("stores"))
             out[name] = CarsComSource(get_browser(), matcher, max_pages)
-        elif name in ("autonation", "driveway"):
+        elif name == "driveway":
+            from .sources.driveway import DrivewaySource
+            out[name] = DrivewaySource(get_browser(), max_pages=cfg.get("driveway_max_pages", 40))
+        elif name == "autonation":
             spec = (cfg.get("cross_check") or {}).get(name)
             if not spec or not spec.get("url_template"):
                 log.warning("%s: no url_template in config cross_check; skipping", name)
@@ -86,7 +91,7 @@ def run(args, cfg: dict) -> int:
     raw_dir = Path(args.raw_dir)
     markets = [m for m in cfg["markets"] if args.markets in (None, "all") or m["id"] in args.markets.split(",")]
     models = cfg["models"][: args.models] if args.models else cfg["models"]
-    names = args.sources.split(",") if args.sources else ALL_SOURCES
+    names = args.sources.split(",") if args.sources else DEFAULT_SOURCES
     sources, closers = build_sources(names, cfg)
     total_errors = 0
     try:

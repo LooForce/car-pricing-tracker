@@ -134,3 +134,26 @@ def test_trim_key():
     assert trim_key("LT Trail Boss 5 3/4 ft") == "lt trail boss"
     assert trim_key("XLT SuperCrew 4WD") == "xlt"
     assert trim_key("EX-L") == "ex l" and trim_key(None) == ""
+
+
+def test_driveway_parse_and_state_markets(tmp_path):
+    from uct.sources.driveway import parse_vehicle as dw_parse, search_url
+    v = {"vehicleId": "87773195", "vin": VIN_A, "price": 23500.0, "priceWithFees": 23681.0,
+         "mileage": 31000, "year": 2022, "make": "Honda", "model": "Civic", "trim": "EX",
+         "dealership": {"state": "TX"},
+         "image": {"spinUrl": "https://spins.spincar.com/lithiahondaofdallas/2hgfe2f5"}}
+    lst = dw_parse(v)
+    assert (lst.price, lst.fees, lst.store_name, lst.store_state) == (23500, 181, "lithiahondaofdallas", "TX")
+    assert "filters=" in search_url("Honda", "Civic", "75201", "TX", 2)
+
+    conn = db.connect(tmp_path / "d.db")
+    db.seed_targets(conn, {"markets": [{"id": "dfw", "name": "DFW", "zip": "75201", "state": "TX", "radius_mi": 50},
+                                       {"id": "atl", "name": "ATL", "zip": "30303", "state": "GA", "radius_mi": 50}],
+                           "models": [], "years": []})
+    run = db.start_run(conn, "t")
+    t = "2026-12-13T10:00:00+00:00"
+    db.save_listing(conn, lst, run, t)
+    db.save_listing(conn, _listing("carmax", VIN_B, 24000, "KMX", "Plano"), run, t)
+    conn.commit()
+    rows = conn.execute("SELECT dealer_group, market_id FROM v_latest_by_market ORDER BY 1").fetchall()
+    assert [tuple(r) for r in rows] == [("KMX", "dfw"), ("LAD", "dfw")]

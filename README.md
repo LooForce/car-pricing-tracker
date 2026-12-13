@@ -20,8 +20,8 @@ config/targets.yaml ──► source adapters ──► raw JSON (data/raw, kept
 | --- | --- | --- |
 | KMX | `carmax.com/cars/api/search/run` | No-haggle price. `shipping=0` keeps only cars at stores in the radius. robots.txt allows `/cars/api/`, so detail pages are never fetched. |
 | CVNA | `apik.carvana.io/merch/search/api/v2/search` | One national inventory, so each model is searched once and copied into every market for comparison. The delivery fee is stored in `fees` when the payload has one. |
-| AN, LAD | Cars.com search results, by ZIP and radius | Each seller name is matched to a group through `dealer_groups` in `targets.yaml` and `config/stores.yaml`. Lithia keeps many legacy store names, so those stores must be listed in `stores.yaml`. |
-| AN, LAD (cross-check) | autonation.com, driveway.com | Optional. Put a public search URL template under `cross_check` in `targets.yaml`. The source pulls every VIN-plus-price object from the page's JSON and JSON-LD. |
+| LAD | driveway.com results page, loaded in headless Chromium | robots.txt allows `/shop`. The page's own search response is read. Inventory is national, so each car's market comes from its store's state. The store is identified by the dealer slug in the 360-spin image URL. `price` excludes doc fees, and the difference from `priceWithFees` goes in `fees`. |
+| AN | none working yet | autonation.com returns 403 to automated browsers, and its robots.txt disallows search pages. Cars.com, which carries AutoNation stores, shows a bot challenge from both GitHub and a home connection. The Cars.com adapter (`--sources carscom`) is kept in case that changes. |
 
 ## Data model
 
@@ -69,5 +69,6 @@ Outputs in `reports/`:
 ## Known gaps
 
 - `config/targets.yaml` starts with a placeholder top-10 model list and candidate markets. Replace them with cited sources before the final run.
-- Lithia store names in `config/stores.yaml` must be filled in from Lithia's public store locator.
+- AutoNation has no working public source yet (see the table above).
+- Driveway gives only the store's state, so in states with two markets (TX: Dallas and Houston; FL: Miami, Orlando and Tampa) a Lithia car counts in each of them.
 - The response fields were taken from public documentation of these endpoints and are covered by offline tests. The first live run confirms them, and a parser fix can be replayed against the saved raw JSON.

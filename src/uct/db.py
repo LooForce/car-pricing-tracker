@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS markets (
     market_id TEXT PRIMARY KEY,
     name      TEXT NOT NULL,
     zip       TEXT NOT NULL,
-    radius_mi INTEGER NOT NULL
+    radius_mi INTEGER NOT NULL,
+    state     TEXT
 );
 
 CREATE TABLE IF NOT EXISTS target_models (
@@ -112,6 +113,8 @@ def utcnow() -> str:
 
 def _migrate(conn: sqlite3.Connection) -> None:
     """Add columns introduced after a database was first created."""
+    if "state" not in {r[1] for r in conn.execute("PRAGMA table_info(markets)")}:
+        conn.execute("ALTER TABLE markets ADD COLUMN state TEXT")
     cols = {r[1] for r in conn.execute("PRAGMA table_info(vehicles)")}
     if "trim_key" not in cols:
         conn.execute("ALTER TABLE vehicles ADD COLUMN trim_key TEXT")
@@ -135,8 +138,8 @@ def connect(path: str | Path) -> sqlite3.Connection:
 def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
     for m in cfg["markets"]:
         conn.execute(
-            "INSERT OR REPLACE INTO markets VALUES (?,?,?,?)",
-            (m["id"], m["name"], m["zip"], m["radius_mi"]),
+            "INSERT OR REPLACE INTO markets (market_id, name, zip, radius_mi, state) VALUES (?,?,?,?,?)",
+            (m["id"], m["name"], m["zip"], m["radius_mi"], m.get("state")),
         )
     for m in cfg["models"]:
         for y in cfg["years"]:
@@ -167,6 +170,8 @@ def _store_id(lst: Listing) -> str:
     name = (lst.store_name or lst.dealer_group or lst.source).strip().lower()
     if lst.source == "carvana":  # one national inventory; delivery market is what varies
         return "carvana:national"
+    if lst.source == "driveway":
+        return f"driveway:{(lst.store_name or '').lower()}:{lst.store_state or ''}"
     return f"{name}:{lst.store_zip or ''}"
 
 
@@ -185,7 +190,7 @@ def save_listing(conn: sqlite3.Connection, lst: Listing, run_id: int, scraped_at
            ON CONFLICT(store_id) DO UPDATE SET
              dealer_group = COALESCE(stores.dealer_group, excluded.dealer_group)""",
         (store_id, lst.dealer_group, lst.store_name, lst.store_city, lst.store_state,
-         lst.store_zip, None if lst.source == "carvana" else lst.market_id),
+         lst.store_zip, None if lst.source in ("carvana", "driveway") else lst.market_id),
     )
     key = lst.dealer_group or store_id
     row = conn.execute(

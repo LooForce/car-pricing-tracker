@@ -68,7 +68,8 @@ class BrowserSession:
             self._robots[base] = rp
         return self._robots[base].can_fetch("*", url)
 
-    def open(self, url: str, capture_json: bool = False, wait_selector: str | None = None):
+    def open(self, url: str, capture_json: bool = False, wait_selector: str | None = None,
+             on_page=None):
         """Load a page politely. Returns (page, captured_json_list). Caller closes the page."""
         if not self.allowed(url):
             raise Disallowed(url)
@@ -77,6 +78,8 @@ class BrowserSession:
             time.sleep(delay)
         self._last = time.monotonic()
         page = self.context.new_page()
+        if on_page:
+            on_page(page)
         captured: list = []
         if capture_json:
             def on_response(resp):
@@ -100,6 +103,29 @@ class BrowserSession:
             page.close()
             raise Blocked(f"challenge or block page at {url}")
         return page, captured
+
+    def open_for_json(self, url: str, url_mark: str, timeout_ms: int = 30000) -> list:
+        """Load a page and return the JSON bodies of responses whose URL contains url_mark."""
+        page, captured = None, []
+        try:
+            page, _ = self.open(url, capture_json=False, wait_selector=None, on_page=lambda pg: pg.on(
+                "response", lambda r: captured.append(r) if url_mark in r.url and r.request.method != "OPTIONS" else None))
+            deadline = timeout_ms / 1000
+            waited = 0.0
+            while not captured and waited < deadline:
+                page.wait_for_timeout(500)
+                waited += 0.5
+            page.wait_for_timeout(1500)  # the page sometimes sends the call twice
+            out = []
+            for r in captured:
+                try:
+                    out.append(r.json())
+                except Exception:  # noqa: BLE001 - preflight or empty body
+                    pass
+            return out
+        finally:
+            if page is not None:
+                page.close()
 
     def close(self) -> None:
         self.context.close()

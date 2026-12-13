@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used car pricing database</title>
-<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's mileage-adjusted premium or discount on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +24,7 @@ header p{margin:0;color:var(--mute)}
 .figs span{color:var(--mute);font-size:13px}
 .ctl{background:var(--plane);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
 label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
-select,input[type=search]{font:inherit;font-size:16px;min-height:40px;padding:6px 8px;border:1px solid transparent;border-radius:4px;background:var(--bg);color:var(--ink)}
+select,input[type=search]{font:inherit;font-size:16px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
 input[type=search]{width:min(220px,100%)}
 .chk{display:flex;gap:6px;align-items:center;min-height:40px;font-size:15px;color:var(--ink)}
 .chk input{width:18px;height:18px;accent-color:var(--ink)}
@@ -48,6 +48,23 @@ a{color:inherit}
 .pg span{color:var(--mute)}
 #msg{min-height:1.5em;color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:13px;margin:4px 0 0}
+#idx{display:grid;gap:28px}
+#idx h2{font-size:20px;margin:0 0 4px;font-weight:600}
+#idx h2+p{margin:0 0 12px;color:var(--mute);max-width:75ch}
+.lead{font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:0;max-width:60ch}
+.lead b{background:var(--hi);color:var(--hiink);padding:0 4px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.bars{display:grid;gap:10px;max-width:900px}
+.br{display:grid;grid-template-columns:9em minmax(0,1fr) 11em;gap:12px;align-items:center}
+.br .tr{position:relative;height:26px;background:var(--line)}
+.br .z{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.br .v{position:absolute;top:5px;height:16px;background:var(--ink)}
+.br .ci{position:absolute;top:12px;height:2px;background:var(--mute)}
+.br .base .v{display:none}
+.br span:last-child{font-variant-numeric:tabular-nums}
+.br small{color:var(--mute)}
+td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6)}
+@media(max-width:600px){.br{grid-template-columns:6em minmax(0,1fr);}.br span:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -72,7 +89,8 @@ a{color:inherit}
 <main class="band">
   <div class="bar">
     <div class="seg" role="tablist">
-      <button type="button" id="v-list" class="on">Listings</button>
+      <button type="button" id="v-idx" class="on">Price index</button>
+      <button type="button" id="v-list">Listings</button>
       <button type="button" id="v-cmp">Compare dealers</button>
     </div>
     <label class="chk" id="only2wrap" hidden><input type="checkbox" id="only2" checked> Only cars two or more dealers sell</label>
@@ -82,9 +100,21 @@ a{color:inherit}
     </div>
   </div>
   <p id="count"></p>
+  <div id="idx" hidden>
+    <div class="opts">
+      <label>Compare against<select id="i-base"></select></label>
+      <label>Price<select id="i-px"><option value="price">Sticker price</option><option value="all_in">All-in (with fees)</option></select></label>
+      <label>Min. cars per dealer in a group<select id="i-min"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+    </div>
+    <p class="lead" id="i-lead"></p>
+    <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same year, model, trim and drivetrain. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
+    <section><h2>Matched-group gap</h2><p>For every like-for-like group (same year, model, trim, drivetrain and mileage band) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
+    <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
+    <section><h2>By model</h2><div class="scroll"><table id="i-mod"></table></div></section>
+  </div>
   <div id="msg" role="status"></div>
-  <div class="scroll"><table id="t"><thead></thead><tbody></tbody></table></div>
-  <div class="pg"><button type="button" id="prev">Previous</button><span id="pgn"></span><button type="button" id="next">Next</button></div>
+  <div class="scroll" id="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
+  <div class="pg" id="pgw"><button type="button" id="prev">Previous</button><span id="pgn"></span><button type="button" id="next">Next</button></div>
   <p class="note" id="cmpnote" hidden>Each row is one like-for-like car: same year, model, trim, drivetrain and mileage band. Cells show the median listed price and the number of listings; the cheapest dealer is highlighted. Carvana ships nationally, so its cars count in every market.</p>
 </main>
 
@@ -121,7 +151,7 @@ $("figs").innerHTML=[[num(rows.length),"listings"],[num(new Set(rows.map(r=>r.vi
   .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
 
 // state
-const st={view:"list",page:0,sort:{list:["price",1],cmp:["spread",-1]}};
+const st={view:"idx",page:0,sort:{list:["price",1],cmp:["spread",-1]}};
 const PER=100;
 const F=()=>({dealer:$("f-dealer").value,market:$("f-market").value,model:$("f-model").value,year:$("f-year").value,band:$("f-band").value,q:$("f-q").value.trim().toLowerCase()});
 function filtered(){
@@ -159,6 +189,8 @@ function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
 
 let current=[];
 function render(){
+  const iv=st.view==="idx";$("idx").hidden=!iv;$("tw").hidden=iv;$("pgw").hidden=iv;$("v-idx").classList.toggle("on",iv);
+  if(iv){$("only2wrap").hidden=true;$("cmpnote").hidden=true;$("v-list").classList.remove("on");$("v-cmp").classList.remove("on");renderIdx();return}
   const list=filtered(),cmp=st.view==="cmp";
   const cols=cmp?cmpCols():LCOLS, s=st.sort[st.view];
   current=sorted(cmp?compare(list):list,s);
@@ -204,18 +236,97 @@ async function save(name,text){
   }
 }
 
+// price index
+const cellKey=r=>[r.year,r.make,r.model,r.trim||"",r.drive||""].join("|");
+function solve(A,b){ // Gauss-Jordan; returns [x, inverse]
+  const n=b.length,M=A.map((row,i)=>[...row,b[i],...A.map((_,j)=>+(i===j))]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let k=0;k<M[c].length;k++)M[c][k]/=d;
+    for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let k=0;k<M[r].length;k++)M[r][k]-=f*M[c][k]}}
+  return [M.map(r=>r[n]),M.map(r=>r.slice(n+1))];
+}
+// log(price) = cell FE + b*miles + dealer effects; returns {dealer:{pct,lo,hi}}, n
+function regress(list,base,px){
+  const ds=[...new Set(list.map(r=>r.dealer))].filter(d=>d!==base);
+  const use=list.filter(r=>r[px]>0&&r.mileage!=null);
+  const g=new Map();for(const r of use){const k=cellKey(r);(g.get(k)??g.set(k,[]).get(k)).push(r)}
+  const X=[],Y=[];let G=0;const seen=new Set();
+  for(const rs of g.values()){
+    if(rs.length<2||!rs.some(r=>r.dealer!==rs[0].dealer))continue; // only cells with 2+ dealers identify effects
+    if(!rs.some(r=>r.dealer===base)&&!ds.some(d=>rs.some(r=>r.dealer===d)))continue;
+    G++;const xs=rs.map(r=>[r.mileage/1e4,...ds.map(d=>+(r.dealer===d))]),ys=rs.map(r=>Math.log(r[px]));
+    const k=xs[0].length,mx=Array(k).fill(0);let my=0;
+    xs.forEach((x,i)=>{x.forEach((v,j)=>mx[j]+=v/rs.length);my+=ys[i]/rs.length});
+    xs.forEach((x,i)=>{X.push(x.map((v,j)=>v-mx[j]));Y.push(ys[i]-my)});rs.forEach(r=>seen.add(r.dealer));
+  }
+  const k=1+ds.length,n=Y.length;if(n<k+G+3)return {n,est:{}};
+  const A=Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>X.reduce((s,x)=>s+x[i]*x[j],0)));
+  const bv=Array.from({length:k},(_,i)=>X.reduce((s,x,t)=>s+x[i]*Y[t],0));
+  const sol=solve(A,bv);if(!sol)return {n,est:{}};const [b,inv]=sol;
+  const ssr=X.reduce((s,x,t)=>s+(Y[t]-x.reduce((a,v,j)=>a+v*b[j],0))**2,0),s2=ssr/Math.max(1,n-k-G);
+  const est={};ds.forEach((d,i)=>{if(!seen.has(d))return;const se=Math.sqrt(s2*inv[i+1][i+1]),c=b[i+1];
+    est[d]={pct:(Math.exp(c)-1)*100,lo:(Math.exp(c-1.96*se)-1)*100,hi:(Math.exp(c+1.96*se)-1)*100,n:use.filter(r=>r.dealer===d).length}});
+  return {n,est,mile:(Math.exp(b[0])-1)*100};
+}
+function pairs(list,px,min){
+  const g=new Map();for(const r of list){if(!(r[px]>0))continue;const k=cellKey(r)+"|"+r.band;const o=g.get(k)??g.set(k,{}).get(k);(o[r.dealer]??=[]).push(r[px])}
+  const out={};
+  for(const o of g.values()){const ds=Object.keys(o).filter(d=>o[d].length>=min);
+    for(const a of ds)for(const b of ds)if(a!==b)((out[a]??={})[b]??=[]).push(median(o[a])/median(o[b])-1)}
+  return out;
+}
+const pct=v=>v==null||!isFinite(v)?"":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
+let idxRows=[];
+function renderIdx(){
+  const list=filtered(),px=$("i-px").value,min=+$("i-min").value;
+  const have=DEALERS.filter(d=>list.some(r=>r.dealer===d));
+  if(!$("i-base").options.length){$("i-base").innerHTML=present.map(d=>`<option value="${d}">${esc(NAMES[d])}</option>`).join("");$("i-base").value=present.includes("KMX")?"KMX":present[0]}
+  const base=$("i-base").value;
+  const R=regress(list,base,px);
+  $("count").textContent=`${num(list.length)} listings in view. ${num(R.n)} sit in groups where two or more dealers compete.`;
+  const others=have.filter(d=>d!==base&&R.est[d]);
+  $("i-lead").innerHTML=others.length?others.map(d=>{const e=R.est[d];return `${esc(NAMES[d])} is <b>${Math.abs(e.pct).toFixed(1)}% ${e.pct<0?"cheaper":"pricier"}</b>`}).join(", ")+` than ${esc(NAMES[base])} on like-for-like cars, after adjusting for mileage. Each extra 10k miles is worth ${esc(pct(R.mile))} on price.`:"Not enough overlapping cars in this view to compare dealers. Widen the filters.";
+  // bars
+  const vals=[0,...others.flatMap(d=>[R.est[d].lo,R.est[d].hi])],span=Math.max(5,...vals.map(Math.abs))*1.1;
+  const X=v=>50+v/span*50;
+  $("i-bars").innerHTML=[base,...others].map(d=>{const e=R.est[d];
+    if(!e)return `<div class="br base"><span>${esc(NAMES[d])}</span><div class="tr"><i class="z" style="left:50%"></i></div><span><small>comparison dealer</small></span></div>`;
+    const a=Math.min(X(0),X(e.pct)),w=Math.abs(X(e.pct)-X(0));
+    return `<div class="br"><span>${esc(NAMES[d])}</span><div class="tr"><i class="ci" style="left:${X(e.lo)}%;width:${X(e.hi)-X(e.lo)}%"></i><i class="v" style="left:${a}%;width:${w}%"></i><i class="z" style="left:50%"></i></div><span><b>${esc(pct(e.pct))}</b> <small>(${esc(pct(e.lo))} to ${esc(pct(e.hi))}, ${num(e.n)} cars in view)</small></span></div>`}).join("");
+  // pairwise
+  const P=pairs(list,px,min);
+  $("i-pair").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th class="n">vs ${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>`+
+    have.map(a=>`<tr><td><b>${esc(NAMES[a])}</b></td>${have.map(b=>{const v=P[a]?.[b];if(a===b||!v)return "<td></td>";const m=median(v)*100;
+      return `<td class="n ${m>0?"pos":"neg"}">${esc(pct(m))} <small>(${v.length})</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
+  // breakdowns
+  const slice=(key,vals,lab)=>{const rows=vals.map(v=>{const sub=list.filter(r=>key(r,v));const e=regress(sub,base,px).est;return {lab:lab(v),n:sub.length,e}});
+    return {rows,html:`<thead><tr><th></th>${others.map(d=>`<th class="n">${esc(NAMES[d])} vs ${esc(NAMES[base])}</th>`).join("")}<th class="n">Listings</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${esc(r.lab)}</td>${others.map(d=>{const e=r.e[d];return e?`<td class="n ${e.pct>0?"pos":"neg"}">${esc(pct(e.pct))} <small>±${(Math.abs(e.hi-e.lo)/2).toFixed(1)}</small></td>`:"<td></td>"}).join("")}<td class="n">${num(r.n)}</td></tr>`).join("")+"</tbody>"}};
+  const mk=$("f-market").value?null:slice((r,m)=>r.mk.includes(m),Object.keys(D.markets),m=>D.markets[m]);
+  $("i-bh").textContent=mk?"By market":"By market (pick All markets to see this)";
+  $("i-mkt").innerHTML=mk?mk.html:"";
+  const mods=[...new Set(list.map(r=>r.carModel))].sort();
+  const md=slice((r,m)=>r.carModel===m,mods,m=>m);$("i-mod").innerHTML=md.html;
+  idxRows=[["all","All",list.length,R.est],...(mk?mk.rows.map(r=>["market",r.lab,r.n,r.e]):[]),...md.rows.map(r=>["model",r.lab,r.n,r.e])];
+  idxRows.others=others;idxRows.base=base;
+}
+function idxCsv(){const o=idxRows.others;return csv(["slice","name","listings",...o.flatMap(d=>[`${d}_vs_${idxRows.base}_pct`,"ci_low","ci_high"])],
+  idxRows.map(([t,n,c,e])=>[t,n,c,...o.flatMap(d=>e[d]?[e[d].pct.toFixed(2),e[d].lo.toFixed(2),e[d].hi.toFixed(2)]:["","",""])]))}
+
 // events
 for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2"])$(id).addEventListener("change",()=>{st.page=0;render()});
 $("f-q").addEventListener("input",()=>{st.page=0;render()});
 $("reset").addEventListener("click",()=>{$("f").reset();st.page=0;render()});
 $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
 $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
+$("v-idx").addEventListener("click",()=>{st.view="idx";render()});
+for(const id of ["i-base","i-px","i-min"])$(id).addEventListener("change",render);
 $("prev").addEventListener("click",()=>{st.page--;render()});
 $("next").addEventListener("click",()=>{st.page++;render()});
 const sortBy=th=>{if(!th)return;const k=th.dataset.k,s=st.sort[st.view];st.sort[st.view]=[k,s[0]===k?-s[1]:1];render()};
 $("t").tHead.addEventListener("click",e=>sortBy(e.target.closest("th")));
 $("t").tHead.addEventListener("keydown",e=>{if(e.key==="Enter")sortBy(e.target.closest("th"))});
-$("dl").addEventListener("click",()=>save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
+$("dl").addEventListener("click",()=>st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
 $("dlall").addEventListener("click",()=>save(`all_listings_${stamp()}.csv`,listCsv(rows)));
 render();
 }

@@ -22,16 +22,16 @@ models:
 # Metros where CarMax, AutoNation and Lithia/Driveway all have stores and Carvana delivers.
 # Starting candidates: confirm each against the store locators before the final run.
 markets:
-  - {id: dfw,     name: Dallas-Fort Worth, zip: "75201", state: TX, radius_mi: 50}
-  - {id: hou,     name: Houston,           zip: "77002", state: TX, radius_mi: 50}
-  - {id: atl,     name: Atlanta,           zip: "30303", state: GA, radius_mi: 50}
-  - {id: phx,     name: Phoenix,           zip: "85004", state: AZ, radius_mi: 50}
-  - {id: den,     name: Denver,            zip: "80202", state: CO, radius_mi: 50}
-  - {id: mia,     name: Miami,             zip: "33131", state: FL, radius_mi: 50}
-  - {id: orl,     name: Orlando,           zip: "32801", state: FL, radius_mi: 50}
-  - {id: tpa,     name: Tampa,             zip: "33602", state: FL, radius_mi: 50}
-  - {id: las,     name: Las Vegas,         zip: "89101", state: NV, radius_mi: 50}
-  - {id: sea,     name: Seattle,           zip: "98101", state: WA, radius_mi: 50}
+  - {id: dfw,     name: Dallas-Fort Worth, zip: "75201", state: TX, radius_mi: 50, c1_city: dallas-tx}
+  - {id: hou,     name: Houston,           zip: "77002", state: TX, radius_mi: 50, c1_city: houston-tx}
+  - {id: atl,     name: Atlanta,           zip: "30303", state: GA, radius_mi: 50, c1_city: atlanta-ga}
+  - {id: phx,     name: Phoenix,           zip: "85004", state: AZ, radius_mi: 50, c1_city: phoenix-az}
+  - {id: den,     name: Denver,            zip: "80202", state: CO, radius_mi: 50, c1_city: denver-co}
+  - {id: mia,     name: Miami,             zip: "33131", state: FL, radius_mi: 50, c1_city: miami-fl}
+  - {id: orl,     name: Orlando,           zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl}
+  - {id: tpa,     name: Tampa,             zip: "33602", state: FL, radius_mi: 50, c1_city: tampa-fl}
+  - {id: las,     name: Las Vegas,         zip: "89101", state: NV, radius_mi: 50, c1_city: las-vegas-nv}
+  - {id: sea,     name: Seattle,           zip: "98101", state: WA, radius_mi: 50, c1_city: seattle-wa}
 
 # How a Cars.com seller name is assigned to a public company. Matched case-insensitively
 # against the dealer name; first match wins. Lithia keeps many legacy store names, so
@@ -51,6 +51,11 @@ carvana_max_pages: 40
 
 # Driveway (Lithia) pages per model (22 cars a page, national inventory, markets assigned by store state).
 driveway_max_pages: 40
+
+# Capital One Auto Navigator: AutoNation (and some Lithia) stores. Pages per model-year-market,
+# 21 cars a page. Other dealers on the page are skipped unless keep_other_dealers is true.
+capitalone_max_pages: 8
+capitalone_keep_other_dealers: false
 
 # First-party cross-check sources. Fill url_template with a public search URL from the site,
 # using {zip}, {radius}, {make}, {model}. Left empty, the source is skipped.

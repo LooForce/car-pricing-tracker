@@ -157,3 +157,21 @@ def test_driveway_parse_and_state_markets(tmp_path):
     conn.commit()
     rows = conn.execute("SELECT dealer_group, market_id FROM v_latest_by_market ORDER BY 1").fetchall()
     assert [tuple(r) for r in rows] == [("KMX", "dfw"), ("LAD", "dfw")]
+
+
+def test_capitalone_extract_and_parse():
+    import html as h
+    from uct.sources.capitalone import extract_listings, landing_url, parse_listing
+    item = {"vin": [0, VIN_B], "year": [0, "2022"], "make": [0, "Honda"], "model": [0, "Civic"],
+            "trim": [0, "EX"], "mileage": [0, 30100], "dealerAdvertisedPrice": [0, 23725],
+            "inventoryPrice": [0, 23500], "dealershipName": [0, "Autonation Honda Dallas"],
+            "dealershipId": [0, "777"], "city": [0, "Dallas"], "stateCode": [0, "TX"],
+            "dealershipDistance": [0, "8.5"]}
+    props = {"initialListings": [0, {"listings": [1, [[0, item]]], "header": [0, {"count": [0, 70]}]}]}
+    page = '<astro-island props="%s"></astro-island>' % h.escape(json.dumps(props))
+    items, total = extract_listings(page)
+    assert total == 70 and items[0]["vin"] == VIN_B
+    matcher = GroupMatcher({"AN": {"name_contains": ["autonation"]}})
+    lst = parse_listing(items[0], matcher, "dfw")
+    assert (lst.dealer_group, lst.price, lst.fees, lst.store_state) == ("AN", 23500, 225, "TX")
+    assert landing_url(2021, "ford", "f-150", "dallas-tx", 2).endswith("/used-2021-ford-f-150/in-dallas-tx?page=2")

@@ -1,0 +1,35 @@
+name: Probe a source
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Space-separated public page URLs to inspect"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - env:
+          PYTHONPATH: src
+        run: python -m uct.probe ${{ inputs.urls }}
+      - run: |
+          git config user.name "pricing-bot"
+          git config user.email "pricing-bot@users.noreply.github.com"
+          git pull -q --rebase
+          git add reports/probe
+          git diff --cached --quiet || git commit -m "Probe results [skip ci]"
+          git push

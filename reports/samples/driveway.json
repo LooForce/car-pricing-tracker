@@ -1,0 +1,58 @@
+{
+  "vehicleId": "88649041",
+  "vin": "1FTEW1EP1PKG02243",
+  "year": 2023,
+  "make": "Ford",
+  "model": "F-150",
+  "trim": "XL",
+  "condition": "CPO",
+  "mileage": 40760,
+  "msrp": 33239.0,
+  "price": 33239.0,
+  "priceWithFees": 34238.0,
+  "priceInCents": 3323900,
+  "priceWithFeesInCents": 3423800,
+  "frozenPriceInCents": null,
+  "frozenPriceWithFeesInCents": null,
+  "previousPriceInCents": 3349000,
+  "previousPriceWithFeesInCents": 3448900,
+  "priceHasDropped": false,
+  "isLowMileage": false,
+  "isGoodDeal": false,
+  "shippingFee": 850.0,
+  "inventoryDate": "2026-12-01",
+  "fuel": "Gas",
+  "financeable": true,
+  "exteriorColor": {
+    "name": "Black"
+  },
+  "mpg": {
+    "city": null,
+    "combined": null,
+    "highway": null
+  },
+  "image": {
+    "heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/108093/1FTEW1EP1PKG02243/6b17f596a93f8b8de26273b3-ISOLATED.jpg",
+    "spinUrl": "https://spins.spincar.com/dchfordofeatontown/1ftew1ep1pkg02243"
+  },
+  "availability": {
+    "inventoryInTransit": false,
+    "purchasePending": false,
+    "salesBooked": false,
+    "salesPending": false,
+    "orderSubmitted": false
+  },
+  "dealership": {
+    "state": "NJ",
+    "fees": [
+      {
+        "type": "DOCUMENT",
+        "amountInCents": 99900
+      },
+      {
+        "type": "ADDITIONAL_FEES",
+        "amountInCents": 0
+      }
+    ]
+  }
+}

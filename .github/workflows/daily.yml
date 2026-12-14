@@ -3,6 +3,7 @@ name: Daily pricing scrape
 on:
   schedule:
     - cron: "15 11 * * *"   # 11:15 UTC = 6:15 AM US Eastern (5:15 AM during daylight time)
+    - cron: "45 14 * * *"   # backup: GitHub sometimes drops scheduled runs; skipped if today's run already happened
   workflow_dispatch:
     inputs:
       sources:
@@ -28,18 +29,30 @@ jobs:
     timeout-minutes: 340   # GitHub-hosted jobs can run up to 6 hours; a full run is about 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+
+      - name: Skip if today's scheduled run already happened
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && git log --since="$(date -u +%F)T00:00:00Z" --format=%s | grep -q "^Daily scrape $(date -u +%F)"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "Already scraped today; skipping."
+          fi
 
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install
+        if: steps.guard.outputs.skip != 'true'
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
       - name: Scrape
+        if: steps.guard.outputs.skip != 'true'
         env:
           PYTHONPATH: src
         run: |
@@ -51,7 +64,7 @@ jobs:
           python -m uct report
 
       - name: Run log
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         env:
           PYTHONPATH: src
         run: |
@@ -63,7 +76,7 @@ jobs:
           PY
 
       - name: Keep raw responses for 30 days
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: raw-${{ github.run_id }}
@@ -72,7 +85,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit database and reports
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "pricing-bot"
           git config user.email "pricing-bot@users.noreply.github.com"

@@ -46,8 +46,20 @@ def load(db_path: Path) -> dict:
             pairs.setdefault(lid, []).append(mid)
         markets = dict(conn.execute("SELECT market_id, name FROM markets ORDER BY name"))
         updated = conn.execute("SELECT MAX(scraped_at) FROM price_snapshots").fetchone()[0]
+        # Daily price history for current listings seen on 2+ days: {id: [[date_index, price], ...]}
+        ids = {r[0] for r in rows}
+        dates = [d for (d,) in conn.execute(
+            "SELECT DISTINCT scrape_date FROM price_snapshots ORDER BY 1")]
+        di = {d: i for i, d in enumerate(dates)}
+        hist: dict[int, list] = {}
+        for lid, d, price in conn.execute("""
+                SELECT listing_id, scrape_date, MIN(price) FROM price_snapshots
+                WHERE price IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"""):
+            if lid in ids:
+                hist.setdefault(lid, []).append([di[d], price])
+        hist = {k: v for k, v in hist.items() if len(v) > 1}
         conn.close()
-    return {"cols": COLS, "rows": rows, "mk": pairs, "markets": markets,
+    return {"cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist,
             "updated": updated, "built": datetime.now(timezone.utc).isoformat(timespec="minutes")}
 
 

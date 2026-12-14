@@ -66,7 +66,7 @@ a{color:inherit}
 .hm td.h{text-align:center;font-weight:600;min-width:6.5em}
 .hm td.h small{display:block;font-weight:400;opacity:.75}
 .legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.legend i{width:160px;height:12px;background:linear-gradient(90deg,#1a7f4b,#f2f2ee 50%,#c0392b)}
+.legend i{width:160px;height:12px;background:linear-gradient(90deg,#c0392b,#f2f2ee 50%,#1a7f4b)}
 td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6)}
 @media(max-width:600px){.br{grid-template-columns:6em minmax(0,1fr);}.br span:last-child{grid-column:1/-1}}
 </style>
@@ -113,8 +113,8 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <div class="legend"><span>Cut</span><i></i><span>Raised</span></div>
     </div>
     <p class="lead" id="c-lead"></p>
-    <section><h2 id="c-h">Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the earliest price we recorded in the chosen period. Green means prices were cut; red means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
-    <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of green columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
+    <section><h2 id="c-h">Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the earliest price we recorded in the chosen period. Red means prices were cut; green means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
+    <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of red columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
   </div>
   <div id="idx" hidden>
     <div class="opts">
@@ -339,7 +339,7 @@ function agg(ch){if(!ch.length)return null;const n=ch.length;
   return {n,pct:ch.reduce((s,c)=>s+c.p,0)/n*100,usd:ch.reduce((s,c)=>s+c.d,0)/n,cut:ch.filter(c=>c.d<0).length/n*100}}
 function color(met,v){if(v==null)return "";const span=met==="usd"?1500:met==="cut"?50:4;
   let t=Math.max(-1,Math.min(1,v/span));if(met==="cut")t=-Math.abs(t);
-  const [r,g,b]=t<0?[26,127,75]:[192,57,43],a=Math.abs(t);
+  const [r,g,b]=t<0?[192,57,43]:[26,127,75],a=Math.abs(t);
   return `background:rgb(${Math.round(242+(r-242)*a)},${Math.round(242+(g-242)*a)},${Math.round(238+(b-238)*a)});color:${a>.55?"#fff":"#111"}`}
 const fmtM=(met,v)=>met==="usd"?(v<0?"−$":v>0?"+$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US"):met==="cut"?v.toFixed(0)+"%":pct(v);
 let chgRows=[];

@@ -48,6 +48,7 @@ a{color:inherit}
 .pg span{color:var(--mute)}
 #msg{min-height:1.5em;color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:13px;margin:4px 0 0}
+.mt{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 14px}.mt legend{font-size:13px;color:var(--mute);padding:0}
 #idx{display:grid;gap:28px}
 #idx h2{font-size:20px;margin:0 0 4px;font-weight:600}
 #idx h2+p{margin:0 0 12px;color:var(--mute);max-width:75ch}
@@ -87,6 +88,12 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <label>Year<select id="f-year"><option value="">All years</option></select></label>
   <label>Mileage<select id="f-band"><option value="">Any mileage</option></select></label>
   <label>Search<input type="search" id="f-q" placeholder="Trim, store or VIN"></label>
+  <fieldset class="mt"><legend>Like-for-like means same model and</legend>
+    <label class="chk"><input type="checkbox" id="m-year" checked> year</label>
+    <label class="chk"><input type="checkbox" id="m-trim" checked> trim</label>
+    <label class="chk"><input type="checkbox" id="m-drive" checked> drivetrain</label>
+    <label class="chk"><input type="checkbox" id="m-band" checked> mileage band</label>
+  </fieldset>
   <button type="button" id="reset">Reset</button>
 </form>
 
@@ -123,15 +130,15 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <label>Min. cars per dealer in a group<select id="i-min"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
     </div>
     <p class="lead" id="i-lead"></p>
-    <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same year, model, trim and drivetrain. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
-    <section><h2>Matched-group gap</h2><p>For every like-for-like group (same year, model, trim, drivetrain and mileage band) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
+    <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same <span class="md2">model, year, trim and drivetrain</span>. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
+    <section><h2>Matched-group gap</h2><p>For every like-for-like group (same <span class="md">model, year, trim, drivetrain and mileage band</span>) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
     <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
     <section><h2>By model</h2><div class="scroll"><table id="i-mod"></table></div></section>
   </div>
   <div id="msg" role="status"></div>
   <div class="scroll" id="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
   <div class="pg" id="pgw"><button type="button" id="prev">Previous</button><span id="pgn"></span><button type="button" id="next">Next</button></div>
-  <p class="note" id="cmpnote" hidden>Each row is one like-for-like car: same year, model, trim, drivetrain and mileage band. Cells show the median listed price and the number of listings; the cheapest dealer is highlighted. Carvana ships nationally, so its cars count in every market.</p>
+  <p class="note" id="cmpnote" hidden>Each row is one like-for-like group: same <span class="md">model, year, trim, drivetrain and mileage band</span>. Cells show the median listed price and the number of listings; the cheapest dealer is highlighted. Carvana ships nationally, so its cars count in every market.</p>
 </main>
 
 <script>
@@ -183,10 +190,14 @@ const LCOLS=[["dealer","Dealer"],["market","Market"],["store","Store"],["year","
 const listCsvCols=["dealer","market","store","state","year","make","model","trim","drive","mileage","band","price","fees","all_in","first_seen","last_seen","vin","url"];
 
 // compare view
+const MF=[["year","Year",1],["trim","Trim"],["drive","Drive"],["band","Miles"]];
+const on=f=>$("m-"+f).checked;
+const matchDesc=()=>["model",...MF.filter(([f])=>on(f)).map(([f])=>({year:"year",trim:"trim",drive:"drivetrain",band:"mileage band"})[f])].join(", ").replace(/, ([^,]*)$/," and $1");
 function compare(list){
   const g=new Map();
-  for(const r of list){const k=[r.year,r.make,r.model,r.trim||"",r.drive||"",r.band].join("|");
-    if(!g.has(k))g.set(k,{year:r.year,make:r.make,model:r.model,trim:r.trim||"",drive:r.drive||"",band:r.band,by:{}});
+  for(const r of list){const v={year:on("year")?r.year:"",trim:on("trim")?r.trim||"":"",drive:on("drive")?r.drive||"":"",band:on("band")?r.band:""};
+    const k=[v.year,r.make,r.model,v.trim,v.drive,v.band].join("|");
+    if(!g.has(k))g.set(k,{...v,make:r.make,model:r.model,by:{}});
     (g.get(k).by[r.dealer]??=[]).push(r.price)}
   const out=[];
   for(const x of g.values()){
@@ -196,7 +207,7 @@ function compare(list){
     x.spread=ds.length>1?(Math.max(...meds)/Math.min(...meds)-1)*100:null;out.push(x)}
   return out.filter(x=>!$("only2").checked||x.dealers>1);
 }
-const cmpCols=()=>[["year","Year",1],["make","Make"],["model","Model"],["trim","Trim"],["drive","Drive"],["band","Miles"],
+const cmpCols=()=>[...(on("year")?[["year","Year",1]]:[]),["make","Make"],["model","Model"],...MF.slice(1).filter(([f])=>on(f)),
   ...present.map(d=>[d,NAMES[d],1]),["best","Cheapest"],["spread","Gap",1]];
 
 function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
@@ -205,6 +216,8 @@ function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
 
 let current=[];
 function render(){
+  for(const e of document.querySelectorAll(".md"))e.textContent=matchDesc();
+  for(const e of document.querySelectorAll(".md2"))e.textContent=matchDesc().replace(/,? and mileage band|, mileage band/,"").replace(/, ([^,]*)$/," and $1");
   const cv=st.view==="chg";$("chg").hidden=!cv;$("v-chg").classList.toggle("on",cv);
   if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
   const iv=st.view==="idx";$("idx").hidden=!iv;$("tw").hidden=iv;$("pgw").hidden=iv;$("v-idx").classList.toggle("on",iv);
@@ -216,7 +229,7 @@ function render(){
   $("t").tHead.innerHTML="<tr>"+cols.map(([k,l,n])=>`<th data-k="${k}" class="${n?"n":""}" ${s[0]===k?`data-s="${s[1]>0?"↑":"↓"}"`:""} tabindex="0">${esc(l)}</th>`).join("")+"</tr>";
   const slice=current.slice(st.page*PER,st.page*PER+PER);
   $("t").tBodies[0].innerHTML=slice.map(r=>"<tr>"+(cmp?cmpRow(r):listRow(r))+"</tr>").join("");
-  $("count").textContent=cmp?`${num(current.length)} like-for-like cars from ${num(list.length)} listings`:`${num(current.length)} listings`;
+  $("count").textContent=cmp?`${num(current.length)} like-for-like groups from ${num(list.length)} listings`:`${num(current.length)} listings`;
   $("pgn").textContent=`Page ${st.page+1} of ${pages}`;$("prev").disabled=st.page===0;$("next").disabled=st.page>=pages-1;
   $("only2wrap").hidden=!cmp;$("cmpnote").hidden=!cmp;
   $("v-list").classList.toggle("on",!cmp);$("v-cmp").classList.toggle("on",cmp);
@@ -227,7 +240,7 @@ function listRow(r){
   `<td class="n">${num(r.mileage)}</td><td class="n">${money(r.price)}</td><td class="n">${money(r.fees)}</td><td class="n">${money(r.all_in)}</td><td>${esc(r.first_seen)}</td><td>${vin}</td>`;
 }
 function cmpRow(x){
-  return `<td class="n">${esc(x.year)}</td><td>${esc(x.make)}</td><td>${esc(x.model)}</td><td>${esc(x.trim)}</td><td>${esc(x.drive)}</td><td>${esc(x.band)}</td>`+
+  return (on("year")?`<td class="n">${esc(x.year)}</td>`:"")+`<td>${esc(x.make)}</td><td>${esc(x.model)}</td>`+MF.slice(1).filter(([f])=>on(f)).map(([f])=>`<td>${esc(x[f])}</td>`).join("")+
   present.map(d=>x[d]==null?"<td></td>":`<td class="n${x.best===d?" best":""}">${money(x[d])} <small>(${x.by[d].length})</small></td>`).join("")+
   `<td>${esc(x.best)}</td><td class="n">${x.spread==null?"":x.spread.toFixed(1)+"%"}</td>`;
 }
@@ -237,7 +250,7 @@ const cell=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g
 const csv=(head,data)=>[head.map(cell).join(","),...data.map(r=>r.map(cell).join(","))].join("\n");
 function listCsv(list){return csv(listCsvCols,list.map(r=>listCsvCols.map(k=>k==="market"?mktName(r):r[k])))}
 function cmpCsv(list){const h=["year","make","model","trim","drive","mileage_band",...present.flatMap(d=>[d+"_median_price",d+"_listings"]),"cheapest","gap_pct"];
-  return csv(h,list.map(x=>[x.year,x.make,x.model,x.trim,x.drive,x.band,...present.flatMap(d=>[x[d]==null?"":Math.round(x[d]),x.by[d]?.length??""]),x.best,x.spread==null?"":x.spread.toFixed(1)]))}
+  return csv(h,list.map(x=>[...[x.year,x.make,x.model,x.trim,x.drive,x.band].map(v=>v===""?"all":v),...present.flatMap(d=>[x[d]==null?"":Math.round(x[d]),x.by[d]?.length??""]),x.best,x.spread==null?"":x.spread.toFixed(1)]))}
 const stamp=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dlns=window.claude?.use?window.claude.use("downloads").catch(()=>null):null;
 async function save(name,text){
@@ -255,7 +268,7 @@ async function save(name,text){
 }
 
 // price index
-const cellKey=r=>[r.year,r.make,r.model,r.trim||"",r.drive||""].join("|");
+const cellKey=r=>[on("year")?r.year:"",r.make,r.model,on("trim")?r.trim||"":"",on("drive")?r.drive||"":""].join("|");
 function solve(A,b){ // Gauss-Jordan; returns [x, inverse]
   const n=b.length,M=A.map((row,i)=>[...row,b[i],...A.map((_,j)=>+(i===j))]);
   for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
@@ -287,7 +300,7 @@ function regress(list,base,px){
   return {n,est,mile:(Math.exp(b[0])-1)*100};
 }
 function pairs(list,px,min){
-  const g=new Map();for(const r of list){if(!(r[px]>0))continue;const k=cellKey(r)+"|"+r.band;const o=g.get(k)??g.set(k,{}).get(k);(o[r.dealer]??=[]).push(r[px])}
+  const g=new Map();for(const r of list){if(!(r[px]>0))continue;const k=cellKey(r)+"|"+(on("band")?r.band:"");const o=g.get(k)??g.set(k,{}).get(k);(o[r.dealer]??=[]).push(r[px])}
   const out={};
   for(const o of g.values()){const ds=Object.keys(o).filter(d=>o[d].length>=min);
     for(const a of ds)for(const b of ds)if(a!==b)((out[a]??={})[b]??=[]).push(median(o[a])/median(o[b])-1)}
@@ -386,7 +399,7 @@ function chgCsv(){const w=$("c-win").selectedOptions[0].textContent;return csv([
 
 
 // events
-for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2"])$(id).addEventListener("change",()=>{st.page=0;render()});
+for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2","m-year","m-trim","m-drive","m-band"])$(id).addEventListener("change",()=>{st.page=0;render()});
 $("f-q").addEventListener("input",()=>{st.page=0;render()});
 $("reset").addEventListener("click",()=>{$("f").reset();st.page=0;render()});
 $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});

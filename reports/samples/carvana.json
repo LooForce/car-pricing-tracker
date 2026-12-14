@@ -31,7 +31,7 @@
   },
   "year": 2023,
   "seatingCapacity": 5,
-  "imageUrl": "/3007160994/post-large/normalized/zoomcrop/3007160994-edc-02.jpg?v=2026.12.13_23.29.48",
+  "imageUrl": "/3007160994/post-large/normalized/zoomcrop/3007160994-edc-02.jpg?v=2026.12.14_19.33.37",
   "standardizedHero": "https://vexgateway.fastly.carvana.io/3007160994/standardizedHero.jpg?v=1796411925.455",
   "jellyBeanDesktopUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2023_FORD_F150%20SUPERCREW%20CAB_XL%20PICKUP%204D%205%201/2%20FT_GRAY_M7_stock_1_desktop.png?v=1786659895.508",
   "jellyBeanMobileUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2023_FORD_F150%20SUPERCREW%20CAB_XL%20PICKUP%204D%205%201/2%20FT_GRAY_M7_stock_1_mobile.png?v=1786659895.508",
@@ -261,7 +261,7 @@
   "earliestDaysToDeliveryOrPickupType": "Pickup",
   "isNewSinceLastVisit": false,
   "drivingMiles": 34,
-  "score": 3.501,
+  "score": 3.601,
   "isSprinkle": false,
   "earliestLocalLocation": {
     "locationId": 483,

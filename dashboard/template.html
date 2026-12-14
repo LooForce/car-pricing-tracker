@@ -208,7 +208,7 @@ function compare(list){
   return out.filter(x=>!$("only2").checked||x.dealers>1);
 }
 const cmpCols=()=>[...(on("year")?[["year","Year",1]]:[]),["make","Make"],["model","Model"],...MF.slice(1).filter(([f])=>on(f)),
-  ...present.map(d=>[d,NAMES[d],1]),["best","Cheapest"],["spread","Gap",1]];
+  ["n","Cars",1],...present.map(d=>[d,NAMES[d],1]),["best","Cheapest"],["spread","Gap",1]];
 
 function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
   if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;
@@ -239,7 +239,7 @@ function listRow(r){
   `<td class="n">${num(r.mileage)}</td><td class="n">${money(r.price)}</td><td class="n">${money(r.fees)}</td><td class="n">${money(r.all_in)}</td><td>${esc(r.first_seen)}</td><td>${vin}</td>`;
 }
 function cmpRow(x){
-  return (on("year")?`<td class="n">${esc(x.year)}</td>`:"")+`<td>${esc(x.make)}</td><td>${esc(x.model)}</td>`+MF.slice(1).filter(([f])=>on(f)).map(([f])=>`<td>${esc(x[f])}</td>`).join("")+
+  return (on("year")?`<td class="n">${esc(x.year)}</td>`:"")+`<td>${esc(x.make)}</td><td>${esc(x.model)}</td>`+MF.slice(1).filter(([f])=>on(f)).map(([f])=>`<td>${esc(x[f])}</td>`).join("")+`<td class="n">${num(x.n)}</td>`+
   present.map(d=>x[d]==null?"<td></td>":`<td class="n${x.best===d?" best":""}">${money(x[d])} <small>(${x.by[d].length})</small></td>`).join("")+
   `<td>${esc(x.best)}</td><td class="n">${x.spread==null?"":x.spread.toFixed(1)+"%"}</td>`;
 }
@@ -248,8 +248,8 @@ function cmpRow(x){
 const cell=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const csv=(head,data)=>[head.map(cell).join(","),...data.map(r=>r.map(cell).join(","))].join("\n");
 function listCsv(list){return csv(listCsvCols,list.map(r=>listCsvCols.map(k=>k==="market"?mktName(r):r[k])))}
-function cmpCsv(list){const h=["year","make","model","trim","drive","mileage_band",...present.flatMap(d=>[d+"_median_price",d+"_listings"]),"cheapest","gap_pct"];
-  return csv(h,list.map(x=>[...[x.year,x.make,x.model,x.trim,x.drive,x.band].map(v=>v===""?"all":v),...present.flatMap(d=>[x[d]==null?"":Math.round(x[d]),x.by[d]?.length??""]),x.best,x.spread==null?"":x.spread.toFixed(1)]))}
+function cmpCsv(list){const h=["year","make","model","trim","drive","mileage_band","cars",...present.flatMap(d=>[d+"_median_price",d+"_listings"]),"cheapest","gap_pct"];
+  return csv(h,list.map(x=>[...[x.year,x.make,x.model,x.trim,x.drive,x.band].map(v=>v===""?"all":v),x.n,...present.flatMap(d=>[x[d]==null?"":Math.round(x[d]),x.by[d]?.length??""]),x.best,x.spread==null?"":x.spread.toFixed(1)]))}
 const stamp=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dlns=window.claude?.use?window.claude.use("downloads").catch(()=>null):null;
 async function save(name,text){

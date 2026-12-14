@@ -1,30 +1,30 @@
 {
-  "vehicleId": "88042433",
-  "vin": "1FTFW1E57MFC54052",
-  "year": 2021,
+  "vehicleId": "88413766",
+  "vin": "1FTEW1E54KKC91219",
+  "year": 2019,
   "make": "Ford",
   "model": "F-150",
   "trim": "XLT",
   "condition": "USED",
-  "mileage": 114142,
+  "mileage": 57678,
   "msrp": 0.0,
-  "price": 26929.0,
-  "priceWithFees": 27428.0,
-  "priceInCents": 2692900,
-  "priceWithFeesInCents": 2742800,
+  "price": 29947.0,
+  "priceWithFees": 30197.0,
+  "priceInCents": 2994700,
+  "priceWithFeesInCents": 3019700,
   "frozenPriceInCents": null,
   "frozenPriceWithFeesInCents": null,
-  "previousPriceInCents": 2767700,
-  "previousPriceWithFeesInCents": 2817600,
+  "previousPriceInCents": null,
+  "previousPriceWithFeesInCents": null,
   "priceHasDropped": false,
-  "isLowMileage": false,
+  "isLowMileage": true,
   "isGoodDeal": false,
-  "shippingFee": 750.0,
-  "inventoryDate": "2026-10-22",
+  "shippingFee": 825.0,
+  "inventoryDate": "2026-11-13",
   "fuel": "Gas",
   "financeable": true,
   "exteriorColor": {
-    "name": "Gray"
+    "name": "Black"
   },
   "mpg": {
     "city": null,
@@ -32,8 +32,8 @@
     "highway": null
   },
   "image": {
-    "heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/109707/1FTFW1E57MFC54052/6b0e3c65a93f8b8de2530463-ISOLATED.jpg",
-    "spinUrl": "https://spins.spincar.com/wildeeasttownhonda/1ftfw1e57mfc54052"
+    "heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/106126/1FTEW1E54KKC91219/6b19c65ae719ebc39c75db32-ISOLATED.jpg",
+    "spinUrl": "https://spins.spincar.com/mercedesbenzbeaverton/1ftew1e54kkc91219"
   },
   "availability": {
     "inventoryInTransit": false,
@@ -43,15 +43,15 @@
     "orderSubmitted": false
   },
   "dealership": {
-    "state": "WI",
+    "state": "OR",
     "fees": [
       {
         "type": "DOCUMENT",
-        "amountInCents": 49900
+        "amountInCents": 21500
       },
       {
         "type": "ADDITIONAL_FEES",
-        "amountInCents": 0
+        "amountInCents": 3500
       }
     ]
   }

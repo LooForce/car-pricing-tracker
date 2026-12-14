@@ -88,12 +88,6 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <label>Year<select id="f-year"><option value="">All years</option></select></label>
   <label>Mileage<select id="f-band"><option value="">Any mileage</option></select></label>
   <label>Search<input type="search" id="f-q" placeholder="Trim, store or VIN"></label>
-  <fieldset class="mt"><legend>Like-for-like means same model and</legend>
-    <label class="chk"><input type="checkbox" id="m-year" checked> year</label>
-    <label class="chk"><input type="checkbox" id="m-trim" checked> trim</label>
-    <label class="chk"><input type="checkbox" id="m-drive" checked> drivetrain</label>
-    <label class="chk"><input type="checkbox" id="m-band" checked> mileage band</label>
-  </fieldset>
   <button type="button" id="reset">Reset</button>
 </form>
 
@@ -105,6 +99,12 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <button type="button" id="v-list">Listings</button>
       <button type="button" id="v-cmp">Compare dealers</button>
     </div>
+<fieldset class="mt" id="mtw" hidden><legend>Like-for-like means same model and</legend>
+      <label class="chk"><input type="checkbox" id="m-year" checked> year</label>
+      <label class="chk"><input type="checkbox" id="m-trim" checked> trim</label>
+      <label class="chk"><input type="checkbox" id="m-drive" checked> drivetrain</label>
+      <label class="chk"><input type="checkbox" id="m-band" checked> mileage band</label>
+    </fieldset>
     <label class="chk" id="only2wrap" hidden><input type="checkbox" id="only2" checked> Only cars two or more dealers sell</label>
     <div class="acts">
       <button type="button" id="dl">Download CSV</button>
@@ -130,8 +130,8 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <label>Min. cars per dealer in a group<select id="i-min"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
     </div>
     <p class="lead" id="i-lead"></p>
-    <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same <span class="md2">model, year, trim and drivetrain</span>. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
-    <section><h2>Matched-group gap</h2><p>For every like-for-like group (same <span class="md">model, year, trim, drivetrain and mileage band</span>) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
+    <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same model, year, trim and drivetrain. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
+    <section><h2>Matched-group gap</h2><p>For every like-for-like group (same model, year, trim, drivetrain and mileage band) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
     <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
     <section><h2>By model</h2><div class="scroll"><table id="i-mod"></table></div></section>
   </div>
@@ -217,11 +217,10 @@ function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
 let current=[];
 function render(){
   for(const e of document.querySelectorAll(".md"))e.textContent=matchDesc();
-  for(const e of document.querySelectorAll(".md2"))e.textContent=matchDesc().replace(/,? and mileage band|, mileage band/,"").replace(/, ([^,]*)$/," and $1");
   const cv=st.view==="chg";$("chg").hidden=!cv;$("v-chg").classList.toggle("on",cv);
-  if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
+  if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
   const iv=st.view==="idx";$("idx").hidden=!iv;$("tw").hidden=iv;$("pgw").hidden=iv;$("v-idx").classList.toggle("on",iv);
-  if(iv){$("only2wrap").hidden=true;$("cmpnote").hidden=true;$("v-list").classList.remove("on");$("v-cmp").classList.remove("on");renderIdx();return}
+  if(iv){$("only2wrap").hidden=true;$("mtw").hidden=true;$("cmpnote").hidden=true;$("v-list").classList.remove("on");$("v-cmp").classList.remove("on");renderIdx();return}
   const list=filtered(),cmp=st.view==="cmp";
   const cols=cmp?cmpCols():LCOLS, s=st.sort[st.view];
   current=sorted(cmp?compare(list):list,s);
@@ -231,7 +230,7 @@ function render(){
   $("t").tBodies[0].innerHTML=slice.map(r=>"<tr>"+(cmp?cmpRow(r):listRow(r))+"</tr>").join("");
   $("count").textContent=cmp?`${num(current.length)} like-for-like groups from ${num(list.length)} listings`:`${num(current.length)} listings`;
   $("pgn").textContent=`Page ${st.page+1} of ${pages}`;$("prev").disabled=st.page===0;$("next").disabled=st.page>=pages-1;
-  $("only2wrap").hidden=!cmp;$("cmpnote").hidden=!cmp;
+  $("only2wrap").hidden=!cmp;$("mtw").hidden=!cmp;$("cmpnote").hidden=!cmp;
   $("v-list").classList.toggle("on",!cmp);$("v-cmp").classList.toggle("on",cmp);
 }
 function listRow(r){
@@ -268,7 +267,7 @@ async function save(name,text){
 }
 
 // price index
-const cellKey=r=>[on("year")?r.year:"",r.make,r.model,on("trim")?r.trim||"":"",on("drive")?r.drive||"":""].join("|");
+const cellKey=r=>[r.year,r.make,r.model,r.trim||"",r.drive||""].join("|");
 function solve(A,b){ // Gauss-Jordan; returns [x, inverse]
   const n=b.length,M=A.map((row,i)=>[...row,b[i],...A.map((_,j)=>+(i===j))]);
   for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
@@ -300,7 +299,7 @@ function regress(list,base,px){
   return {n,est,mile:(Math.exp(b[0])-1)*100};
 }
 function pairs(list,px,min){
-  const g=new Map();for(const r of list){if(!(r[px]>0))continue;const k=cellKey(r)+"|"+(on("band")?r.band:"");const o=g.get(k)??g.set(k,{}).get(k);(o[r.dealer]??=[]).push(r[px])}
+  const g=new Map();for(const r of list){if(!(r[px]>0))continue;const k=cellKey(r)+"|"+r.band;const o=g.get(k)??g.set(k,{}).get(k);(o[r.dealer]??=[]).push(r[px])}
   const out={};
   for(const o of g.values()){const ds=Object.keys(o).filter(d=>o[d].length>=min);
     for(const a of ds)for(const b of ds)if(a!==b)((out[a]??={})[b]??=[]).push(median(o[a])/median(o[b])-1)}

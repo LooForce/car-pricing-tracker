@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used car pricing database</title>
-<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; a price changes tab shows heatmaps of price cuts by dealer, market, model and day. The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -108,12 +108,13 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <div id="chg" hidden>
     <div class="opts">
       <label>Rows<select id="c-rows"><option value="mkt">Market</option><option value="carModel">Model</option><option value="year">Model year</option><option value="band">Mileage band</option></select></label>
+      <label>Period<select id="c-win"><option value="0">Since first seen</option><option value="1">Past day</option><option value="7">Past week</option><option value="30">Past month</option><option value="365">Past year</option></select></label>
       <label>Measure<select id="c-met"><option value="pct">Average price change (%)</option><option value="cut">Share of cars with a price cut</option><option value="usd">Average price change ($)</option></select></label>
       <div class="legend"><span>Cut</span><i></i><span>Raised</span></div>
     </div>
     <p class="lead" id="c-lead"></p>
-    <section><h2>Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the first price we recorded. Green means prices were cut; red means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
-    <section><h2>Day by day</h2><p>For each scrape day, the same measure for cars that were also listed on the previous scrape day. A run of green columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
+    <section><h2 id="c-h">Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the earliest price we recorded in the chosen period. Green means prices were cut; red means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
+    <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of green columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
   </div>
   <div id="idx" hidden>
     <div class="opts">
@@ -332,6 +333,7 @@ function idxCsv(){const o=idxRows.others;return csv(["slice","name","listings",.
 
 // price changes
 const H=D.hist||{};
+const dn=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
 const fmtD=i=>{const [y,m,d]=D.dates[i].split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric"})};
 function agg(ch){if(!ch.length)return null;const n=ch.length;
   return {n,pct:ch.reduce((s,c)=>s+c.p,0)/n*100,usd:ch.reduce((s,c)=>s+c.d,0)/n,cut:ch.filter(c=>c.d<0).length/n*100}}
@@ -343,15 +345,19 @@ const fmtM=(met,v)=>met==="usd"?(v<0?"−$":v>0?"+$":"$")+Math.abs(Math.round(v)
 let chgRows=[];
 function renderChg(){
   const list=filtered(),met=$("c-met").value,by=$("c-rows").value;
-  const tracked=list.filter(r=>H[r.id]);
-  const ch=r=>{const h=H[r.id],a=h[0][1],b=h[h.length-1][1];return {p:b/a-1,d:b-a}};
+  const win=+$("c-win").value,DN=D.dates.map(dn),last=DN[DN.length-1],cut=win?last-win:-Infinity;
+  const winLab={0:"since first seen",1:"over the past day",7:"over the past week",30:"over the past month",365:"over the past year"}[win];
+  const inWin=r=>(H[r.id]||[]).filter(x=>DN[x[0]]>=cut);
+  const tracked=list.filter(r=>inWin(r).length>1);
+  const ch=r=>{const h=inWin(r),a=h[0][1],b=h[h.length-1][1];return {p:b/a-1,d:b-a}};
+  $("c-h").textContent=`Change ${winLab}, by dealer`;
   const have=DEALERS.filter(d=>list.some(r=>r.dealer===d));
-  if(D.dates.length<2||!tracked.length){
+  if(D.dates.length<2||!tracked.length){if(D.dates.length>=2&&win){$("c-lead").textContent=`No car has two prices ${winLab} yet. Try a longer period.`;$("c-hm").innerHTML="";$("c-day").innerHTML="";chgRows=[];$("count").textContent=`${num(list.length)} listings in view`;return}
     $("c-lead").textContent="No price history yet. Every car so far has been seen in only one scrape. This fills in after the next daily run, and becomes meaningful after about a week.";
     $("c-hm").innerHTML="";$("c-day").innerHTML="";$("count").textContent=`${num(list.length)} listings in view`;chgRows=[];return}
-  $("count").textContent=`${num(tracked.length)} of ${num(list.length)} listings in view have been seen on two or more days (${fmtD(0)} to ${fmtD(D.dates.length-1)})`;
+  $("count").textContent=`${num(tracked.length)} of ${num(list.length)} listings in view have two or more prices ${winLab}`;
   const all=have.map(d=>[d,agg(tracked.filter(r=>r.dealer===d).map(ch))]);
-  $("c-lead").innerHTML=all.filter(x=>x[1]).map(([d,a])=>`${esc(NAMES[d])} <b>${esc(fmtM(met,a[met]))}</b>`).join(", ")+(met==="cut"?" of cars cut since first seen.":" average change since first seen.");
+  $("c-lead").innerHTML=all.filter(x=>x[1]).map(([d,a])=>`${esc(NAMES[d])} <b>${esc(fmtM(met,a[met]))}</b>`).join(", ")+(met==="cut"?` of cars cut ${winLab}.`:` average change ${winLab}.`);
   const keys=by==="mkt"?Object.keys(D.markets):[...new Set(list.map(r=>r[by]))].sort();
   const lab=k=>by==="mkt"?D.markets[k]:k;
   const inRow=(r,k)=>by==="mkt"?r.mk.includes(k):r[by]===k;
@@ -363,12 +369,21 @@ function renderChg(){
     return `<tr><td>${k==="__all"?"<b>All</b>":esc(lab(k))}</td>${cells}</tr>`}).join("");
   $("c-hm").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th style="text-align:center">${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>${body}</tbody>`;
   // day by day: change vs the listing's previous observation
-  const days=D.dates.map((_,i)=>i).slice(1);
-  const dayCh=(d,i)=>agg(tracked.filter(r=>r.dealer===d).flatMap(r=>{const h=H[r.id],j=h.findIndex(x=>x[0]===i);return j>0?[{p:h[j][1]/h[j-1][1]-1,d:h[j][1]-h[j-1][1]}]:[]}));
-  $("c-day").innerHTML=`<thead><tr><th></th>${days.map(i=>`<th style="text-align:center">${esc(fmtD(i))}</th>`).join("")}</tr></thead><tbody>`+
-    have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${days.map(i=>{const a=dayCh(d,i);return !a||a.n<5?`<td class="h">${a?`<small>${a.n} cars</small>`:""}</td>`:`<td class="h" style="${color(met,a[met])}">${esc(fmtM(met,a[met]))}<small>${num(a.n)} cars</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
+  // periods: scrape days in the window, or weeks for windows over a month. Each period's change is a car's
+  // last price in the period against its last price before the period.
+  const first=Math.max(win?cut:DN[0],DN[0]),step=last-first>31?7:1;
+  $("c-dh").textContent=step>1?"Week by week":"Day by day";
+  const ends=[];for(let e=last;e>first;e-=step)ends.unshift(e);
+  const days=step===1?ends.filter(e=>DN.includes(e)):ends;
+  const at=(h,t)=>{let v=null;for(const x of h)if(DN[x[0]]<=t)v=x[1];return v};
+  const dayCh=(d,e)=>agg(tracked.filter(r=>r.dealer===d).flatMap(r=>{const h=H[r.id],b=at(h,e),a=at(h,e-step);
+    return a!=null&&b!=null&&h.some(x=>DN[x[0]]>e-step&&DN[x[0]]<=e)?[{p:b/a-1,d:b-a}]:[]}));
+  const fmtN=e=>{const t=new Date(e*864e5);return (step>1?"Wk to ":"")+t.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})};
+  $("c-day").innerHTML=`<thead><tr><th></th>${days.map(e=>`<th style="text-align:center">${esc(fmtN(e))}</th>`).join("")}</tr></thead><tbody>`+
+    have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${days.map(e=>{const a=dayCh(d,e);return !a||a.n<5?`<td class="h">${a?`<small>${a.n} cars</small>`:""}</td>`:`<td class="h" style="${color(met,a[met])}">${esc(fmtM(met,a[met]))}<small>${num(a.n)} cars</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
 }
-function chgCsv(){return csv(["row","dealer","cars_tracked",$("c-met").value],chgRows.map(r=>[r[0],r[1],r[2],typeof r[3]==="number"?r[3].toFixed(2):""]))}
+function chgCsv(){const w=$("c-win").selectedOptions[0].textContent;return csv(["period","row","dealer","cars_tracked",$("c-met").value],chgRows.map(r=>[w,r[0],r[1],r[2],typeof r[3]==="number"?r[3].toFixed(2):""]))}
+
 
 // events
 for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2"])$(id).addEventListener("change",()=>{st.page=0;render()});
@@ -378,7 +393,7 @@ $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
 $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
 $("v-chg").addEventListener("click",()=>{st.view="chg";render()});
-for(const id of ["c-rows","c-met"])$(id).addEventListener("change",render);
+for(const id of ["c-rows","c-met","c-win"])$(id).addEventListener("change",render);
 for(const id of ["i-base","i-px","i-min"])$(id).addEventListener("change",render);
 $("prev").addEventListener("click",()=>{st.page--;render()});
 $("next").addEventListener("click",()=>{st.page++;render()});

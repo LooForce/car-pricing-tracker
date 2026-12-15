@@ -63,7 +63,7 @@
   "showEstimatedDates": false,
   "minEstimatedTransferDurationInDays": 2,
   "maxEstimatedTransferDurationInDays": 2,
-  "transferArrivalDayDescription": "Wednesday",
+  "transferArrivalDayDescription": "Thursday",
   "transferTimesUnavailable": false,
   "exteriorColor": "Gray",
   "interiorColor": "Black",

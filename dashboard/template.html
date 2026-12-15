@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used car pricing database</title>
-<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; an inventory tab counts cars added and removed (likely sold) by dealer and market; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +87,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <label>Model<select id="f-model"><option value="">All models</option></select></label>
   <label>Year<select id="f-year"><option value="">All years</option></select></label>
   <label>Mileage<select id="f-band"><option value="">Any mileage</option></select></label>
+  <label>Status<select id="f-new"><option value="">All current cars</option><option value="new">Added in latest run</option></select></label>
   <label>Search<input type="search" id="f-q" placeholder="Trim, store or VIN"></label>
   <button type="button" id="reset">Reset</button>
 </form>
@@ -96,6 +97,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <div class="seg" role="tablist">
       <button type="button" id="v-idx" class="on">Price index</button>
       <button type="button" id="v-chg">Price changes</button>
+      <button type="button" id="v-inv">Inventory</button>
       <button type="button" id="v-list">Listings</button>
       <button type="button" id="v-cmp">Compare dealers</button>
     </div>
@@ -123,6 +125,16 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <section><h2 id="c-h">Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the earliest price we recorded in the chosen period. Red means prices were cut; green means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
     <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of red columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
   </div>
+  <div id="inv" hidden>
+    <div class="opts">
+      <label>Period<select id="v-win"><option value="1">Latest run</option><option value="7">Past week</option><option value="30">Past month</option><option value="365">Past year</option><option value="0">Since tracking began</option></select></label>
+    </div>
+    <p class="lead" id="v-lead"></p>
+    <section><h2>By dealer</h2><p>Added: cars seen for the first time. Removed: cars listed in one run and gone in the next, most likely sold (a few are pulled or drop out of search results). Removal rate is removed cars as a share of the starting inventory, a rough read on how fast each dealer turns its lot.</p><div class="scroll"><table id="v-dl"></table></div></section>
+    <section><h2>By market</h2><p>All dealers in the filters, combined. Carvana ships nationally, so it has its own row. Lithia cars are placed by store state, so they count in every market of that state (Texas and Florida).</p><div class="scroll"><table id="v-mk"></table></div></section>
+    <section><h2>Run by run</h2><p>Net change (added minus removed) per dealer at each scrape.</p><div class="scroll"><table class="hm" id="v-day"></table></div></section>
+    <p class="note">To see exactly which cars were added, open Listings and pick "Added in latest run".</p>
+  </div>
   <div id="idx" hidden>
     <div class="opts">
       <label>Compare against<select id="i-base"></select></label>
@@ -149,7 +161,7 @@ const NAMES={KMX:"CarMax",AN:"AutoNation",LAD:"Lithia",CVNA:"Carvana"};
 const DEALERS=["KMX","AN","LAD","CVNA"];
 const BANDS=["0-30k","30-60k","60-90k","90k+","unknown"];
 const rows=D.rows.map(r=>Object.fromEntries(C.map((c,i)=>[c,r[i]])));
-for(const r of rows){r.mk=D.mk[r.id]||(r.market?[r.market]:[]);r.carModel=r.make+" "+r.model}
+for(const r of rows){r.fday=D.dates.indexOf(r.first_seen);r.mk=D.mk[r.id]||(r.market?[r.market]:[]);r.carModel=r.make+" "+r.model}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>n==null?"":"$"+Math.round(n).toLocaleString("en-US");
@@ -181,7 +193,7 @@ function filtered(){
   const f=F();
   return rows.filter(r=>(!f.dealer||r.dealer===f.dealer)&&(!f.market||r.mk.includes(f.market))&&(!f.model||r.carModel===f.model)
     &&(!f.year||String(r.year)===f.year)&&(!f.band||r.band===f.band)
-    &&(!f.q||[r.trim,r.store,r.vin,r.state].join(" ").toLowerCase().includes(f.q)));
+    &&(!$("f-new").value||r.fday===D.dates.length-1)&&(!f.q||[r.trim,r.store,r.vin,r.state].join(" ").toLowerCase().includes(f.q)));
 }
 
 // listings view
@@ -216,10 +228,12 @@ function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
 
 let current=[];
 function render(){
+  const nv=st.view==="inv";$("inv").hidden=!nv;$("v-inv").classList.toggle("on",nv);
+  if(nv){for(const id of ["idx","chg","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-chg","v-list","v-cmp"])$(id).classList.remove("on");renderInv();return}
   for(const e of document.querySelectorAll(".md"))e.textContent=matchDesc();
   const cv=st.view==="chg";$("chg").hidden=!cv;$("v-chg").classList.toggle("on",cv);
-  if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
-  const iv=st.view==="idx";$("idx").hidden=!iv;$("tw").hidden=iv;$("pgw").hidden=iv;$("v-idx").classList.toggle("on",iv);
+  if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote","mtw","inv"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
+  $("inv").hidden=true;const iv=st.view==="idx";$("idx").hidden=!iv;$("tw").hidden=iv;$("pgw").hidden=iv;$("v-idx").classList.toggle("on",iv);
   if(iv){$("only2wrap").hidden=true;$("mtw").hidden=true;$("cmpnote").hidden=true;$("v-list").classList.remove("on");$("v-cmp").classList.remove("on");renderIdx();return}
   const list=filtered(),cmp=st.view==="cmp";
   const cols=cmp?cmpCols():LCOLS, s=st.sort[st.view];
@@ -397,6 +411,39 @@ function renderChg(){
 function chgCsv(){const w=$("c-win").selectedOptions[0].textContent;return csv(["period","row","dealer","cars_tracked",$("c-met").value],chgRows.map(r=>[w,r[0],r[1],r[2],typeof r[3]==="number"?r[3].toFixed(2):""]))}
 
 
+// inventory flow
+let invRows=[];
+function renderInv(){
+  const F0=F(),win=+$("v-win").value,DN=D.dates.map(dn),L=DN.length-1;
+  const fl=(D.flow||[]).map(([dealer,mk,carModel,year,f,l])=>({dealer,mk,carModel,year,f,l}))
+    .filter(x=>(!F0.dealer||x.dealer===F0.dealer)&&(!F0.market||x.mk.includes(F0.market)||(x.dealer==="CVNA"))&&(!F0.model||x.carModel===F0.model)&&(!F0.year||String(x.year)===F0.year));
+  if(L<1){$("v-lead").textContent="Only one scrape so far, so nothing has been added or removed yet.";for(const id of ["v-dl","v-mk","v-day"])$(id).innerHTML="";invRows=[];$("count").textContent="";return}
+  // run days in the period (day 0 is the baseline: everything is "new" then, so it never counts)
+  const runs=[];for(let i=1;i<=L;i++)if(!win||DN[i]>DN[L]-win)runs.push(i);
+  const first=runs[0];
+  const stat=xs=>{const add=xs.filter(x=>runs.includes(x.f)).length,rem=xs.filter(x=>x.l>=first-1&&x.l<L).length;
+    const start=xs.filter(x=>x.f<=first-1&&x.l>=first-1).length,now=xs.filter(x=>x.l===L).length;
+    return {add,rem,net:add-rem,start,now,rate:start?rem/start*100:null}};
+  const per=win===1||runs.length===1?"in the latest run":`over ${runs.length} runs (${fmtD(first-1)} to ${fmtD(L)})`;
+  $("count").textContent=`Changes ${per}`;
+  const T=stat(fl);
+  $("v-lead").innerHTML=`<b>+${num(T.add)}</b> cars added and <b>−${num(T.rem)}</b> removed ${esc(per)}, net ${T.net>=0?"+":"−"}${num(Math.abs(T.net))}.`;
+  const cols=["Current","Added","Removed","Net","Removal rate"];
+  const row=(lab,x)=>`<tr><td>${esc(lab)}</td><td class="n">${num(x.now)}</td><td class="n">+${num(x.add)}</td><td class="n">−${num(x.rem)}</td><td class="n ${x.net<0?"pos":"neg"}">${x.net>=0?"+":"−"}${num(Math.abs(x.net))}</td><td class="n">${x.rate==null?"":x.rate.toFixed(1)+"%"}</td></tr>`;
+  const head=`<thead><tr><th></th>${cols.map(c=>`<th class="n">${c}</th>`).join("")}</tr></thead>`;
+  invRows=[];
+  const have=DEALERS.filter(d=>fl.some(x=>x.dealer===d));
+  $("v-dl").innerHTML=head+"<tbody>"+have.map(d=>{const x=stat(fl.filter(y=>y.dealer===d));invRows.push(["dealer",NAMES[d],x]);return row(NAMES[d],x)}).join("")+row("All dealers",T)+"</tbody>";
+  const mrows=Object.keys(D.markets).map(m=>[D.markets[m],stat(fl.filter(x=>x.dealer!=="CVNA"&&x.mk.includes(m)))]);
+  if(have.includes("CVNA"))mrows.push(["National (Carvana)",stat(fl.filter(x=>x.dealer==="CVNA"))]);
+  mrows.sort((a,b)=>b[1].net-a[1].net);
+  $("v-mk").innerHTML=head+"<tbody>"+mrows.map(([lab,x])=>{invRows.push(["market",lab,x]);return row(lab,x)}).join("")+"</tbody>";
+  $("v-day").innerHTML=`<thead><tr><th></th>${runs.map(i=>`<th style="text-align:center">${esc(fmtD(i))}</th>`).join("")}</tr></thead><tbody>`+
+    have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${runs.map(i=>{const xs=fl.filter(x=>x.dealer===d),a=xs.filter(x=>x.f===i).length,r=xs.filter(x=>x.l===i-1).length,n=a-r,base=xs.filter(x=>x.f<=i-1&&x.l>=i-1).length||1;
+      return `<td class="h" style="${color("pct",n/base*100)}">${n>=0?"+":"−"}${num(Math.abs(n))}<small>+${num(a)} / −${num(r)}</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
+}
+function invCsv(){return csv(["by","name","current","added","removed","net","removal_rate_pct"],invRows.map(([t,n,x])=>[t,n,x.now,x.add,x.rem,x.net,x.rate==null?"":x.rate.toFixed(2)]))}
+
 // events
 for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2","m-year","m-trim","m-drive","m-band"])$(id).addEventListener("change",()=>{st.page=0;render()});
 $("f-q").addEventListener("input",()=>{st.page=0;render()});
@@ -405,6 +452,8 @@ $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
 $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
 $("v-chg").addEventListener("click",()=>{st.view="chg";render()});
+$("v-inv").addEventListener("click",()=>{st.view="inv";render()});
+$("v-win").addEventListener("change",render);$("f-new").addEventListener("change",()=>{st.page=0;render()});
 for(const id of ["c-rows","c-met","c-win"])$(id).addEventListener("change",render);
 for(const id of ["i-base","i-px","i-min"])$(id).addEventListener("change",render);
 $("prev").addEventListener("click",()=>{st.page--;render()});
@@ -412,7 +461,7 @@ $("next").addEventListener("click",()=>{st.page++;render()});
 const sortBy=th=>{if(!th)return;const k=th.dataset.k,s=st.sort[st.view];st.sort[st.view]=[k,s[0]===k?-s[1]:1];render()};
 $("t").tHead.addEventListener("click",e=>sortBy(e.target.closest("th")));
 $("t").tHead.addEventListener("keydown",e=>{if(e.key==="Enter")sortBy(e.target.closest("th"))});
-$("dl").addEventListener("click",()=>st.view==="chg"?save(`price_changes_${stamp()}.csv`,chgCsv()):st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
+$("dl").addEventListener("click",()=>st.view==="inv"?save(`inventory_flow_${stamp()}.csv`,invCsv()):st.view==="chg"?save(`price_changes_${stamp()}.csv`,chgCsv()):st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
 $("dlall").addEventListener("click",()=>save(`all_listings_${stamp()}.csv`,listCsv(rows)));
 render();
 }

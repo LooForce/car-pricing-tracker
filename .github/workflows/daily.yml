@@ -2,12 +2,12 @@ name: Daily pricing scrape
 
 on:
   schedule:
-    - cron: "15 11 * * *"   # 11:15 UTC = 6:15 AM US Eastern (5:15 AM during daylight time)
+    - cron: "15 11 * * *"   # 11:15 UTC = 3:15 AM Pacific
     - cron: "45 14 * * *"   # backup: GitHub sometimes drops scheduled runs; skipped if today's run already happened
   workflow_dispatch:
     inputs:
       sources:
-        description: "Comma list (carmax,carvana,carscom,autonation,driveway); blank = all"
+        description: "Comma list (carmax,carvana,driveway,capitalone); blank = all"
         required: false
       markets:
         description: "Comma list of market ids; blank = all"
@@ -23,81 +23,148 @@ concurrency:
   group: daily-scrape
   cancel-in-progress: false
 
+env:
+  PYTHONPATH: src
+  SOURCES: ${{ inputs.sources || 'carmax,carvana,driveway,capitalone' }}
+
 jobs:
-  scrape:
+  guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 340   # GitHub-hosted jobs can run up to 6 hours; a full run is about 3
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 30
-
-      - name: Skip if today's scheduled run already happened
-        id: guard
+      - id: check
         run: |
           if [ "${{ github.event_name }}" = "schedule" ] && git log --since="$(date -u +%F)T00:00:00Z" --format=%s | grep -q "^Daily scrape $(date -u +%F)"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; echo "Already scraped today; skipping."
           fi
 
+  # Capital One (AutoNation) reads up to 5 city pages per market, so each market runs as its
+  # own parallel job and writes its listings to a file that the finish job loads.
+  autonation:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true' && contains(inputs.sources || 'capitalone', 'capitalone')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        market: [dfw, hou, atl, phx, den, mia, orl, tpa, las, sea]   # keep in step with config/targets.yaml
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
-
-      - name: Install
-        if: steps.guard.outputs.skip != 'true'
-        run: |
+      - run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+      - name: Scrape ${{ matrix.market }}
+        run: |
+          if [ -n "${{ inputs.markets }}" ] && ! echo ",${{ inputs.markets }}," | grep -q ",${{ matrix.market }},"; then
+            echo "market not selected"; exit 0
+          fi
+          ARGS=""
+          [ -n "${{ inputs.models }}" ] && ARGS="--models ${{ inputs.models }}"
+          mkdir -p parts
+          timeout --kill-after=60 105m python -m uct --db /tmp/scratch.db run --sources capitalone \
+            --markets ${{ matrix.market }} --no-raw --skip-decode --out-jsonl parts/capitalone_${{ matrix.market }}.jsonl $ARGS \
+            || echo "::warning::capitalone ${{ matrix.market }} failed or timed out (exit $?)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.market }}
+          path: parts/
+          retention-days: 3
+          if-no-files-found: ignore
 
-      - name: Scrape
-        if: steps.guard.outputs.skip != 'true'
-        env:
-          PYTHONPATH: src
+  scrape:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Scrape CarMax, Carvana, Driveway
         run: |
           ARGS=""
           [ -n "${{ inputs.markets }}" ] && ARGS="$ARGS --markets ${{ inputs.markets }}"
           [ -n "${{ inputs.models }}" ] && ARGS="$ARGS --models ${{ inputs.models }}"
-          SOURCES="${{ inputs.sources }}"
-          [ -z "$SOURCES" ] && SOURCES="carmax,carvana,driveway,capitalone"
           # Each source runs in its own process with a hard time limit, so one hung browser
           # can't stall the others (on 2026-12-15 Driveway hung and the job hit its limit).
           for SRC in ${SOURCES//,/ }; do
+            [ "$SRC" = "capitalone" ] && continue
             echo "::group::$SRC"
             timeout --kill-after=60 80m python -m uct run --sources "$SRC" --skip-decode $ARGS \
               || echo "::warning::$SRC failed or timed out (exit $?)"
             echo "::endgroup::"
           done
-          python -m uct decode
-          python -m uct report
-
-      - name: Run log
-        if: always() && steps.guard.outputs.skip != 'true'
-        env:
-          PYTHONPATH: src
-        run: |
-          python - <<'PY'
-          import sqlite3
-          c = sqlite3.connect("data/pricing.db")
-          for r in c.execute("SELECT source, searches, rows, errors, substr(notes,1,200) FROM scrape_runs ORDER BY run_id DESC LIMIT 5"):
-              print(r)
-          PY
-
-      - name: Keep raw responses for 30 days
-        if: always() && steps.guard.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: db-after-scrape
+          path: data/pricing.db
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: raw-${{ github.run_id }}
           path: data/raw
           retention-days: 30
           if-no-files-found: ignore
 
+  finish:
+    needs: [guard, autonation, scrape]
+    if: always() && needs.guard.outputs.skip != 'true' && needs.scrape.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: db-after-scrape
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Load AutoNation, decode VINs, build reports
+        run: |
+          ls parts/*.jsonl >/dev/null 2>&1 && python -m uct load parts/*.jsonl || echo "no Capital One parts"
+          python -m uct decode
+          python -m uct report
+          python - <<'PY'
+          import sqlite3
+          c = sqlite3.connect("data/pricing.db")
+          for r in c.execute("SELECT source, searches, rows, errors, substr(notes,1,200) FROM scrape_runs ORDER BY run_id DESC LIMIT 6"):
+              print(r)
+          PY
       - name: Commit database and reports
-        if: always() && steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "pricing-bot"
           git config user.email "pricing-bot@users.noreply.github.com"
           git add data/pricing.db reports/ || true
-          git diff --cached --quiet || git commit -m "Daily scrape $(date -u +%F) [skip ci]"
+          # Only a full run is a "Daily scrape"; the schedule guard skips the backup run on that alone.
+          if [ -z "${{ inputs.sources }}${{ inputs.markets }}${{ inputs.models }}" ]; then
+            MSG="Daily scrape $(date -u +%F)"
+          else
+            MSG="Partial scrape $(date -u +%F): sources=${{ inputs.sources }} markets=${{ inputs.markets }} models=${{ inputs.models }}"
+          fi
+          git diff --cached --quiet || git commit -m "$MSG [skip ci]"
+          git pull --rebase -X theirs || true
           git push

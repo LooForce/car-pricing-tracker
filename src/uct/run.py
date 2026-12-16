@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict
 import logging
 import sys
 from pathlib import Path
@@ -99,6 +100,9 @@ def run(args, cfg: dict) -> int:
     names = args.sources.split(",") if args.sources else DEFAULT_SOURCES
     sources, closers = build_sources(names, cfg)
     total_errors = 0
+    jsonl = open(args.out_jsonl, "a") if getattr(args, "out_jsonl", None) else None
+    if jsonl is not None:
+        closers.append(jsonl.close)
     try:
         for name, src in sources.items():
             run_id = db.start_run(conn, name)
@@ -119,7 +123,11 @@ def run(args, cfg: dict) -> int:
                             else:
                                 if rows == 0:
                                     save_sample(name, event[1].raw)
-                                db.save_listing(conn, event[1], run_id, scraped_at)
+                                if jsonl is not None:
+                                    rec = {k: v for k, v in asdict(event[1]).items() if k != "raw"}
+                                    jsonl.write(json.dumps({**rec, "scraped_at": scraped_at}) + "\n")
+                                else:
+                                    db.save_listing(conn, event[1], run_id, scraped_at)
                                 rows += 1
                         conn.commit()
                     except Disallowed as exc:
@@ -149,10 +157,32 @@ def run(args, cfg: dict) -> int:
                 close()
             except Exception:  # noqa: BLE001
                 pass
-    if not args.skip_decode:
+    if not args.skip_decode and jsonl is None:
         vin.decode_pending(conn)
     conn.close()
     return 0
+
+
+def load(paths: list[str], conn) -> int:
+    """Load listing files written by `run --out-jsonl` (parallel jobs) into the database."""
+    from .models import Listing
+    by_source: dict[str, list[dict]] = {}
+    for path in paths:
+        for line in Path(path).read_text().splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                by_source.setdefault(rec["source"], []).append(rec)
+    total = 0
+    for source, recs in by_source.items():
+        run_id = db.start_run(conn, source)
+        for rec in recs:
+            scraped_at = rec.pop("scraped_at")
+            db.save_listing(conn, Listing(**rec), run_id, scraped_at)
+        conn.commit()
+        db.finish_run(conn, run_id, 0, len(recs), 0, f"loaded from {len(paths)} file(s)")
+        total += len(recs)
+        log.info("loaded %d %s listings", len(recs), source)
+    return total
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -167,6 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--raw-dir", default=str(ROOT / "data" / "raw"))
     r.add_argument("--no-raw", action="store_true", help="don't keep raw responses")
     r.add_argument("--skip-decode", action="store_true")
+    r.add_argument("--out-jsonl", help="write listings to this file instead of the database")
+    ld = sub.add_parser("load", help="load listing files from parallel jobs into the database")
+    ld.add_argument("files", nargs="+")
     sub.add_parser("decode", help="decode new VINs with NHTSA vPIC")
     rep = sub.add_parser("report", help="write comparison CSVs")
     rep.add_argument("--out", default=str(ROOT / "reports"))
@@ -177,7 +210,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "run":
         return run(args, cfg)
     conn = db.connect(args.db)
-    if args.cmd == "decode":
+    if args.cmd == "load":
+        db.seed_targets(conn, cfg)
+        load(args.files, conn)
+    elif args.cmd == "decode":
         vin.decode_pending(conn)
     elif args.cmd == "report":
         for path in report.write_reports(conn, Path(args.out)):

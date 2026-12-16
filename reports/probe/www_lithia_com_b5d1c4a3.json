@@ -1,0 +1,11 @@
+{
+  "url": "https://www.lithia.com/used-inventory/index.htm?make=Ford&model=F-150",
+  "final_url": "https://www.lithia.com/used-inventory/index.htm?make=Ford&model=F-150",
+  "status": 403,
+  "title": "Access Denied",
+  "html_vins": 0,
+  "next_data": false,
+  "json_with_vins": [],
+  "other_json": [],
+  "html_head": "<html><head>\n<title>Access Denied</title>\n</head><body>\n<h1>Access Denied</h1>\n \nYou don't have permission to access \"http://www.lithia.com/used-inventory/index.htm?\" on this server.<p>\nReference #18.da00de17.1797391896.93a490a\n</p><p>https://errors.edgesuite.net/18.da00de17.1797391896.93a490a</p>\n\n\n</body></html>"
+}

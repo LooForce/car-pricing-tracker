@@ -25,7 +25,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - env:
           PYTHONPATH: src
-        run: python -m uct.probe ${{ inputs.urls }}
+          URLS: ${{ inputs.urls }}
+        run: python -m uct.probe $URLS
       - run: |
           git config user.name "pricing-bot"
           git config user.email "pricing-bot@users.noreply.github.com"

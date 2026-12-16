@@ -175,3 +175,15 @@ def test_capitalone_extract_and_parse():
     lst = parse_listing(items[0], matcher, "dfw")
     assert (lst.dealer_group, lst.price, lst.fees, lst.store_state) == ("AN", 23500, 225, "TX")
     assert landing_url(2021, "ford", "f-150", "dallas-tx", 2).endswith("/used-2021-ford-f-150/in-dallas-tx?page=2")
+
+
+def test_jsonl_roundtrip(tmp_path):
+    from dataclasses import asdict
+    from uct.run import load
+    lst = _listing("capitalone", VIN_C, 22995, "AN", "Autonation Ford Frisco")
+    rec = {k: v for k, v in asdict(lst).items() if k != "raw"}
+    f = tmp_path / "part.jsonl"
+    f.write_text(json.dumps({**rec, "scraped_at": "2026-12-16T10:00:00+00:00"}) + "\n")
+    conn = db.connect(tmp_path / "j.db")
+    assert load([str(f)], conn) == 1
+    assert tuple(conn.execute("SELECT dealer_group, sources FROM listings").fetchone()) == ("AN", "capitalone")

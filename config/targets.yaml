@@ -22,16 +22,30 @@ models:
 # Metros where CarMax, AutoNation and Lithia/Driveway all have stores and Carvana delivers.
 # Starting candidates: confirm each against the store locators before the final run.
 markets:
-  - {id: dfw,     name: Dallas-Fort Worth, zip: "75201", state: TX, radius_mi: 50, c1_city: dallas-tx}
-  - {id: hou,     name: Houston,           zip: "77002", state: TX, radius_mi: 50, c1_city: houston-tx}
-  - {id: atl,     name: Atlanta,           zip: "30303", state: GA, radius_mi: 50, c1_city: atlanta-ga}
-  - {id: phx,     name: Phoenix,           zip: "85004", state: AZ, radius_mi: 50, c1_city: phoenix-az}
-  - {id: den,     name: Denver,            zip: "80202", state: CO, radius_mi: 50, c1_city: denver-co}
-  - {id: mia,     name: Miami,             zip: "33131", state: FL, radius_mi: 50, c1_city: miami-fl}
-  - {id: orl,     name: Orlando,           zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl}
-  - {id: tpa,     name: Tampa,             zip: "33602", state: FL, radius_mi: 50, c1_city: tampa-fl}
-  - {id: las,     name: Las Vegas,         zip: "89101", state: NV, radius_mi: 50, c1_city: las-vegas-nv}
-  - {id: sea,     name: Seattle,           zip: "98101", state: WA, radius_mi: 50, c1_city: seattle-wa}
+  # c1_suburbs: extra Capital One city pages (each searches 25 miles) and their approximate
+  # straight-line distance from the market's center city. A car found from a suburb page is
+  # kept only if (its distance to that suburb + the suburb's offset) <= radius_mi, so every
+  # kept car is within radius_mi of the center. Offsets are approximate road-atlas figures.
+  - {id: dfw, name: Dallas-Fort Worth, zip: "75201", state: TX, radius_mi: 50, c1_city: dallas-tx,
+     c1_suburbs: [{city: plano-tx, offset_mi: 18}, {city: arlington-tx, offset_mi: 20}, {city: fort-worth-tx, offset_mi: 31}, {city: mesquite-tx, offset_mi: 14}]}
+  - {id: hou, name: Houston, zip: "77002", state: TX, radius_mi: 50, c1_city: houston-tx,
+     c1_suburbs: [{city: sugar-land-tx, offset_mi: 20}, {city: katy-tx, offset_mi: 29}, {city: the-woodlands-tx, offset_mi: 28}, {city: pasadena-tx, offset_mi: 13}]}
+  - {id: atl, name: Atlanta, zip: "30303", state: GA, radius_mi: 50, c1_city: atlanta-ga,
+     c1_suburbs: [{city: marietta-ga, offset_mi: 18}, {city: alpharetta-ga, offset_mi: 25}, {city: morrow-ga, offset_mi: 15}, {city: lawrenceville-ga, offset_mi: 30}]}
+  - {id: phx, name: Phoenix, zip: "85004", state: AZ, radius_mi: 50, c1_city: phoenix-az,
+     c1_suburbs: [{city: mesa-az, offset_mi: 17}, {city: chandler-az, offset_mi: 22}, {city: peoria-az, offset_mi: 17}, {city: scottsdale-az, offset_mi: 12}]}
+  - {id: den, name: Denver, zip: "80202", state: CO, radius_mi: 50, c1_city: denver-co,
+     c1_suburbs: [{city: aurora-co, offset_mi: 10}, {city: littleton-co, offset_mi: 12}, {city: thornton-co, offset_mi: 10}, {city: boulder-co, offset_mi: 26}]}
+  - {id: mia, name: Miami, zip: "33131", state: FL, radius_mi: 50, c1_city: miami-fl,
+     c1_suburbs: [{city: fort-lauderdale-fl, offset_mi: 27}, {city: pembroke-pines-fl, offset_mi: 20}, {city: hialeah-fl, offset_mi: 10}, {city: homestead-fl, offset_mi: 30}]}
+  - {id: orl, name: Orlando, zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl,
+     c1_suburbs: [{city: sanford-fl, offset_mi: 22}, {city: kissimmee-fl, offset_mi: 18}, {city: clermont-fl, offset_mi: 25}]}
+  - {id: tpa, name: Tampa, zip: "33602", state: FL, radius_mi: 50, c1_city: tampa-fl,
+     c1_suburbs: [{city: st-petersburg-fl, offset_mi: 20}, {city: clearwater-fl, offset_mi: 20}, {city: brandon-fl, offset_mi: 11}, {city: wesley-chapel-fl, offset_mi: 25}]}
+  - {id: las, name: Las Vegas, zip: "89101", state: NV, radius_mi: 50, c1_city: las-vegas-nv,
+     c1_suburbs: [{city: henderson-nv, offset_mi: 16}]}
+  - {id: sea, name: Seattle, zip: "98101", state: WA, radius_mi: 50, c1_city: seattle-wa,
+     c1_suburbs: [{city: bellevue-wa, offset_mi: 10}, {city: tacoma-wa, offset_mi: 33}, {city: everett-wa, offset_mi: 28}, {city: renton-wa, offset_mi: 12}]}
 
 # How a Cars.com seller name is assigned to a public company. Matched case-insensitively
 # against the dealer name; first match wins. Lithia keeps many legacy store names, so

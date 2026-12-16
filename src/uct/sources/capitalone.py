@@ -107,36 +107,59 @@ class CapitalOneSource(Source):
         self.keep_other = keep_other_dealers
 
     def search(self, model_cfg: dict, years: list[int], market: dict):
+        """Search the center city page and each suburb page, and keep cars within the market
+        radius. Auto Navigator pages search 25 miles, so suburbs extend reach to ~50 miles."""
         city = market.get("c1_city")
         if not city:
             log.warning("capitalone: market %s has no c1_city slug; skipping", market["id"])
             return
+        radius = float(market.get("radius_mi", 50))
+        pages_to_search = [(city, 0.0)] + [
+            (sub["city"], float(sub["offset_mi"])) for sub in market.get("c1_suburbs") or []]
         slug = model_cfg.get("capitalone") or {
             "make": model_cfg["make"].lower(), "model": model_cfg["model"].lower().replace(" ", "-")}
         for year in years:
-            seen: set[str] = set()
-            pages = self.max_pages
-            for page_no in range(1, self.max_pages + 1):
-                if page_no > pages:
-                    break
-                url = landing_url(year, slug["make"], slug["model"], city, page_no)
-                page, _ = self.session.open(url, wait_selector="astro-island, [data-testid='vehicle-image']")
-                try:
-                    content = page.content()
-                finally:
-                    page.close()
-                items, total = extract_listings(content)
-                yield ("raw", f"{market['id']}_{slug['model']}_{year}_p{page_no}", items)
-                if total is not None:
-                    pages = min(self.max_pages, max(1, math.ceil(total / PER_PAGE)))
-                new = 0
-                for item in items:
-                    lst = parse_listing(item, self.matcher, market["id"])
-                    if not lst or lst.vin in seen or lst.year != year or "no_price" in lst.flags:
+            seen: set[str] = set()  # one car can appear on several overlapping city pages
+            for page_city, offset in pages_to_search:
+                yield from self._search_city(slug, year, market, page_city, offset, radius, seen)
+
+    def _search_city(self, slug, year, market, page_city, offset, radius, seen):
+        pages = self.max_pages
+        for page_no in range(1, self.max_pages + 1):
+            if page_no > pages:
+                break
+            url = landing_url(year, slug["make"], slug["model"], page_city, page_no)
+            page, _ = self.session.open(url, wait_selector="astro-island, [data-testid='vehicle-image']")
+            try:
+                content = page.content()
+            finally:
+                page.close()
+            items, total = extract_listings(content)
+            yield ("raw", f"{market['id']}_{page_city}_{slug['model']}_{year}_p{page_no}", items)
+            if total is not None and page_no == 1:
+                needed = math.ceil(total / PER_PAGE)
+                if needed > self.max_pages:
+                    log.warning("capitalone: %s %s %s in %s has %d cars; only the first %d pages "
+                                "(%d cars) are read", year, slug["make"], slug["model"], page_city,
+                                total, self.max_pages, self.max_pages * PER_PAGE)
+                pages = min(self.max_pages, max(1, needed))
+            new = 0
+            for item in items:
+                lst = parse_listing(item, self.matcher, market["id"])
+                if not lst or lst.year != year or "no_price" in lst.flags:
+                    continue
+                if lst.vin in seen:
+                    continue
+                new += 1
+                # Upper bound on the car's distance from the market center.
+                if lst.distance_mi is not None:
+                    lst.distance_mi = round(lst.distance_mi + offset, 1)
+                    if lst.distance_mi > radius:
                         continue
-                    seen.add(lst.vin)
-                    new += 1
-                    if lst.dealer_group or self.keep_other:
-                        yield ("listing", lst)
-                if not items or new == 0:
-                    break
+                elif offset > 0:
+                    continue
+                seen.add(lst.vin)
+                if lst.dealer_group or self.keep_other:
+                    yield ("listing", lst)
+            if not items or new == 0:
+                break

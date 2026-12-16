@@ -21,7 +21,7 @@ config/targets.yaml ──► source adapters ──► raw JSON (data/raw, kept
 | KMX | `carmax.com/cars/api/search/run` | No-haggle price. `shipping=0` keeps only cars at stores in the radius. robots.txt allows `/cars/api/`, so detail pages are never fetched. |
 | CVNA | `apik.carvana.io/merch/search/api/v2/search` | One national inventory, so each model is searched once and copied into every market for comparison. The delivery fee is stored in `fees` when the payload has one. |
 | LAD | driveway.com results page, loaded in headless Chromium | robots.txt allows `/shop`. The page's own search response is read. Inventory is national, so each car's market comes from its store's state. The store is identified by the dealer slug in the 360-spin image URL. `price` excludes doc fees, and the difference from `priceWithFees` goes in `fees`. |
-| AN (and some LAD stores) | Capital One Auto Navigator city pages, `/cars/used-<year>-<make>-<model>/in-<city>-<st>` | These pages are allowed by robots.txt and server-rendered, with the listings embedded as JSON (VIN, dealer, city, state, price before and after fees, days in inventory). Pages have 21 cars and a 25-mile radius. Sellers are matched to groups by name. autonation.com itself returns 403 and disallows search in robots.txt. Cars.com challenges every automated visit, but its adapter is kept (`--sources carscom`). |
+| AN (and some LAD stores) | Capital One Auto Navigator city pages, `/cars/used-<year>-<make>-<model>/in-<city>-<st>` | These pages are allowed by robots.txt and server-rendered, with the listings embedded as JSON (VIN, dealer, city, state, price before and after fees, days in inventory). Each page has 21 cars and searches 25 miles, so the run also reads 1 to 4 suburb pages per market (`c1_suburbs` in `targets.yaml`). A car is kept only if it's within 50 miles of the center city, the same radius as CarMax. Each market runs as its own parallel GitHub job. Sellers are matched to groups by name. autonation.com itself returns 403 and disallows search in robots.txt. Cars.com challenges every automated visit, but its adapter is kept (`--sources carscom`). |
 
 ## Data model
 
@@ -69,6 +69,6 @@ Outputs in `reports/`:
 ## Known gaps
 
 - `config/targets.yaml` starts with a placeholder top-10 model list and candidate markets. Replace them with cited sources before the final run.
-- AutoNation comes through an aggregator (Capital One Auto Navigator), so its prices are the ones the dealer syndicates. Auto Navigator's radius is 25 miles, against 50 for CarMax.
+- AutoNation comes through an aggregator (Capital One Auto Navigator), so its prices are the ones the dealer syndicates. Its 50-mile reach is built from overlapping 25-mile city pages, using approximate suburb distances, so coverage near the edge of the circle is approximate.
 - Driveway gives only the store's state, so in states with two markets (TX: Dallas and Houston; FL: Miami, Orlando and Tampa) a Lithia car counts in each of them.
 - The response fields were taken from public documentation of these endpoints and are covered by offline tests. The first live run confirms them, and a parser fix can be replayed against the saved raw JSON.

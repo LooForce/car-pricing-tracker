@@ -144,7 +144,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <p class="lead" id="i-lead"></p>
     <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same model, year, trim and drivetrain. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
     <section><h2>Matched-group gap</h2><p>For every like-for-like group (same model, year, trim, drivetrain and mileage band) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
-    <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Each column reads "this dealer vs the comparison dealer": positive (red) means this dealer is pricier, negative (green) means it is cheaper. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
+    <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Each column reads "this dealer vs the comparison dealer": positive (green) means this dealer is pricier, negative (red) means it is cheaper. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
     <section><h2>By model</h2><div class="scroll"><table id="i-mod"></table></div></section>
   </div>
   <div id="msg" role="status"></div>
@@ -341,11 +341,11 @@ function renderIdx(){
   const P=pairs(list,px,min);
   $("i-pair").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th class="n">vs ${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>`+
     have.map(a=>`<tr><td><b>${esc(NAMES[a])}</b></td>${have.map(b=>{const v=P[a]?.[b];if(a===b||!v)return "<td></td>";const m=median(v)*100;
-      return `<td class="n ${m>0?"pos":"neg"}">${esc(pct(m))} <small>(${v.length})</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
+      return `<td class="n ${m>0?"neg":"pos"}">${esc(pct(m))} <small>(${v.length})</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
   // breakdowns
   const slice=(key,vals,lab)=>{const rows=vals.map(v=>{const sub=list.filter(r=>key(r,v));const e=regress(sub,base,px).est;return {lab:lab(v),n:sub.length,e}});
     return {rows,html:`<thead><tr><th></th>${others.map(d=>`<th class="n">${esc(NAMES[d])} vs ${esc(NAMES[base])}</th>`).join("")}<th class="n">Listings</th></tr></thead><tbody>`+
-    rows.map(r=>`<tr><td>${esc(r.lab)}</td>${others.map(d=>{const e=r.e[d];return e?`<td class="n ${e.pct>0?"pos":"neg"}">${esc(pct(e.pct))} <small>±${(Math.abs(e.hi-e.lo)/2).toFixed(1)}</small></td>`:"<td></td>"}).join("")}<td class="n">${num(r.n)}</td></tr>`).join("")+"</tbody>"}};
+    rows.map(r=>`<tr><td>${esc(r.lab)}</td>${others.map(d=>{const e=r.e[d];return e?`<td class="n ${e.pct>0?"neg":"pos"}">${esc(pct(e.pct))} <small>±${(Math.abs(e.hi-e.lo)/2).toFixed(1)}</small></td>`:"<td></td>"}).join("")}<td class="n">${num(r.n)}</td></tr>`).join("")+"</tbody>"}};
   const mk=$("f-market").value?null:slice((r,m)=>r.mk.includes(m),Object.keys(D.markets),m=>D.markets[m]);
   $("i-bh").textContent=mk?"By market":"By market (pick All markets to see this)";
   $("i-mkt").innerHTML=mk?mk.html:"";

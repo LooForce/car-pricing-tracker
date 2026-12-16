@@ -68,7 +68,7 @@ driveway_max_pages: 40
 
 # Capital One Auto Navigator: AutoNation (and some Lithia) stores. Pages per model-year-market,
 # 21 cars a page. Other dealers on the page are skipped unless keep_other_dealers is true.
-capitalone_max_pages: 8
+capitalone_max_pages: 15
 capitalone_keep_other_dealers: false
 
 # First-party cross-check sources. Fill url_template with a public search URL from the site,

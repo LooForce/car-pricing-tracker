@@ -339,12 +339,12 @@ function renderIdx(){
     return `<div class="br"><span>${esc(NAMES[d])}</span><div class="tr"><i class="ci" style="left:${X(e.lo)}%;width:${X(e.hi)-X(e.lo)}%"></i><i class="v" style="left:${a}%;width:${w}%"></i><i class="z" style="left:50%"></i></div><span><b>${esc(pct(e.pct))}</b> <small>(${esc(pct(e.lo))} to ${esc(pct(e.hi))}, ${num(e.n)} cars in view)</small></span></div>`}).join("");
   // pairwise
   const P=pairs(list,px,min);
-  $("i-pair").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th class="n">vs ${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>`+
+  $("i-pair").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th class="n">price vs ${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>`+
     have.map(a=>`<tr><td><b>${esc(NAMES[a])}</b></td>${have.map(b=>{const v=P[a]?.[b];if(a===b||!v)return "<td></td>";const m=median(v)*100;
       return `<td class="n ${m>0?"pos":"neg"}">${esc(pct(m))} <small>(${v.length})</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
   // breakdowns
   const slice=(key,vals,lab)=>{const rows=vals.map(v=>{const sub=list.filter(r=>key(r,v));const e=regress(sub,base,px).est;return {lab:lab(v),n:sub.length,e}});
-    return {rows,html:`<thead><tr><th></th>${others.map(d=>`<th class="n">${esc(NAMES[d])} vs ${esc(NAMES[base])}</th>`).join("")}<th class="n">Listings</th></tr></thead><tbody>`+
+    return {rows,html:`<thead><tr><th></th>${others.map(d=>`<th class="n">${esc(NAMES[d])}'s price vs ${esc(NAMES[base])}</th>`).join("")}<th class="n">Listings</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td>${esc(r.lab)}</td>${others.map(d=>{const e=r.e[d];return e?`<td class="n ${e.pct>0?"pos":"neg"}">${esc(pct(e.pct))} <small>±${(Math.abs(e.hi-e.lo)/2).toFixed(1)}</small></td>`:"<td></td>"}).join("")}<td class="n">${num(r.n)}</td></tr>`).join("")+"</tbody>"}};
   const mk=$("f-market").value?null:slice((r,m)=>r.mk.includes(m),Object.keys(D.markets),m=>D.markets[m]);
   $("i-bh").textContent=mk?"By market":"By market (pick All markets to see this)";

@@ -159,6 +159,12 @@ jobs:
           git config user.name "pricing-bot"
           git config user.email "pricing-bot@users.noreply.github.com"
           git add data/pricing.db reports/ || true
-          git diff --cached --quiet || git commit -m "Daily scrape $(date -u +%F) [skip ci]"
+          # Only a full run is a "Daily scrape"; the schedule guard skips the backup run on that alone.
+          if [ -z "${{ inputs.sources }}${{ inputs.markets }}${{ inputs.models }}" ]; then
+            MSG="Daily scrape $(date -u +%F)"
+          else
+            MSG="Partial scrape $(date -u +%F): sources=${{ inputs.sources }} markets=${{ inputs.markets }} models=${{ inputs.models }}"
+          fi
+          git diff --cached --quiet || git commit -m "$MSG [skip ci]"
           git pull --rebase -X theirs || true
           git push

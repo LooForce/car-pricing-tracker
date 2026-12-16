@@ -57,10 +57,19 @@ jobs:
           PYTHONPATH: src
         run: |
           ARGS=""
-          [ -n "${{ inputs.sources }}" ] && ARGS="$ARGS --sources ${{ inputs.sources }}"
           [ -n "${{ inputs.markets }}" ] && ARGS="$ARGS --markets ${{ inputs.markets }}"
           [ -n "${{ inputs.models }}" ] && ARGS="$ARGS --models ${{ inputs.models }}"
-          python -m uct run $ARGS
+          SOURCES="${{ inputs.sources }}"
+          [ -z "$SOURCES" ] && SOURCES="carmax,carvana,driveway,capitalone"
+          # Each source runs in its own process with a hard time limit, so one hung browser
+          # can't stall the others (on 2026-12-15 Driveway hung and the job hit its limit).
+          for SRC in ${SOURCES//,/ }; do
+            echo "::group::$SRC"
+            timeout --kill-after=60 80m python -m uct run --sources "$SRC" --skip-decode $ARGS \
+              || echo "::warning::$SRC failed or timed out (exit $?)"
+            echo "::endgroup::"
+          done
+          python -m uct decode
           python -m uct report
 
       - name: Run log

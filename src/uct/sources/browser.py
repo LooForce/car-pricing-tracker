@@ -51,6 +51,8 @@ class BrowserSession:
         self._pw = sync_playwright().start()
         self.browser = self._pw.chromium.launch(headless=headless)
         self.context = self.browser.new_context(locale="en-US", viewport={"width": 1366, "height": 900})
+        self.context.set_default_timeout(45000)
+        self.context.set_default_navigation_timeout(60000)
         self._robots: dict[str, RobotFileParser] = {}
         self._last = 0.0
 

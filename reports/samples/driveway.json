@@ -1,30 +1,30 @@
 {
-  "vehicleId": "88413766",
-  "vin": "1FTEW1E54KKC91219",
-  "year": 2019,
+  "vehicleId": "88658435",
+  "vin": "1FTEW1EP8PFA66044",
+  "year": 2023,
   "make": "Ford",
   "model": "F-150",
-  "trim": "XLT",
+  "trim": "Lariat",
   "condition": "USED",
-  "mileage": 57678,
+  "mileage": 68679,
   "msrp": 0.0,
-  "price": 29947.0,
-  "priceWithFees": 30197.0,
-  "priceInCents": 2994700,
-  "priceWithFeesInCents": 3019700,
+  "price": 40286.0,
+  "priceWithFees": 40785.0,
+  "priceInCents": 4028600,
+  "priceWithFeesInCents": 4078500,
   "frozenPriceInCents": null,
   "frozenPriceWithFeesInCents": null,
   "previousPriceInCents": null,
   "previousPriceWithFeesInCents": null,
   "priceHasDropped": false,
-  "isLowMileage": true,
+  "isLowMileage": false,
   "isGoodDeal": false,
-  "shippingFee": 825.0,
-  "inventoryDate": "2026-11-13",
+  "shippingFee": 1269.0,
+  "inventoryDate": "2026-11-30",
   "fuel": "Gas",
   "financeable": true,
   "exteriorColor": {
-    "name": "Black"
+    "name": "White"
   },
   "mpg": {
     "city": null,
@@ -32,8 +32,8 @@
     "highway": null
   },
   "image": {
-    "heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/106126/1FTEW1E54KKC91219/6b19c65ae719ebc39c75db32-ISOLATED.jpg",
-    "spinUrl": "https://spins.spincar.com/mercedesbenzbeaverton/1ftew1e54kkc91219"
+    "heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/106084/1FTEW1EP8PFA66044/6b16f1a0a93f8b8de2464116-ISOLATED.jpg",
+    "spinUrl": "https://spins.spincar.com/lithiatoyotamissoula/1ftew1ep8pfa66044"
   },
   "availability": {
     "inventoryInTransit": false,
@@ -43,15 +43,15 @@
     "orderSubmitted": false
   },
   "dealership": {
-    "state": "OR",
+    "state": "MT",
     "fees": [
       {
         "type": "DOCUMENT",
-        "amountInCents": 21500
+        "amountInCents": 49900
       },
       {
         "type": "ADDITIONAL_FEES",
-        "amountInCents": 3500
+        "amountInCents": 0
       }
     ]
   }

@@ -68,6 +68,11 @@ a{color:inherit}
 .hm td.h small{display:block;font-weight:400;opacity:.75}
 .legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .legend i{width:160px;height:12px;background:linear-gradient(90deg,#c0392b,#f2f2ee 50%,#1a7f4b)}
+.lc{width:100%;height:300px;display:block;overflow:visible}
+.lc text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute)}
+.lc .lb{fill:var(--ink);font-weight:600}
+.lc .gr{stroke:var(--line)}
+h3.ch{font-size:16px;margin:18px 0 6px;font-weight:600}h3.ch small{font-weight:400;color:var(--mute)}
 td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6)}
 @media(max-width:600px){.br{grid-template-columns:6em minmax(0,1fr);}.br span:last-child{grid-column:1/-1}}
 </style>
@@ -130,8 +135,13 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <label>Period<select id="v-win"><option value="1">Latest run</option><option value="7">Past week</option><option value="30">Past month</option><option value="365">Past year</option><option value="0">Since tracking began</option></select></label>
     </div>
     <p class="lead" id="v-lead"></p>
+    <section><h2>Inventory over time</h2><p>Cars listed on each scrape day. Index shows each line relative to its first day (100), so dealers and markets of different sizes can be compared on one scale.</p>
+      <div class="opts"><label>Show<select id="t-mode"><option value="idx">Index (first day = 100)</option><option value="n">Car count</option></select></label></div>
+      <h3 class="ch">By dealer</h3><svg class="lc" id="t-dl" role="img" aria-label="Inventory over time by dealer"></svg>
+      <h3 class="ch">By market <small>(CarMax, AutoNation and Lithia; Carvana is national)</small></h3><svg class="lc" id="t-mk" role="img" aria-label="Inventory over time by market"></svg>
+    </section>
     <section><h2>By dealer</h2><p>Added: cars seen for the first time. Removed: cars listed in one run and gone in the next, most likely sold (a few are pulled or drop out of search results). Removal rate is removed cars as a share of the starting inventory, a rough read on how fast each dealer turns its lot.</p><div class="scroll"><table id="v-dl"></table></div></section>
-    <section><h2>By market</h2><p>All dealers in the filters, combined. Carvana ships nationally, so it has its own row. Lithia cars are placed by store state, so they count in every market of that state (Texas and Florida).</p><div class="scroll"><table id="v-mk"></table></div></section>
+    <section><h2>By market</h2><p>All dealers in the filters, combined. Carvana ships nationally, so it has its own row. Lithia cars are placed by their dealer's city.</p><div class="scroll"><table id="v-mk"></table></div></section>
     <section><h2>Run by run</h2><p>Net change (added minus removed) per dealer at each scrape.</p><div class="scroll"><table class="hm" id="v-day"></table></div></section>
     <p class="note">To see exactly which cars were added, open Listings and pick "Added in latest run".</p>
   </div>
@@ -413,10 +423,37 @@ function chgCsv(){const w=$("c-win").selectedOptions[0].textContent;return csv([
 
 // inventory flow
 let invRows=[];
+const PAL=["#1f5fbf","#e0115f","#0a8f6a","#f08c00","#6a3fb5","#0aa2c0","#b5651d","#d6336c","#5c940d","#495057","#c92a2a"];
+function lineChart(svg,series,mode){
+  const W=svg.clientWidth||800,H=300,L=48,R=Math.min(190,W*.4),T=12,B=28,n=D.dates.length;
+  const ser=series.map(x=>({...x,v:mode==="idx"&&x.v[0]?x.v.map(y=>y/x.v[0]*100):x.v})).filter(x=>x.v.some(y=>y));
+  if(!ser.length){svg.innerHTML="";return}
+  let lo=Math.min(...ser.flatMap(x=>x.v)),hi=Math.max(...ser.flatMap(x=>x.v));
+  if(mode==="idx"){lo=Math.min(lo,100);hi=Math.max(hi,100)}const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;if(mode!=="idx")lo=Math.max(0,lo);
+  const X=i=>L+(n>1?i/(n-1):.5)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const tk=[];const st=(hi-lo)/4;for(let k=0;k<=4;k++)tk.push(lo+st*k);
+  let g=tk.map(v=>`<line class="gr" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${mode==="idx"?v.toFixed(0):num(v)}</text>`).join("");
+  g+=D.dates.map((_,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(fmtD(i))}</text>`).join("");
+  const ends=ser.map((x,k)=>({k,y:Y(x.v[n-1])})).sort((a,b)=>a.y-b.y);for(let j=1;j<ends.length;j++)ends[j].y=Math.max(ends[j].y,ends[j-1].y+15);
+  g+=ser.map((x,k)=>{const c=x.c||PAL[k%PAL.length];const e=ends.find(z=>z.k===k);
+    return `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${x.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`+x.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${c}"><title>${esc(x.lab)} ${esc(fmtD(i))}: ${mode==="idx"?v.toFixed(1):num(v)}</title></circle>`).join("")+
+    `<text class="lb" x="${W-R+8}" y="${e.y+4}" style="fill:${c}">${esc(x.lab)} ${mode==="idx"?esc((x.v[n-1]-100>=0?"+":"−")+Math.abs(x.v[n-1]-100).toFixed(1)+"%"):num(x.v[n-1])}</text>`}).join("");
+  svg.innerHTML=g;
+}
+let tsRows=[];
+function renderTS(fl){
+  const mode=$("t-mode").value,n=D.dates.length,cnt=xs=>D.dates.map((_,i)=>xs.filter(x=>x.f<=i&&x.l>=i).length);
+  const DC={KMX:"#1f5fbf",AN:"#e0115f",LAD:"#0a8f6a",CVNA:"#f08c00"};
+  const ds=DEALERS.filter(d=>fl.some(x=>x.dealer===d)).map(d=>({lab:NAMES[d],c:DC[d],v:cnt(fl.filter(x=>x.dealer===d))}));
+  const ms=Object.keys(D.markets).map(m=>({lab:D.markets[m],v:cnt(fl.filter(x=>x.dealer!=="CVNA"&&x.mk.includes(m)))}));
+  lineChart($("t-dl"),ds,mode);lineChart($("t-mk"),ms,mode);
+  tsRows=[...ds.map(x=>["dealer",x.lab,x.v]),...ms.map(x=>["market",x.lab,x.v])];
+}
 function renderInv(){
   const F0=F(),win=+$("v-win").value,DN=D.dates.map(dn),L=DN.length-1;
   const fl=(D.flow||[]).map(([dealer,mk,carModel,year,f,l])=>({dealer,mk,carModel,year,f,l}))
     .filter(x=>(!F0.dealer||x.dealer===F0.dealer)&&(!F0.market||x.mk.includes(F0.market)||(x.dealer==="CVNA"))&&(!F0.model||x.carModel===F0.model)&&(!F0.year||String(x.year)===F0.year));
+  renderTS(fl);
   if(L<1){$("v-lead").textContent="Only one scrape so far, so nothing has been added or removed yet.";for(const id of ["v-dl","v-mk","v-day"])$(id).innerHTML="";invRows=[];$("count").textContent="";return}
   // run days in the period (day 0 is the baseline: everything is "new" then, so it never counts)
   const runs=[];for(let i=1;i<=L;i++)if(!win||DN[i]>DN[L]-win)runs.push(i);
@@ -442,7 +479,7 @@ function renderInv(){
     have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${runs.map(i=>{const xs=fl.filter(x=>x.dealer===d),a=xs.filter(x=>x.f===i).length,r=xs.filter(x=>x.l===i-1).length,n=a-r,base=xs.filter(x=>x.f<=i-1&&x.l>=i-1).length||1;
       return `<td class="h" style="${color("pct",n/base*100)}">${n>=0?"+":"−"}${num(Math.abs(n))}<small>+${num(a)} / −${num(r)}</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
 }
-function invCsv(){return csv(["by","name","current","added","removed","net","removal_rate_pct"],invRows.map(([t,n,x])=>[t,n,x.now,x.add,x.rem,x.net,x.rate==null?"":x.rate.toFixed(2)]))}
+function invCsv(){return csv(["by","name","current","added","removed","net","removal_rate_pct"],invRows.map(([t,n,x])=>[t,n,x.now,x.add,x.rem,x.net,x.rate==null?"":x.rate.toFixed(2)]))+"\n\n"+csv(["by","name",...D.dates],tsRows.map(([t,n,v])=>[t,n,...v]))}
 
 // events
 for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2","m-year","m-trim","m-drive","m-band"])$(id).addEventListener("change",()=>{st.page=0;render()});
@@ -453,7 +490,8 @@ $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
 $("v-chg").addEventListener("click",()=>{st.view="chg";render()});
 $("v-inv").addEventListener("click",()=>{st.view="inv";render()});
-$("v-win").addEventListener("change",render);$("f-new").addEventListener("change",()=>{st.page=0;render()});
+$("v-win").addEventListener("change",render);$("t-mode").addEventListener("change",render);
+const roTS=new ResizeObserver(()=>{if(st.view==="inv")render()});roTS.observe($("inv"));$("f-new").addEventListener("change",()=>{st.page=0;render()});
 for(const id of ["c-rows","c-met","c-win"])$(id).addEventListener("change",render);
 for(const id of ["i-base","i-px","i-min"])$(id).addEventListener("change",render);
 $("prev").addEventListener("click",()=>{st.page--;render()});

@@ -63,17 +63,17 @@ def load(db_path: Path) -> dict:
                 hist.setdefault(lid, []).append([di[d], price])
         hist = {k: v for k, v in hist.items() if len(v) > 1}
         # Inventory flow: every listing ever seen (sold ones too), with its first and last
-        # scrape day. Carvana is national, so it gets no market; Lithia is placed by store state.
+        # scrape day. Carvana is national, so it gets no market; cars of other dealers outside the
+        # 10 markets are left out.
         flow = []
         for lid, dealer, mkts, make, model, year, f, l in conn.execute("""
                 SELECT l.listing_id, l.dealer_group,
-                       COALESCE(l.market_id, (SELECT GROUP_CONCAT(m.market_id) FROM markets m
-                                              WHERE m.state = st.state AND l.dealer_group != 'CVNA')),
+                       COALESCE(l.market_id, st.market_id),
                        COALESCE(v.make, v.listed_make), COALESCE(v.model, v.listed_model), v.year,
                        DATE(l.first_seen, '-8 hours'), DATE(l.last_seen, '-8 hours')
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
-            if f in di and l in di:
+            if f in di and l in di and (mkts or dealer == "CVNA"):
                 flow.append([dealer, (mkts or "").split(",") if mkts else [], f"{make} {model}", year, di[f], di[l]])
         conn.close()
     return {"cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,

@@ -187,3 +187,13 @@ def test_jsonl_roundtrip(tmp_path):
     conn = db.connect(tmp_path / "j.db")
     assert load([str(f)], conn) == 1
     assert tuple(conn.execute("SELECT dealer_group, sources FROM listings").fetchone()) == ("AN", "capitalone")
+
+
+def test_carmax_drops_out_of_state_stores():
+    from uct.sources.carmax import in_market
+    den = {"id": "den", "state": "CO"}
+    co = parse_item({"vin": "1HGCM82633A004352", "basePrice": 20000, "mileage": 1000, "year": 2021,
+                     "stateAbbreviation": "CO", "storeName": "Parker"}, "den")
+    il = parse_item({"vin": "1HGCM82633A004352", "basePrice": 20000, "mileage": 1000, "year": 2021,
+                     "stateAbbreviation": "IL", "storeName": "Tinley Park"}, "den")
+    assert in_market(co, den) and not in_market(il, den)

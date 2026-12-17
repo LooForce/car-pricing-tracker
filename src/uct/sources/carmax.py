@@ -55,6 +55,17 @@ def parse_item(item: dict, market_id: str | None = None) -> Listing | None:
     return lst.finalize()
 
 
+def in_market(lst: Listing, market: dict) -> bool:
+    """Keep only cars at stores in the market's state.
+
+    `shipping=0` does not hold for every ZIP: Denver searches came back padded with cars at
+    stores 300-1,000 miles away (Chicago, Kansas City, Salt Lake...). Every market sits inside
+    one state, so a store in another state is never local.
+    """
+    want = market.get("state")
+    return not want or not lst.store_state or lst.store_state.upper() == want.upper()
+
+
 class CarMaxSource(Source):
     name = "carmax"
 
@@ -99,9 +110,17 @@ class CarMaxSource(Source):
                 log.warning("carmax ignored slug %s/%s; skipping to avoid a widened search", make, model)
                 return
             items = payload.get("items") or []
+            dropped = 0
             for item in items:
                 lst = parse_item(item, market["id"])
-                if lst and lst.year in wanted:
-                    yield ("listing", lst)
+                if not lst or lst.year not in wanted:
+                    continue
+                if not in_market(lst, market):
+                    dropped += 1
+                    continue
+                yield ("listing", lst)
+            if dropped:
+                log.info("carmax %s %s/%s p%d: dropped %d cars at out-of-market stores",
+                         market["id"], make, model, page, dropped)
             if len(items) < TAKE:
                 return

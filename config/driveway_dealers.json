@@ -1,0 +1,402 @@
+{
+ "101268": {
+  "city": "Reno",
+  "name": "Reno Subaru",
+  "state": "NV"
+ },
+ "101269": {
+  "city": "Reno",
+  "name": "Reno Chrysler Jeep",
+  "state": "NV"
+ },
+ "101270": {
+  "city": "Reno",
+  "name": "Reno Volkswagen",
+  "state": "NV"
+ },
+ "101272": {
+  "city": "Reno",
+  "name": "Reno Hyundai",
+  "state": "NV"
+ },
+ "101458": {
+  "city": "Spokane",
+  "name": "Camp Chevrolet",
+  "state": "WA"
+ },
+ "101459": {
+  "city": "Spokane",
+  "name": "BMW of Spokane",
+  "state": "WA"
+ },
+ "101462": {
+  "city": "Kennewick",
+  "name": "Lithia Tri-Cities CJDR",
+  "state": "WA"
+ },
+ "101508": {
+  "city": "Seattle",
+  "name": "Seattle BMW",
+  "state": "WA"
+ },
+ "101608": {
+  "city": "Odessa",
+  "name": "All American CJDR of Odessa",
+  "state": "TX"
+ },
+ "101609": {
+  "city": "Odessa",
+  "name": "Odessa Chevrolet",
+  "state": "TX"
+ },
+ "101610": {
+  "city": "Odessa",
+  "name": "Odessa Toyota",
+  "state": "TX"
+ },
+ "101611": {
+  "city": "Odessa",
+  "name": "Odessa Hyundai",
+  "state": "TX"
+ },
+ "101612": {
+  "city": "Midland",
+  "name": "Midland CJD",
+  "state": "TX"
+ },
+ "101613": {
+  "city": "Midland",
+  "name": "Midland Chevrolet",
+  "state": "TX"
+ },
+ "101628": {
+  "city": "Abilene",
+  "name": "Abilene Toyota",
+  "state": "TX"
+ },
+ "101629": {
+  "city": "San Angelo",
+  "name": "San Angelo Chevrolet",
+  "state": "TX"
+ },
+ "101630": {
+  "city": "San Angelo",
+  "name": "San Angelo CJD",
+  "state": "TX"
+ },
+ "101632": {
+  "city": "Corpus Christi",
+  "name": "Lithia CDJR of Corpus Christi",
+  "state": "TX"
+ },
+ "101731": {
+  "city": "Bryan",
+  "name": "Bryan CJD Fiat Alfa Romeo",
+  "state": "TX"
+ },
+ "104032": {
+  "city": "Killeen",
+  "name": "Killeen Chevrolet",
+  "state": "TX"
+ },
+ "105556": {
+  "city": "Spokane",
+  "name": "Spokane Subaru",
+  "state": "WA"
+ },
+ "106775": {
+  "city": "Corpus Christi",
+  "name": "Access Ford of Corpus Christi",
+  "state": "TX"
+ },
+ "107296": {
+  "city": "Spokane",
+  "name": "Lithia CDJR of Spokane",
+  "state": "WA"
+ },
+ "108019": {
+  "city": "Corpus Christi",
+  "name": "Lithia CDJR of Calallen",
+  "state": "TX"
+ },
+ "108210": {
+  "city": "Bellevue",
+  "name": "Michaels Toyota of Bellevue",
+  "state": "WA"
+ },
+ "108534": {
+  "city": "Tampa",
+  "name": "Tampa Honda",
+  "state": "FL"
+ },
+ "108535": {
+  "city": "Wesley Chapel",
+  "name": "Wesley Chapel Honda",
+  "state": "FL"
+ },
+ "108536": {
+  "city": "Wesley Chapel",
+  "name": "Wesley Chapel Toyota",
+  "state": "FL"
+ },
+ "108766": {
+  "city": "Dallas",
+  "name": "Sport City Toyota",
+  "state": "TX"
+ },
+ "108768": {
+  "city": "Dallas",
+  "name": "John Eagle Honda of Dallas",
+  "state": "TX"
+ },
+ "108769": {
+  "city": "Rockwall",
+  "name": "Honda Cars of Rockwall",
+  "state": "TX"
+ },
+ "108770": {
+  "city": "Austin",
+  "name": "Howdy Honda",
+  "state": "TX"
+ },
+ "108786": {
+  "city": "Houston",
+  "name": "Clear Lake Infiniti",
+  "state": "TX"
+ },
+ "108787": {
+  "city": "Houston",
+  "name": "Southwest Infiniti",
+  "state": "TX"
+ },
+ "108788": {
+  "city": "Katy",
+  "name": "Katy Honda",
+  "state": "TX"
+ },
+ "108789": {
+  "city": "League City",
+  "name": "Honda of Clear Lake",
+  "state": "TX"
+ },
+ "108790": {
+  "city": "Houston",
+  "name": "John Eagle Honda of Houston",
+  "state": "TX"
+ },
+ "108791": {
+  "city": "Houston",
+  "name": "John Eagle Acura",
+  "state": "TX"
+ },
+ "108847": {
+  "city": "Phoenix",
+  "name": "Bell Road Toyota",
+  "state": "AZ"
+ },
+ "108894": {
+  "city": "Sanford",
+  "name": "CDJR of Seminole County",
+  "state": "FL"
+ },
+ "108923": {
+  "city": "New Port Richey",
+  "name": "Volkswagen of New Port Richey",
+  "state": "FL"
+ },
+ "108924": {
+  "city": "New Port Richey",
+  "name": "Hyundai of New Port Richey",
+  "state": "FL"
+ },
+ "108925": {
+  "city": "Wesley Chapel",
+  "name": "Chevrolet of Wesley Chapel",
+  "state": "FL"
+ },
+ "108926": {
+  "city": "Wesley Chapel",
+  "name": "Mazda of Wesley Chapel",
+  "state": "FL"
+ },
+ "108927": {
+  "city": "Wesley Chapel",
+  "name": "Hyundai of Wesley Chapel",
+  "state": "FL"
+ },
+ "108947": {
+  "city": "Avondale",
+  "name": "Avondale Nissan",
+  "state": "AZ"
+ },
+ "109011": {
+  "city": "Las Vegas",
+  "name": "Hyundai of Las Vegas",
+  "state": "NV"
+ },
+ "109012": {
+  "city": "Las Vegas",
+  "name": "Genesis of Las Vegas",
+  "state": "NV"
+ },
+ "109013": {
+  "city": "Las Vegas",
+  "name": "Centennial Hyundai",
+  "state": "NV"
+ },
+ "109014": {
+  "city": "Las Vegas",
+  "name": "ABC Hyundai",
+  "state": "NV"
+ },
+ "109015": {
+  "city": "Bellevue",
+  "name": "Michael's Subaru of Bellevue",
+  "state": "WA"
+ },
+ "109017": {
+  "city": "Tampa",
+  "name": "Elder Ford of Tampa",
+  "state": "FL"
+ },
+ "109018": {
+  "city": "Grapevine",
+  "name": "Grapevine Honda",
+  "state": "TX"
+ },
+ "109021": {
+  "city": "Chamblee",
+  "name": "Curry Honda",
+  "state": "GA"
+ },
+ "109048": {
+  "city": "Dallas",
+  "name": "Southwest Kia",
+  "state": "TX"
+ },
+ "109049": {
+  "city": "Mesquite",
+  "name": "Mesquite Kia",
+  "state": "TX"
+ },
+ "109050": {
+  "city": "Frisco",
+  "name": "Kia of Frisco",
+  "state": "TX"
+ },
+ "109051": {
+  "city": "Rockwall",
+  "name": "Rockwall Kia",
+  "state": "TX"
+ },
+ "109052": {
+  "city": "Austin",
+  "name": "Kia of North Austin",
+  "state": "TX"
+ },
+ "109053": {
+  "city": "Round Rock",
+  "name": "Kia of Round Rock",
+  "state": "TX"
+ },
+ "109178": {
+  "city": "Fort Lauderdale",
+  "name": "Audi Fort Lauderdale",
+  "state": "FL"
+ },
+ "109179": {
+  "city": "Coral Springs",
+  "name": "Audi Coral Springs",
+  "state": "FL"
+ },
+ "109465": {
+  "city": "Las Vegas",
+  "name": "Desert 215 Superstore",
+  "state": "NV"
+ },
+ "109466": {
+  "city": "Las Vegas",
+  "name": "Jeep Only",
+  "state": "NV"
+ },
+ "109467": {
+  "city": "Las Vegas",
+  "name": "Sahara CDR",
+  "state": "NV"
+ },
+ "109568": {
+  "city": "Florida City",
+  "name": "Largo Honda",
+  "state": "FL"
+ },
+ "109573": {
+  "city": "Henderson",
+  "name": "Henderson Hyundai Superstore",
+  "state": "NV"
+ },
+ "109789": {
+  "city": "Fort Worth",
+  "name": "Meador Chrysler Dodge Jeep Ram",
+  "state": "TX"
+ },
+ "110155": {
+  "city": "Smyrna",
+  "name": "Wade Ford",
+  "state": "GA"
+ },
+ "110205": {
+  "city": "San Antonio",
+  "name": "Hill Country Honda",
+  "state": "TX"
+ },
+ "110606": {
+  "city": "Jacksonville",
+  "name": "Atlantic Coast Honda",
+  "state": "FL"
+ },
+ "110607": {
+  "city": "Jacksonville",
+  "name": "Atlantic Coast Acura",
+  "state": "FL"
+ },
+ "110608": {
+  "city": "Jacksonville",
+  "name": "Subaru of Gainesville",
+  "state": "FL"
+ },
+ "111003": {
+  "city": "West Palm Beach",
+  "name": "West Palm Beach Hyundai Genesis",
+  "state": "FL"
+ },
+ "111005": {
+  "city": "West Palm Beach",
+  "name": "Acura of Palm Beach",
+  "state": "FL"
+ },
+ "111064": {
+  "city": "Decatur",
+  "name": "Subaru of Decatur",
+  "state": "GA"
+ },
+ "111373": {
+  "city": "Doral",
+  "name": "Doral Genesis",
+  "state": "FL"
+ },
+ "111384": {
+  "city": "Tucson",
+  "name": "Kia of North Tucson",
+  "state": "AZ"
+ },
+ "111522": {
+  "city": "Rockwall",
+  "name": "Rockwall Hyundai",
+  "state": "TX"
+ },
+ "111523": {
+  "city": "Doral",
+  "name": "Doral Subaru",
+  "state": "FL"
+ }
+}

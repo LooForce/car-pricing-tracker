@@ -34,8 +34,9 @@ JOIN stores st ON st.store_id = l.store_id
 WHERE r.rn = 1
   AND l.last_seen >= (SELECT DATE(MAX(scraped_at), '-1 day') FROM price_snapshots);
 
--- National sources get a market here. Carvana ships anywhere, so each Carvana car sits in
--- every market. Driveway (Lithia) cars are placed in the markets in their store's state.
+-- Carvana ships anywhere, so each Carvana car sits in every market. Driveway (Lithia) cars
+-- get a market from their dealer's city (driveway_city_markets in targets.yaml); the rest
+-- are outside every market and left out.
 DROP VIEW IF EXISTS v_latest_by_market;
 CREATE VIEW v_latest_by_market AS
 SELECT listing_id, vin, dealer_group, market_id, store_id, store_name, year, make, model,
@@ -46,8 +47,7 @@ UNION ALL
 SELECT x.listing_id, x.vin, x.dealer_group, m.market_id, x.store_id, x.store_name, x.year,
        x.make, x.model, x.trim_key, x.drive_type, x.price, x.mileage, x.fees,
        x.all_in_price, x.mileage_band, x.scrape_date, x.first_seen, x.last_seen, x.sources
-FROM v_latest x JOIN markets m
-  ON x.dealer_group = 'CVNA' OR (x.market_id IS NULL AND x.store_state = m.state);
+FROM v_latest x JOIN markets m ON x.dealer_group = 'CVNA';
 
 -- Like-for-like cells: same year, make, model, trim and drivetrain, in the same market and
 -- mileage band. Only cells where at least two public dealer groups compete are kept.

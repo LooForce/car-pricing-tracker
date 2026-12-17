@@ -159,7 +159,7 @@ class CapitalOneSource(Source):
                 elif offset > 0:
                     continue
                 seen.add(lst.vin)
-                if lst.dealer_group or self.keep_other:
+                if lst.dealer_group in ("AN", "LAD") or self.keep_other:
                     yield ("listing", lst)
             if not items or new == 0:
                 break

@@ -117,6 +117,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: driveway-dealers
+          path: config/driveway_dealers.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
           name: raw-${{ github.run_id }}
           path: data/raw
           retention-days: 30
@@ -139,6 +145,11 @@ jobs:
           name: db-after-scrape
           path: data
       - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: driveway-dealers
+          path: config
+      - uses: actions/download-artifact@v4
         with:
           pattern: part-*
           path: parts
@@ -158,7 +169,7 @@ jobs:
         run: |
           git config user.name "pricing-bot"
           git config user.email "pricing-bot@users.noreply.github.com"
-          git add data/pricing.db reports/ || true
+          git add data/pricing.db reports/ config/driveway_dealers.json || true
           # Only a full run is a "Daily scrape"; the schedule guard skips the backup run on that alone.
           if [ -z "${{ inputs.sources }}${{ inputs.markets }}${{ inputs.models }}" ]; then
             MSG="Daily scrape $(date -u +%F)"

@@ -1,0 +1,243 @@
+{
+  "url": "https://www.driveway.com/shop?filters=eyJmaWx0ZXJzIjp7InZlaGljbGVfY29uZGl0aW9uIjpbIlVzZWQiLCJDUE8iXSwibWFrZU1vZGVsVHJpbXMiOlt7Im1ha2UiOiJGb3JkIiwibW9kZWxzIjpbeyJtb2RlbCI6IkYtMTUwIiwidHJpbXMiOltdfV19XSwicHJpY2VfZHJvcCI6ZmFsc2UsImxvd19taWxlYWdlIjpmYWxzZX0sInNlYXJjaF9xdWVyeSI6IiIsInNvcnQiOiIiLCJjdXJyZW50UGFnZSI6MCwidXNlcl9sb2NhdGlvbiI6eyJwb3N0YWxDb2RlIjoiNzcwMDIiLCJzdGF0ZSI6IlRYIn19",
+  "final_url": "https://www.driveway.com/shop?filters=eyJmaWx0ZXJzIjp7InZlaGljbGVfY29uZGl0aW9uIjpbIlVzZWQiLCJDUE8iXSwibWFrZU1vZGVsVHJpbXMiOlt7Im1ha2UiOiJGb3JkIiwibW9kZWxzIjpbeyJtb2RlbCI6IkYtMTUwIiwidHJpbXMiOltdfV19XSwicHJpY2VfZHJvcCI6ZmFsc2UsImxvd19taWxlYWdlIjpmYWxzZX0sInNlYXJjaF9xdWVyeSI6IiIsInNvcnQiOiIiLCJjdXJyZW50UGFnZSI6MCwidXNlcl9sb2NhdGlvbiI6eyJwb3N0YWxDb2RlIjoiNzcwMDIiLCJzdGF0ZSI6IlRYIn19",
+  "status": 200,
+  "title": "Used Cars For Sale | Driveway",
+  "html_vins": 7,
+  "next_data": true,
+  "json_with_vins": [
+    {
+      "url": "https://api-gateway.driveway.com/search-mgmt/v1/search/results?key=e6c1852eb5124b1890fbd17ad53e870a",
+      "method": "POST",
+      "status": 200,
+      "vins": 22,
+      "bytes": 22807,
+      "request_body": "{\"filters\":{\"vehicleConditions\":[\"CPO\",\"USED\"],\"makeModelTrims\":[{\"make\":\"Ford\",\"models\":[{\"model\":\"F-150\",\"trims\":[]}]}]},\"vehicleConditions\":[\"CPO\",\"USED\"],\"includeSimilar\":false,\"pagination\":{\"items\":22,\"skip\":0},\"sort\":\"RELEVANCE\",\"userLocation\":{\"postalCode\":\"23917\",\"state\":\"VA\"}}",
+      "sample": "{\"exactMatch\":{\"results\":[{\"vehicleId\":\"88603715\",\"vin\":\"1FTFW4L86TFA64790\",\"year\":2026,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"Tremor\",\"condition\":\"USED\",\"mileage\":2543,\"msrp\":0.0,\"price\":61757.0,\"priceWithFees\":63395.0,\"priceInCents\":6175700,\"priceWithFeesInCents\":6339500,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":6199500,\"previousPriceWithFeesInCents\":6363300,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":1196.0,\"inventoryDate\":\"2026-11-25\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/108894/1FTFW4L86TFA64790/6b132e8fa93f8b8de2a3c3f5-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/cdjrofseminolevalley/1ftfw4l86tfa64790\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43900}]}},{\"vehicleId\":\"88686910\",\"vin\":\"1FTEW1CP9MFC98568\",\"year\":2021,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"CPO\",\"mileage\":65219,\"msrp\":0.0,\"price\":27971.0,\"priceWithFees\":29604.0,\"priceInCents\":2797100,\"priceWithFeesInCents\":2960400,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":null,\"previousPriceWithFeesInCents\":null,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":1346.0,\"inventoryDate\":\"2026-12-04\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Silver\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/109017/1FTEW1CP9MFC98568/6b1c33b0e719ebc39c3ae4b9-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/elderfordoftampa/1ftew1cp9mfc98568\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43400}]}},{\"vehicleId\":\"88555387\",\"vin\":\"1FTEW1CP4LFA82271\",\"year\":2020,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"CPO\",\"mileage\":47344,\"msrp\":0.0,\"price\":28196.0,\"priceWithFees\":29829.0,\"priceInCents\":2819600,\"priceWithFeesInCents\":2982900,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":2850200,\"previousPriceWithFeesInCents\":3013500,\"priceHasDropped\":true,\"isLowMileage\":true,\"isGoodDeal\":true,\"shippingFee\":1346.0,\"inventoryDate\":\"2026-11-23\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Gray\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/109017/1FTEW1CP4LFA82271/6b117d75a93f8b8de243af04-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/elderfordoftampa/1ftew1cp4lfa82271\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43400}]}},{\"vehicleId\":\"88555386\",\"vin\":\"1FTFW6LD4SFB79346\",\"year\":2025,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"King Ranch\",\"condition\":\"CPO\",\"mileage\":8991,\"msrp\":0.0,\"price\":63896.0,\"priceWithFees\":65529.0,\"priceInCents\":6389600,\"priceWithFeesInCents\":6552900,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":6604500,\"previousPriceWithFeesInCents\":6767800,\"priceHasDropped\":true,\"isLowMileage\":true,\"isGoodDeal\":true,\"shippingFee\":1346.0,\"inventoryDate\":\"2026-11-23\",\"fuel\":\"Hybrid\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":24},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/109017/1FTFW6LD4SFB79346/6b0f0205a93f8b8de21faa2d-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/elderfordoftampa/1ftfw6ld4sfb79346\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43400}]}},{\"vehicleId\":\"88648213\",\"vin\":\"1FTEW1CP3NFB97673\",\"year\":2022,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"CPO\",\"mileage\":73636,\"msrp\":34850.0,\"price\":32000.0,\"priceWithFees\":33065.0,\"priceInCents\":3200000,\"priceWithFeesInCents\":3306500,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":3129100,\"previousPriceWithFeesInCents\":3235600,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":750.0,\"inventoryDate\":\"2026-12-01\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/110110/1FTEW1CP3NFB97673/6b21d8a96cd0bb9dcd3925d0-ISOLATED.jpg\",\"spinUrl\":null},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"VA\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":99900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":6600}]}},{\"vehicleId\":\"88555215\",\"vin\":\"1FTFW1E83NKD94344\",\"year\":2022,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"USED\",\"mileage\":66513,\"msrp\":0.0,\"price\":27440.0,\"priceWithFees\":29078.0,\"priceInCents\":2744000,\"priceWithFeesInCents\":2907800,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":2799900,\"previousPriceWithFeesInCents\":2963700,\"priceHasDropped\":true,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":1335.0,\"inventoryDate\":\"2026-11-18\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Red\"},\"mpg\":{\"city\":16,\"combined\":18,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/108924/1FTFW1E83NKD94"
+    },
+    {
+      "url": "https://api-gateway.driveway.com/search-mgmt/v1/search/results?key=e6c1852eb5124b1890fbd17ad53e870a",
+      "method": "POST",
+      "status": 200,
+      "vins": 22,
+      "bytes": 22807,
+      "request_body": "{\"filters\":{\"vehicleConditions\":[\"CPO\",\"USED\"],\"makeModelTrims\":[{\"make\":\"Ford\",\"models\":[{\"model\":\"F-150\",\"trims\":[]}]}]},\"vehicleConditions\":[\"CPO\",\"USED\"],\"includeSimilar\":false,\"pagination\":{\"items\":22,\"skip\":0},\"sort\":\"RELEVANCE\",\"userLocation\":{\"postalCode\":\"23917\",\"state\":\"VA\",\"lat\":36.64046859741211,\"long\":-78.26995086669922}}",
+      "sample": "{\"exactMatch\":{\"results\":[{\"vehicleId\":\"88603715\",\"vin\":\"1FTFW4L86TFA64790\",\"year\":2026,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"Tremor\",\"condition\":\"USED\",\"mileage\":2543,\"msrp\":0.0,\"price\":61757.0,\"priceWithFees\":63395.0,\"priceInCents\":6175700,\"priceWithFeesInCents\":6339500,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":6199500,\"previousPriceWithFeesInCents\":6363300,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":1196.0,\"inventoryDate\":\"2026-11-25\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/108894/1FTFW4L86TFA64790/6b132e8fa93f8b8de2a3c3f5-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/cdjrofseminolevalley/1ftfw4l86tfa64790\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43900}]}},{\"vehicleId\":\"88686910\",\"vin\":\"1FTEW1CP9MFC98568\",\"year\":2021,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"CPO\",\"mileage\":65219,\"msrp\":0.0,\"price\":27971.0,\"priceWithFees\":29604.0,\"priceInCents\":2797100,\"priceWithFeesInCents\":2960400,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":null,\"previousPriceWithFeesInCents\":null,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":1346.0,\"inventoryDate\":\"2026-12-04\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Silver\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/109017/1FTEW1CP9MFC98568/6b1c33b0e719ebc39c3ae4b9-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/elderfordoftampa/1ftew1cp9mfc98568\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43400}]}},{\"vehicleId\":\"88555387\",\"vin\":\"1FTEW1CP4LFA82271\",\"year\":2020,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"CPO\",\"mileage\":47344,\"msrp\":0.0,\"price\":28196.0,\"priceWithFees\":29829.0,\"priceInCents\":2819600,\"priceWithFeesInCents\":2982900,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":2850200,\"previousPriceWithFeesInCents\":3013500,\"priceHasDropped\":true,\"isLowMileage\":true,\"isGoodDeal\":true,\"shippingFee\":1346.0,\"inventoryDate\":\"2026-11-23\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Gray\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/109017/1FTEW1CP4LFA82271/6b117d75a93f8b8de243af04-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/elderfordoftampa/1ftew1cp4lfa82271\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43400}]}},{\"vehicleId\":\"88555386\",\"vin\":\"1FTFW6LD4SFB79346\",\"year\":2025,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"King Ranch\",\"condition\":\"CPO\",\"mileage\":8991,\"msrp\":0.0,\"price\":63896.0,\"priceWithFees\":65529.0,\"priceInCents\":6389600,\"priceWithFeesInCents\":6552900,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":6604500,\"previousPriceWithFeesInCents\":6767800,\"priceHasDropped\":true,\"isLowMileage\":true,\"isGoodDeal\":true,\"shippingFee\":1346.0,\"inventoryDate\":\"2026-11-23\",\"fuel\":\"Hybrid\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":24},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/109017/1FTFW6LD4SFB79346/6b0f0205a93f8b8de21faa2d-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/elderfordoftampa/1ftfw6ld4sfb79346\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"FL\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":119900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":43400}]}},{\"vehicleId\":\"88648213\",\"vin\":\"1FTEW1CP3NFB97673\",\"year\":2022,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"CPO\",\"mileage\":73636,\"msrp\":34850.0,\"price\":32000.0,\"priceWithFees\":33065.0,\"priceInCents\":3200000,\"priceWithFeesInCents\":3306500,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":3129100,\"previousPriceWithFeesInCents\":3235600,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":750.0,\"inventoryDate\":\"2026-12-01\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/110110/1FTEW1CP3NFB97673/6b21d8a96cd0bb9dcd3925d0-ISOLATED.jpg\",\"spinUrl\":null},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"VA\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":99900},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":6600}]}},{\"vehicleId\":\"88555215\",\"vin\":\"1FTFW1E83NKD94344\",\"year\":2022,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"USED\",\"mileage\":66513,\"msrp\":0.0,\"price\":27440.0,\"priceWithFees\":29078.0,\"priceInCents\":2744000,\"priceWithFeesInCents\":2907800,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":2799900,\"previousPriceWithFeesInCents\":2963700,\"priceHasDropped\":true,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":1335.0,\"inventoryDate\":\"2026-11-18\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Red\"},\"mpg\":{\"city\":16,\"combined\":18,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/108924/1FTFW1E83NKD94"
+    },
+    {
+      "url": "https://api-gateway.driveway.com/search-mgmt/v1/search/results?key=e6c1852eb5124b1890fbd17ad53e870a",
+      "method": "POST",
+      "status": 200,
+      "vins": 22,
+      "bytes": 22850,
+      "request_body": "{\"filters\":{\"vehicleConditions\":[\"CPO\",\"USED\"],\"makeModelTrims\":[{\"make\":\"Ford\",\"models\":[{\"model\":\"F-150\",\"trims\":[]}]}]},\"vehicleConditions\":[\"CPO\",\"USED\"],\"includeSimilar\":false,\"pagination\":{\"items\":22,\"skip\":0},\"sort\":\"RELEVANCE\",\"userLocation\":{\"postalCode\":\"77002\",\"state\":\"TX\",\"lat\":29.752554,\"long\":-95.37040089999999}}",
+      "sample": "{\"exactMatch\":{\"results\":[{\"vehicleId\":\"88499830\",\"vin\":\"1FTFW1E59NFB89576\",\"year\":2022,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XL\",\"condition\":\"USED\",\"mileage\":31815,\"msrp\":0.0,\"price\":31407.0,\"priceWithFees\":31632.0,\"priceInCents\":3140700,\"priceWithFeesInCents\":3163200,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":3201600,\"previousPriceWithFeesInCents\":3224100,\"priceHasDropped\":true,\"isLowMileage\":true,\"isGoodDeal\":true,\"shippingFee\":0.0,\"inventoryDate\":\"2026-11-17\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"White\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/108789/1FTFW1E59NFB89576/6b1390a7a93f8b8de2d7217f-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/hondaclearlake/1ftfw1e59nfb89576\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"TX\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":22500},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":0}]}},{\"vehicleId\":\"88295098\",\"vin\":\"1FTEW2KP7SKF01159\",\"year\":2025,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"STX\",\"condition\":\"USED\",\"mileage\":6966,\"msrp\":39595.0,\"price\":36295.0,\"priceWithFees\":36520.0,\"priceInCents\":3629500,\"priceWithFeesInCents\":3652000,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":3679500,\"previousPriceWithFeesInCents\":3702000,\"priceHasDropped\":true,\"isLowMileage\":true,\"isGoodDeal\":true,\"shippingFee\":850.0,\"inventoryDate\":\"2026-11-05\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Silver\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/110205/1FTEW2KP7SKF01159/6b05020ba93f8b8de23b4926-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/hillcountryhonda/1ftew2kp7skf01159\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"TX\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":22500},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":0}]}},{\"vehicleId\":\"88616389\",\"vin\":\"1FTFW1E8XPKD93355\",\"year\":2023,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"USED\",\"mileage\":89992,\"msrp\":0.0,\"price\":29525.0,\"priceWithFees\":29750.0,\"priceInCents\":2952500,\"priceWithFeesInCents\":2975000,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":2962500,\"previousPriceWithFeesInCents\":2985000,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":0.0,\"inventoryDate\":\"2026-11-27\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Blue\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":20},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/108789/1FTFW1E8XPKD93355/6b1390a3a93f8b8de2d68fae-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/hondaclearlake/1ftfw1e8xpkd93355\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"TX\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":22500},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":0}]}},{\"vehicleId\":\"88660722\",\"vin\":\"1FTFW3LD0RFA47001\",\"year\":2024,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XLT\",\"condition\":\"USED\",\"mileage\":37083,\"msrp\":41987.0,\"price\":41987.0,\"priceWithFees\":42212.0,\"priceInCents\":4198700,\"priceWithFeesInCents\":4221200,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":null,\"previousPriceWithFeesInCents\":null,\"priceHasDropped\":false,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":989.0,\"inventoryDate\":\"2026-11-30\",\"fuel\":\"Hybrid\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Blue\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":24},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/101609/1FTFW3LD0RFA47001/6b1796d7a93f8b8de2923402-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/allamericanchevyodessa/1ftfw3ld0rfa47001\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"TX\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":22500},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":0}]}},{\"vehicleId\":\"88544619\",\"vin\":\"1FTEW1C41KKE33262\",\"year\":2019,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"Lariat\",\"condition\":\"CPO\",\"mileage\":125915,\"msrp\":22295.0,\"price\":20145.0,\"priceWithFees\":20370.0,\"priceInCents\":2014500,\"priceWithFeesInCents\":2037000,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":2059500,\"previousPriceWithFeesInCents\":2082000,\"priceHasDropped\":true,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":850.0,\"inventoryDate\":\"2026-11-20\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Silver\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_dw_iso/110205/1FTEW1C41KKE33262/6b135825a93f8b8de239b543-ISOLATED.jpg\",\"spinUrl\":\"https://spins.spincar.com/hillcountryhonda/1ftew1c41kke33262\"},\"availability\":{\"inventoryInTransit\":false,\"purchasePending\":false,\"salesBooked\":false,\"salesPending\":false,\"orderSubmitted\":false},\"dealership\":{\"state\":\"TX\",\"fees\":[{\"type\":\"DOCUMENT\",\"amountInCents\":22500},{\"type\":\"ADDITIONAL_FEES\",\"amountInCents\":0}]}},{\"vehicleId\":\"88601975\",\"vin\":\"1FTEW1C56PKF41988\",\"year\":2023,\"make\":\"Ford\",\"model\":\"F-150\",\"trim\":\"XL\",\"condition\":\"USED\",\"mileage\":44658,\"msrp\":0.0,\"price\":31857.0,\"priceWithFees\":32581.0,\"priceInCents\":3185700,\"priceWithFeesInCents\":3258100,\"frozenPriceInCents\":null,\"frozenPriceWithFeesInCents\":null,\"previousPriceInCents\":3236300,\"previousPriceWithFeesInCents\":3308700,\"priceHasDropped\":true,\"isLowMileage\":false,\"isGoodDeal\":false,\"shippingFee\":0.0,\"inventoryDate\":\"2026-11-25\",\"fuel\":\"Gas\",\"financeable\":true,\"exteriorColor\":{\"name\":\"Gray\"},\"mpg\":{\"city\":null,\"combined\":null,\"highway\":null},\"image\":{\"heroUrl\":\"https://vehicle-images.driveway.com/t_"
+    }
+  ],
+  "other_json": [
+    {
+      "url": "https://cdn.prod.driveway.cloud/datafiles/7JqVzn9hKF4YGfwCerEho.json/tag.js",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 122546
+    },
+    {
+      "url": "https://cdn.prod.driveway.cloud/datafiles/7JqVzn9hKF4YGfwCerEho.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 122515
+    },
+    {
+      "url": "https://cdn.contentful.com/spaces/02gclfesbluk/environments/master/entries?content_type=notificationBanner&include=1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 67
+    },
+    {
+      "url": "https://www.driveway.com/_next/data/-mb1lgUJrfDA1QgVJRqfh/mydriveway/favorites.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 17543
+    },
+    {
+      "url": "https://www.driveway.com/_next/data/-mb1lgUJrfDA1QgVJRqfh/index.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 94077
+    },
+    {
+      "url": "https://www.driveway.com/api/geolocation/ip-address?key=e6c1852eb5124b1890fbd17ad53e870a",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 112
+    },
+    {
+      "url": "https://cdn.contentful.com/spaces/02gclfesbluk/environments/master/entries?content_type=paymentCalculator&include=2",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 23307
+    },
+    {
+      "url": "https://freewaycrm.my.salesforce-scrt.com/embeddedservice/v1/embedded-service-config?orgId=00D5f000005vZPa&esConfigName=Driveway_Chat_Embedded_Service&language=en_US",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 32172
+    },
+    {
+      "url": "https://cdn.contentful.com/spaces/02gclfesbluk/environments/master/entries?content_type=paymentCalculator&include=2",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 23307
+    },
+    {
+      "url": "https://cdn.contentful.com/spaces/02gclfesbluk/environments/master/entries?content_type=aiSearchQuickQueryGroup&include=1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 10650
+    },
+    {
+      "url": "https://api-gateway.driveway.com/sell/v10/withinRange?postalCode=23917&key=e6c1852eb5124b1890fbd17ad53e870a",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 21
+    },
+    {
+      "url": "https://maps.googleapis.com/maps/api/mapsjs/gen_204?csp_test=true",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3
+    },
+    {
+      "url": "https://api-gateway.driveway.com/shop/gql/v5/graphql",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 1066
+    },
+    {
+      "url": "https://api-gateway.driveway.com/shop/gql/v5/graphql",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 1672
+    },
+    {
+      "url": "https://api-gateway.driveway.com/shop/gql/v5/graphql",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 1671
+    },
+    {
+      "url": "https://cdn-prod.securiti.ai/consent/cookie_banner/e3fd093d-ad84-4a09-abd3-9180e0e84f63/e8b79037-978c-4c2d-b590-34948d2fd683/config_active.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 340
+    },
+    {
+      "url": "https://cdn-prod.securiti.ai/consent/cookie_banner/e3fd093d-ad84-4a09-abd3-9180e0e84f63/e8b79037-978c-4c2d-b590-34948d2fd683/en.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 128430
+    },
+    {
+      "url": "https://api-gateway.driveway.com/shop/gql/v5/graphql",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 1671
+    },
+    {
+      "url": "https://app.securiti.ai/core/v1/utils/geo/location",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 748
+    },
+    {
+      "url": "https://app.securiti.ai/privaci/v1/consent/cookie/singleupload",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 67
+    },
+    {
+      "url": "https://sr-client-cfg.amplitude.com/config/e356d21b183ff984cde4a4c493b74ded?config_group=browser",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 440
+    },
+    {
+      "url": "https://bzrcdn.openai.com/pixel-config/v1/UFBk5q6vTWFz2XhThVteYT.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 44
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/conversion/11022446743/?random=1797477143657&cv=11&fst=1797477143657&fmt=7&bg=ffffff&guid=ON&async=1&en=conversion&gtm=45be6cg0h2v9105390224z8830389601za20gzb830389601zd830389601xeaxf1&gcd=13l3l3l2l1l1&dma=0&tag_exp=115616986~115938465~115938469~120213116~120385422~123322203~124411062~124706729~124706737~124970092&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.driveway.com%2Fshop%3Ffilters%3DeyJmaWx0ZXJzIjp7InZlaGljbGVfY29uZGl0aW9uIjpbIlVzZWQiLCJDUE8iXSwibWFrZU1vZGVsVHJpbXMiOlt7Im1ha2UiOiJGb3JkIiwibW9kZWxzIjpbeyJtb2RlbCI6IkYtMTUwIiwidHJpbXMiOltdfV19XSwicHJpY2VfZHJvcCI6ZmFsc2UsImxvd19taWxlYWdlIjpmYWxzZX0sInNlYXJjaF9xdWVyeSI6IiIsInNvcnQiOiIiLCJjdXJyZW50UGFnZSI6MCwidXNlcl9sb2NhdGlvbiI6eyJwb3N0YWxDb2RlIjoiNzcwMDIiLCJzdGF0ZSI6IlRYIn19&rcb=6&label=OkcQCJ_HlpgYEJfh9Icp&frm=0&tiba=Used%20Cars%20For%20Sale%20%7C%20Driveway&bttype=purchase&value=0&hn=www.googleadservices.com&npa=1&pscdl=noapi&auid=1253212993.1797477137&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&ec_mode=a&oid=GG_729571269.1797477144&oidsrc=3&ecsid=1591133149.1797477144&_tu=CBA&gcl_ctr=1~0~0~0&gap.dlst=0.39&gap.dlsc=11&category=acrcp_v1_512&em=tv.1&emd=tvd.1&ept=5",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 4098
+    },
+    {
+      "url": "https://people.api.zetaglobal.net/identify/resolve?data=eyJjb29raWUiOnsiYnNpbiI6IiJ9LCJxdWVyeXN0cmluZyI6e30sImV4dGVybmFsX2lkcyI6eyJ6eW5jIjoiZDBmZDUwMWMtYmYyYi00YTljLTk0MGMtMTRmMmYyNDVhZmJiOjE3OTc0NzcxNDMuMTgzMzAyIn19&site_id=lithia-driveway",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 252
+    },
+    {
+      "url": "https://people.api.zetaglobal.net/identify/resolve?data=eyJjb29raWUiOnsiYXBwX2lkIjoibGl0aGlhLWRyaXZld2F5IiwiYnNpbiI6InpiempGZ3ExTmpFSnlva3VBMzlZdXBXMnZVbVo5M2s5Q0xrVWRVMUVsTHdVbnErRXJlQlAyZG1STmU4ajhtMlozbU5vSWlrZWdsblpWbnRPT1QvdUZBPT0iLCJleHRlcm5hbF9pZHMiOnsienluYyI6ImQwZmQ1MDFjLWJmMmItNGE5Yy05NDBjLTE0ZjJmMjQ1YWZiYjoxNzk3NDc3MTQzLjE4MzMwMiJ9LCJpc19pZGVudGlmaWVkIjpmYWxzZSwia25vd25fdG9femV0YSI6ZmFsc2V9LCJxdWVyeXN0cmluZyI6e30sImV4dGVybmFsX2lkcyI6eyJ6eW5jIjoiNThmNzgwOTAtODBkNi00Y2NkLTk0NmItNjc0YjdmMmQzNzliOjE3OTc0NzcxNDMuMTAxODI3In19&site_id=lithia-driveway",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 252
+    },
+    {
+      "url": "https://people.api.zetaglobal.net/identify/resolve?data=eyJjb29raWUiOnsiYXBwX2lkIjoibGl0aGlhLWRyaXZld2F5IiwiYnNpbiI6IlVIUE9qOTBOWmZ0Q1R0RTJ4N3htc01LVTdsRHNrNUcrQm5EMU5PT1NBemo5VEd0TVBIZjJLRVY2RGJGa3RNWXJQSFBySGs2YWwwdWlzdy82ZGpVWDdBPT0iLCJleHRlcm5hbF9pZHMiOnsienluYyI6IjU4Zjc4MDkwLTgwZDYtNGNjZC05NDZiLTY3NGI3ZjJkMzc5YjoxNzk3NDc3MTQzLjEwMTgyNyJ9LCJpc19pZGVudGlmaWVkIjpmYWxzZSwia25vd25fdG9femV0YSI6ZmFsc2V9LCJxdWVyeXN0cmluZyI6e30sImV4dGVybmFsX2lkcyI6eyJ6eW5jIjoiY2Y4NGM5YTQtMGU3Ny00NmE5LWIxZDAtYWEzNWFjYmY5MmZiOjE3OTc0NzcxNDMuMTAzNTQzMyJ9fQ%3D%3D&site_id=lithia-driveway",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 253
+    },
+    {
+      "url": "https://sr-client-cfg.amplitude.com/config/e356d21b183ff984cde4a4c493b74ded?config_group=browser",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 440
+    },
+    {
+      "url": "https://sr-client-cfg.amplitude.com/config/e356d21b183ff984cde4a4c493b74ded?config_group=browser",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 440
+    },
+    {
+      "url": "https://insight.adsrvr.org/track/realtimeconversion",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 36
+    }
+  ],
+  "html_head": "<!DOCTYPE html><html lang=\"en\" class=\"js-focus-visible\" data-js-focus-visible=\"\"><head><link href=\"https://cdn-prod.securiti.ai/consent/cookie-consent-latest.css\" rel=\"stylesheet\"><meta http-equiv=\"origin-trial\" content=\"A7vZI3v+Gz7JfuRolKNM4Aff6zaGuT7X0mf3wtoZTnKv6497cVMnhy03KDqX7kBz/q/iidW7srW31oQbBt4VhgoAAACUeyJvcmlnaW4iOiJodHRwczovL3d3dy5nb29nbGUuY29tOjQ0MyIsImZlYXR1cmUiOiJEaXNhYmxlVGhpcmRQYXJ0eVN0b3JhZ2VQYXJ0aXRpb25pbmczIiwiZXhwaXJ5IjoxNzU3OTgwODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZSwiaXNUaGlyZFBhcnR5Ijp0cnVlfQ==\"><meta charset=\"utf-8\" data-next-head=\"\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" data-next-head=\"\"><title data-next-head=\"\">Used Cars For Sale | Driveway</title><link rel=\"canonical\" href=\"https://www.driveway.com/shop\" data-next-head=\"\"><iframe id=\"rfi_tc_ifr_20876137\" border=\"0\" frameborder=\"0\" vspace=\"0\" hspace=\"0\" scrolling=\"no\" marginheight=\"0\" marginwidth=\"0\" style=\"display:none;padding:0;margin:0\" width=\"0\" height=\"0\" src=\"https://20876137p.rfihub.com/ca.html?ver=9&amp;rb=57323&amp;ca=20876137&amp;_o=57323&amp;_t=20876137&amp;pe=https%3A%2F%2Fwww.driveway.com%2Fshop%3Ffilters%3DeyJmaWx0ZXJzIjp7InZlaGljbGVfY29uZGl0aW9uIjpbIlVzZWQiLCJDUE8iXSwibWFrZU1vZGVsVHJpbXMiOlt7Im1ha2UiOiJGb3JkIiwibW9kZWxzIjpbeyJtb2RlbCI6IkYtMTUwIiwidHJpbXMiOltdfV19XSwicHJpY2VfZHJvcCI6ZmFsc2UsImxvd19taWxlYWdlIjpmYWxzZX0sInNlYXJjaF9xdWVyeSI6IiIsInNvcnQiOiIiLCJjdXJyZW50UGFnZSI6MCwidXNlcl9sb2NhdGlvbiI6eyJwb3N0YWxDb2RlIjoiNzcwMDIiLCJzdGF0ZSI6IlRYIn19&amp;pf=&amp;ra=4255030207056272\" data-gtm-yt-inspected-1624=\"true\" data-gtm-yt-inspected-195=\"true\" data-gtm-yt-inspected-239524144_376=\"true\" data-gtm-yt-inspected-30389601_1666=\"true\" data-gtm-yt-inspected-2322=\"true\" data-gtm-yt-inspected-2329=\"true\" data-ft-iframe-num=\"13\"></iframe><iframe id=\"rfi_st_ifr_20876137\" border=\"0\" frameborder=\"0\" vspace=\"0\" hspace=\"0\" scrolling=\"no\" marginheight=\"0\" marginwidth=\"0\" style=\"display:none;padding:0;margin:0\" width=\"0\" height=\"0\" src=\"https://a.rfihub.com/pstats.html?rb=57323&amp;ca=20876137&amp;ri=136031bdcc58d6d116c211c5c3fcdcae&amp;stats=undefined&amp;ra=46895448268100237\" data-ft-iframe-num=\"14\"></iframe><script type=\"text/javascript\" async=\"\" src=\"https://capi-automation.s3.us-east-2.amazonaws.com/public/client_js/capiParamBuilder/clientParamBuilder.bundle.js\"></script><script type=\"text/javascript\" async=\"\" src=\"https://analytics.tiktok.com/i18n/pixel/static/identify_14b81ed9.js\"></script><script async=\"\" src=\"https://cdn.boomtrain.com/p13n/lithia-driveway/p13n.min.js\"></script><script async=\"true\" type=\"text/javascript\" src=\"//c1.rfihub.net/js/tc.min.js\"></script><script async=\"\" src=\"https://cdn.boomtrain.com/p13n/lithia-driveway/p13n.min.js\"></script><script async=\"true\" type=\"text/javascript\" src=\"//c1.rfihub.net/js/tc.min.js\"></script><script async=\"\" src=\"https://cdn.boomtrain.com/p13n/lithia-driveway/p13n.min.js\"></script><script async=\"true\" type=\"text/javascript\" src=\"//c1.rfihub.net/js/tc.min.js\"></script><script type=\"text/javascript\" a"
+}

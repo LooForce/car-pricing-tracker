@@ -61,9 +61,16 @@ def in_market(lst: Listing, market: dict) -> bool:
     `shipping=0` does not hold for every ZIP: Denver searches came back padded with cars at
     stores 300-1,000 miles away (Chicago, Kansas City, Salt Lake...). Every market sits inside
     one state, so a store in another state is never local.
+
+    CarMax's `distance` field is measured from a varying home store, not the search ZIP, so
+    it can't enforce the radius. Stores CarMax returns that are well past 50 miles from the
+    market center are listed per market in targets.yaml (carmax_exclude_stores).
     """
     want = market.get("state")
-    return not want or not lst.store_state or lst.store_state.upper() == want.upper()
+    if want and lst.store_state and lst.store_state.upper() != want.upper():
+        return False
+    excluded = {s.lower() for s in market.get("carmax_exclude_stores") or []}
+    return (lst.store_name or "").lower() not in excluded
 
 
 class CarMaxSource(Source):

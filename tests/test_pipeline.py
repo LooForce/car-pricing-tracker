@@ -136,7 +136,7 @@ def test_trim_key():
     assert trim_key("EX-L") == "ex l" and trim_key(None) == ""
 
 
-def test_driveway_parse_and_state_markets(tmp_path):
+def test_driveway_parse_and_city_markets(tmp_path):
     from uct.sources.driveway import parse_vehicle as dw_parse, search_url
     v = {"vehicleId": "87773195", "vin": VIN_A, "price": 23500.0, "priceWithFees": 23681.0,
          "mileage": 31000, "year": 2022, "make": "Honda", "model": "Civic", "trim": "EX",
@@ -144,6 +144,8 @@ def test_driveway_parse_and_state_markets(tmp_path):
          "image": {"spinUrl": "https://spins.spincar.com/lithiahondaofdallas/2hgfe2f5"}}
     lst = dw_parse(v)
     assert (lst.price, lst.fees, lst.store_name, lst.store_state) == (23500, 181, "lithiahondaofdallas", "TX")
+    lst = dw_parse(v, {"name": "Lithia Honda of Dallas", "city": "Dallas", "state": "TX"})
+    assert (lst.store_name, lst.store_city) == ("Lithia Honda of Dallas", "Dallas")
     assert "filters=" in search_url("Honda", "Civic", "75201", "TX", 2)
 
     conn = db.connect(tmp_path / "d.db")
@@ -155,6 +157,9 @@ def test_driveway_parse_and_state_markets(tmp_path):
     db.save_listing(conn, lst, run, t)
     db.save_listing(conn, _listing("carmax", VIN_B, 24000, "KMX", "Plano"), run, t)
     conn.commit()
+    rows = conn.execute("SELECT dealer_group, market_id FROM v_latest_by_market ORDER BY 1").fetchall()
+    assert [tuple(r) for r in rows] == [("KMX", "dfw")]  # dealer city not mapped to a market yet
+    db.apply_city_markets(conn, {"driveway_city_markets": {"Dallas, TX": "dfw"}})
     rows = conn.execute("SELECT dealer_group, market_id FROM v_latest_by_market ORDER BY 1").fetchall()
     assert [tuple(r) for r in rows] == [("KMX", "dfw"), ("LAD", "dfw")]
 
@@ -197,3 +202,19 @@ def test_carmax_drops_out_of_state_stores():
     il = parse_item({"vin": "1HGCM82633A004352", "basePrice": 20000, "mileage": 1000, "year": 2021,
                      "stateAbbreviation": "IL", "storeName": "Tinley Park"}, "den")
     assert in_market(co, den) and not in_market(il, den)
+
+
+def test_lithia_springs_is_not_lithia():
+    m = GroupMatcher({"LAD": {"name_contains": ["lithia", "driveway"], "name_excludes": ["lithia springs"]},
+                      "KMX": {"name_contains": ["carmax"]}})
+    assert m.match("Lithia Toyota of Odessa") == "LAD"
+    assert m.match("Lithia Springs Ford") is None
+    assert m.match("CARMAX LITHIA SPRINGS") == "KMX"
+
+
+def test_driveway_dealer_line_and_id():
+    from uct.sources.driveway import dealer_id, parse_dealer_line
+    line = '<p data-testid="dealership-line">Shipping from CDJR of Seminole County, Sanford,&nbsp;FL</p>'
+    assert parse_dealer_line(line) == {"name": "CDJR of Seminole County", "city": "Sanford", "state": "FL"}
+    v = {"image": {"heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/108894/1FTFW4L86TFA64790/x.jpg"}}
+    assert dealer_id(v) == "108894"

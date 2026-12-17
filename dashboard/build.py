@@ -20,6 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from uct import db  # noqa: E402
 
+# Models shown in the dashboard: the 10 target nameplates as NHTSA decodes them, plus the
+# Grand Cherokee L (a large share of Grand Cherokee listings). Small variants and listings
+# whose VIN has not been decoded yet (e.g. "Silverado 1500 Crew Cab", "F150") are left out.
+MODELS = {("Ford", "F-150"), ("Chevrolet", "Silverado"), ("Toyota", "RAV4"), ("Honda", "CR-V"),
+          ("Toyota", "Camry"), ("Honda", "Civic"), ("Toyota", "Corolla"), ("Nissan", "Rogue"),
+          ("Jeep", "Grand Cherokee"), ("Jeep", "Grand Cherokee L"), ("Chevrolet", "Equinox")}
+
 COLS = ["id", "dealer", "market", "store", "state", "year", "make", "model", "trim", "drive",
         "mileage", "band", "price", "fees", "all_in", "first_seen", "last_seen", "vin", "url"]
 
@@ -46,7 +53,7 @@ def load(db_path: Path) -> dict:
             pairs.setdefault(lid, []).append(mid)
         # Keep only cars that compete in one of the 10 markets (drops Driveway cars at dealers
         # outside them; Carvana is in every market).
-        rows = [r for r in rows if r[0] in pairs]
+        rows = [r for r in rows if r[0] in pairs and (r[6], r[7]) in MODELS]
         markets = dict(conn.execute("SELECT market_id, name FROM markets ORDER BY name"))
         updated = conn.execute("SELECT MAX(scraped_at) FROM price_snapshots").fetchone()[0]
         # Daily price history for current listings seen on 2+ days. Days are US Pacific dates,
@@ -73,7 +80,7 @@ def load(db_path: Path) -> dict:
                        DATE(l.first_seen, '-8 hours'), DATE(l.last_seen, '-8 hours')
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
-            if f in di and l in di and (mkts or dealer == "CVNA"):
+            if f in di and l in di and (mkts or dealer == "CVNA") and (make, model) in MODELS:
                 flow.append([dealer, (mkts or "").split(",") if mkts else [], f"{make} {model}", year, di[f], di[l]])
         # Every in-market listing ever seen, with its daily prices, for price series over time.
         allp: dict[int, list] = {}
@@ -93,7 +100,7 @@ def load(db_path: Path) -> dict:
                         AND s.mileage IS NOT NULL ORDER BY s.scraped_at DESC LIMIT 1)
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
-            if (mkts or dealer == "CVNA") and lid in allp:
+            if (mkts or dealer == "CVNA") and lid in allp and (make, model) in MODELS:
                 ts.append([dealer, mkts or "", year, make, model, trim, drive, miles, allp[lid]])
         conn.close()
     return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,

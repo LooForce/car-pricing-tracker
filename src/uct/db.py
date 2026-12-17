@@ -147,7 +147,22 @@ def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
                 "INSERT OR REPLACE INTO target_models VALUES (?,?,?,?)",
                 (m["make"], m["model"], y, cfg.get("popularity_source")),
             )
+    apply_city_markets(conn, cfg)
     conn.commit()
+
+
+def apply_city_markets(conn: sqlite3.Connection, cfg: dict) -> None:
+    """Place Driveway dealers in markets by city ("Sanford, FL": orl in targets.yaml)."""
+    mapping = cfg.get("driveway_city_markets") or {}
+    conn.execute("UPDATE stores SET market_id=NULL WHERE store_id LIKE 'driveway:%'")
+    for place, market_id in mapping.items():
+        city, state = [x.strip() for x in place.rsplit(",", 1)]
+        conn.execute(
+            "UPDATE stores SET market_id=? WHERE store_id LIKE 'driveway:%' AND lower(city)=lower(?) AND state=?",
+            (market_id, city, state))
+    conn.execute(
+        """UPDATE listings SET market_id=(SELECT market_id FROM stores s WHERE s.store_id=listings.store_id)
+           WHERE store_id LIKE 'driveway:%'""")
 
 
 def start_run(conn: sqlite3.Connection, source: str) -> int:
@@ -171,6 +186,8 @@ def _store_id(lst: Listing) -> str:
     if lst.source == "carvana":  # one national inventory; delivery market is what varies
         return "carvana:national"
     if lst.source == "driveway":
+        if lst.store_zip:  # Driveway dealer id
+            return f"driveway:{lst.store_zip}"
         return f"driveway:{(lst.store_name or '').lower()}:{lst.store_state or ''}"
     return f"{name}:{lst.store_zip or ''}"
 
@@ -212,6 +229,11 @@ def save_listing(conn: sqlite3.Connection, lst: Listing, run_id: int, scraped_at
         conn.execute(
             "UPDATE listings SET last_seen=?, sources=? WHERE listing_id=?",
             (scraped_at, ",".join(sorted(sources)), listing_id),
+        )
+    if lst.source == "driveway":  # the dealer may be newly identified: latest sighting wins
+        conn.execute(
+            "UPDATE listings SET store_id=?, market_id=? WHERE listing_id=?",
+            (store_id, lst.market_id, listing_id),
         )
     conn.execute(
         """INSERT OR REPLACE INTO price_snapshots

@@ -1,10 +1,10 @@
 # Pricing summary
 
-Competing like-for-like cells: 1225
+Competing like-for-like cells: 869
 
 | Dealer | Cells | Median gap vs cell | Cheapest in |
 | --- | --- | --- | --- |
-| KMX | 590 | +1.1% | 27.3% |
-| AN | 372 | -1.9% | 62.4% |
-| LAD | 447 | -3.0% | 67.1% |
-| CVNA | 1221 | +0.2% | 43.6% |
+| KMX | 554 | +1.3% | 27.3% |
+| AN | 371 | -2.3% | 70.6% |
+| LAD | 0 | n/a | n/a |
+| CVNA | 868 | +0.0% | 52.5% |

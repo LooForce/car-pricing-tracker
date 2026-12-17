@@ -30,15 +30,15 @@ markets:
      c1_suburbs: [{city: plano-tx, offset_mi: 18}, {city: arlington-tx, offset_mi: 20}, {city: fort-worth-tx, offset_mi: 31}, {city: mesquite-tx, offset_mi: 14}]}
   - {id: hou, name: Houston, zip: "77002", state: TX, radius_mi: 50, c1_city: houston-tx,
      c1_suburbs: [{city: sugar-land-tx, offset_mi: 20}, {city: katy-tx, offset_mi: 29}, {city: the-woodlands-tx, offset_mi: 28}, {city: pasadena-tx, offset_mi: 13}]}
-  - {id: atl, name: Atlanta, zip: "30303", state: GA, radius_mi: 50, c1_city: atlanta-ga,
+  - {id: atl, carmax_exclude_stores: ["Athens", "Gainesville"], name: Atlanta, zip: "30303", state: GA, radius_mi: 50, c1_city: atlanta-ga,
      c1_suburbs: [{city: marietta-ga, offset_mi: 18}, {city: alpharetta-ga, offset_mi: 25}, {city: morrow-ga, offset_mi: 15}, {city: lawrenceville-ga, offset_mi: 30}]}
   - {id: phx, name: Phoenix, zip: "85004", state: AZ, radius_mi: 50, c1_city: phoenix-az,
      c1_suburbs: [{city: mesa-az, offset_mi: 17}, {city: chandler-az, offset_mi: 22}, {city: peoria-az, offset_mi: 17}, {city: scottsdale-az, offset_mi: 12}]}
-  - {id: den, name: Denver, zip: "80202", state: CO, radius_mi: 50, c1_city: denver-co,
+  - {id: den, carmax_exclude_stores: ["Colorado Springs"], name: Denver, zip: "80202", state: CO, radius_mi: 50, c1_city: denver-co,
      c1_suburbs: [{city: aurora-co, offset_mi: 10}, {city: littleton-co, offset_mi: 12}, {city: thornton-co, offset_mi: 10}, {city: boulder-co, offset_mi: 26}]}
   - {id: mia, name: Miami, zip: "33131", state: FL, radius_mi: 50, c1_city: miami-fl,
      c1_suburbs: [{city: fort-lauderdale-fl, offset_mi: 27}, {city: pembroke-pines-fl, offset_mi: 20}, {city: hialeah-fl, offset_mi: 10}, {city: homestead-fl, offset_mi: 30}]}
-  - {id: orl, name: Orlando, zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl,
+  - {id: orl, carmax_exclude_stores: ["Melbourne", "Daytona", "Lakeland"], name: Orlando, zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl,
      c1_suburbs: [{city: sanford-fl, offset_mi: 22}, {city: kissimmee-fl, offset_mi: 18}, {city: clermont-fl, offset_mi: 25}]}
   - {id: tpa, name: Tampa, zip: "33602", state: FL, radius_mi: 50, c1_city: tampa-fl,
      c1_suburbs: [{city: st-petersburg-fl, offset_mi: 20}, {city: clearwater-fl, offset_mi: 20}, {city: brandon-fl, offset_mi: 11}, {city: wesley-chapel-fl, offset_mi: 25}]}
@@ -52,7 +52,7 @@ markets:
 # `name_contains` is backed by an explicit store list in config/stores.yaml.
 dealer_groups:
   AN:  {name_contains: ["autonation"]}
-  LAD: {name_contains: ["lithia", "driveway"]}
+  LAD: {name_contains: ["lithia", "driveway"], name_excludes: ["lithia springs"]}
   KMX: {name_contains: ["carmax"]}
   CVNA: {name_contains: ["carvana"]}
 
@@ -77,3 +77,7 @@ capitalone_keep_other_dealers: false
 # robots.txt disallows search pages, so it stays off.
 cross_check:
   autonation: {group: AN,  url_template: ""}
+
+# Driveway (Lithia) dealer cities -> market, for dealers within ~50 miles of the market center.
+# Dealer cities come from config/driveway_dealers.json (filled in by the scraper).
+driveway_city_markets: {}

@@ -73,7 +73,8 @@ def build_sources(names: list[str], cfg: dict):
             out[name] = CarsComSource(get_browser(), matcher, max_pages)
         elif name == "driveway":
             from .sources.driveway import DrivewaySource
-            out[name] = DrivewaySource(get_browser(), max_pages=cfg.get("driveway_max_pages", 40))
+            out[name] = DrivewaySource(get_browser(), max_pages=cfg.get("driveway_max_pages", 40),
+                                       lookup_states={m["state"] for m in cfg["markets"]})
         elif name == "capitalone":
             from .sources.capitalone import CapitalOneSource
             matcher = GroupMatcher(cfg["dealer_groups"], cfg.get("stores"))
@@ -216,6 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "decode":
         vin.decode_pending(conn)
     elif args.cmd == "report":
+        db.seed_targets(conn, cfg)  # also re-applies driveway_city_markets
         for path in report.write_reports(conn, Path(args.out)):
             print(path)
     return 0

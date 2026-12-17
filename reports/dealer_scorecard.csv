@@ -1,5 +1,5 @@
 dealer_group,cells_competing,median_gap_vs_cell_pct,cells_cheapest,share_cheapest_pct
-KMX,590,1.1,161,27.3
-AN,372,-1.9,232,62.4
-LAD,447,-3.0,300,67.1
-CVNA,1221,0.2,532,43.6
+KMX,554,1.3,151,27.3
+AN,371,-2.3,262,70.6
+LAD,0,,0,
+CVNA,868,0.0,456,52.5

@@ -80,4 +80,35 @@ cross_check:
 
 # Driveway (Lithia) dealer cities -> market, for dealers within ~50 miles of the market center.
 # Dealer cities come from config/driveway_dealers.json (filled in by the scraper).
-driveway_city_markets: {}
+driveway_city_markets:
+  "Dallas, TX": dfw
+  "Fort Worth, TX": dfw
+  "Frisco, TX": dfw
+  "Grapevine, TX": dfw
+  "Mesquite, TX": dfw
+  "Rockwall, TX": dfw
+  "Houston, TX": hou
+  "Katy, TX": hou
+  "League City, TX": hou
+  "Chamblee, GA": atl
+  "Decatur, GA": atl
+  "Smyrna, GA": atl
+  "Phoenix, AZ": phx
+  "Avondale, AZ": phx
+  "Miami, FL": mia
+  "Doral, FL": mia
+  "Florida City, FL": mia
+  "Fort Lauderdale, FL": mia
+  "Coral Springs, FL": mia
+  "Orlando, FL": orl
+  "Sanford, FL": orl
+  "Tampa, FL": tpa
+  "Wesley Chapel, FL": tpa
+  "New Port Richey, FL": tpa
+  "Las Vegas, NV": las
+  "Henderson, NV": las
+  "Seattle, WA": sea
+  "Bellevue, WA": sea
+# Not mapped (over ~50 mi from every market center): Tucson; West Palm Beach; Jacksonville;
+# Reno; Austin, Round Rock, San Antonio, Corpus Christi, Odessa, Midland, Abilene, Bryan,
+# Killeen, San Angelo; Spokane, Kennewick. Lithia has no Denver-area Driveway dealer.

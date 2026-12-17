@@ -1,0 +1,271 @@
+{
+  "url": "https://www.carmax.com/cars/ford/f150?zip=75201",
+  "final_url": "https://www.carmax.com/cars/ford/f150?zip=75201",
+  "status": 200,
+  "title": "Used Ford F150 near me for sale",
+  "html_vins": 48,
+  "next_data": false,
+  "json_with_vins": [],
+  "other_json": [
+    {
+      "url": "https://adobedc.demdex.net/ee/v1/interact?configId=9e009f07-799e-4cc2-8819-f948eaea115e&requestId=66f4a45f-81a2-4608-8296-eefb36f7d748",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 11021
+    },
+    {
+      "url": "https://c.go-mpulse.net/api/config.json?key=G44P5-SQM6J-DDMWR-2C333-A6FEA&d=www.carmax.com&t=5991830&v=1.720.0&sl=0&si=c06000d2-a4fc-49f1-a912-84368e582b49-tq7pli&plugins=AK,ConfigOverride,Continuity,PageParams,IFrameDelay,AutoXHR,SPA,History,Angular,Backbone,Ember,RT,CrossDomain,BW,PaintTiming,NavigationTiming,ResourceTiming,Memory,CACHE_RELOAD,Errors,TPAnalytics,UserTiming,Akamai,Early,EventTiming,LOGN&acao=&ak.ai=245985",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 24297
+    },
+    {
+      "url": "https://userinsights.carmax.com/s/settings/J90WC/v1/web",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 54245
+    },
+    {
+      "url": "https://js.monitor.azure.com/scripts/b/ai.config.1.cfg.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2055
+    },
+    {
+      "url": "https://www.carmax.com/cars/api/finance/ratesandfees/TX",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3672
+    },
+    {
+      "url": "https://www.carmax.com/stores/api/6181",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2838
+    },
+    {
+      "url": "https://smetrics.carmax.com/ee/or2/v1/interact?configId=9e009f07-799e-4cc2-8819-f948eaea115e&requestId=270622c1-44e4-4406-b757-3218ffcd9d59",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2329
+    },
+    {
+      "url": "https://www.carmax.com/stores/api/7115",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 4966
+    },
+    {
+      "url": "https://www.carmax.com/stores/api/status/6181",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 235
+    },
+    {
+      "url": "https://www.carmax.com/pre-qual-gateway/api/stores/7115/taxesandfees",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2565
+    },
+    {
+      "url": "https://www.carmax.com/pre-qual-gateway/api/rates",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 838
+    },
+    {
+      "url": "https://www.carmax.com/customer-web/api/saved-searches",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2
+    },
+    {
+      "url": "https://www.carmax.com/pre-qual-gateway/api/calculator/defaults?visitorid=11adc31e-5002-484c-b526-8d4c1447fb30",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 1047
+    },
+    {
+      "url": "https://www.carmax.com/cars/api/search/quickfilters?storeId=6181&pageType=SearchResults&searchToken=v2.0%3A-QAAAB-LCAAAAAAAAANty7FuwjAQBuB3-ecDESCY3FZV6lYhUdQFMVySS7F62NROPBTl3avufPv3gBQwXop4k9b0FE9JQpZuPKTXePPh6yPGcEhHzZqK9iD8dmC4er2qQBgH-e9mn3r1nWkGYcoe7KqqJpiAN-ul27vthmARvGh2S9c0u4aQIxit5vEmY3cFYSgD-PxAC8ZRfyafFIQCPuMtph4Xwh0cJjPCEMB4l2_FTM9HVa-ejNirYb7Mf_V1MZ35AAAA",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 8107
+    },
+    {
+      "url": "https://www.carmax.com/pre-qual-gateway/api/calculator/preferences?visitorid=11adc31e-5002-484c-b526-8d4c1447fb30",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 156
+    },
+    {
+      "url": "https://js.monitor.azure.com/scripts/b/ai.config.1.cfg.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2055
+    },
+    {
+      "url": "https://js.monitor.azure.com/scripts/b/ai.config.1.cfg.json",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2055
+    },
+    {
+      "url": "https://smetrics.carmax.com/ee/or2/v1/interact?configId=9e009f07-799e-4cc2-8819-f948eaea115e&requestId=7eedea3f-4fd5-4bf2-80d7-8b5bb0c84cda",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 452
+    },
+    {
+      "url": "https://smetrics.carmax.com/ee/or2/v1/interact?configId=9e009f07-799e-4cc2-8819-f948eaea115e&requestId=dd133a89-cafb-4fc8-9d46-16f4de66a34f",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 452
+    },
+    {
+      "url": "https://www.carmax.com/api/account-drawer",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 4644
+    },
+    {
+      "url": "https://www.carmax.com/customer-web/api/saved-searches",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2
+    },
+    {
+      "url": "https://www.carmax.com/cars/api/search/chatprompts?storeId=7115&pageUrl=https%3A%2F%2Fwww.carmax.com%2Fcars%2Fford%2Ff150%3Fzip%3D75201",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 768
+    },
+    {
+      "url": "https://www.carmax.com/cars/api/search/recommendedcategories?storeId=7115&visitorId=11adc31e-5002-484c-b526-8d4c1447fb30&stockNumber=29384058&pageType=SearchResults&isReturnVisit=false&searchToken=v2.0%3A-QAAAB-LCAAAAAAAAANty7FuwjAQBuB3-ecDESCY3FZV6lYhUdQFMVySS7F62NROPBTl3avufPv3gBQwXop4k9b0FE9JQpZuPKTXePPh6yPGcEhHzZqK9iD8dmC4er2qQBgH-e9mn3r1nWkGYcoe7KqqJpiAN-ul27vthmARvGh2S9c0u4aQIxit5vEmY3cFYSgD-PxAC8ZRfyafFIQCPuMtph4Xwh0cJjPCEMB4l2_FTM9HVa-ejNirYb7Mf_V1MZ35AAAA",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2586
+    },
+    {
+      "url": "https://guides.fullstory.com/api-space/data.json?lang=en",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 154
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/conversion/1060501044/?random=1797548893306&cv=11&fst=1797548893306&fmt=7&bg=ffffff&guid=ON&async=1&en=page_view&gtm=45be6ch0h2v872296686za208zb9181631201zd9181631201xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616986~115938466~115938469~119404697~119860443~120213116~120385422~121049589~121284208~123322201~125040403~125040411&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.carmax.com%2Fcars%2Fford%2Ff150%3Fzip%3D75201&rcb=5&gtm_ee=1&frm=0&tiba=Used%20Ford%20F150%20near%20me%20for%20sale&npa=0&pscdl=noapi&auid=1858714190.1797548893&label=sucuCNnvv_kDELTs1_kD&hn=www.googleadservices.com&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&oid=GG_50508514.1797548893&oidsrc=3&ecsid=1668899769.1797548893&_tu=ABA&gcl_ctr=1~0~0~0&data=event%3Dgtag.config&category=acrcp_v1_512&ept=5",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3266
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/conversion/1060501044/?random=1797548893330&cv=11&fst=1797548893330&fmt=7&bg=ffffff&guid=ON&async=1&en=page_view&gtm=45be6ch0h2v872296686za200zb9181631201zd9181631201xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616986~115938466~115938469~119404697~119860443~120213116~120385422~121049589~121284208~123322201~125040403~125040411&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.carmax.com%2Fcars%2Fford%2Ff150%3Fzip%3D75201&rcb=5&gtm_ee=1&frm=0&tiba=Used%20Ford%20F150%20near%20me%20for%20sale&npa=0&pscdl=noapi&auid=1858714190.1797548893&label=sucuCNnvv_kDELTs1_kD&hn=www.googleadservices.com&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&ec_mode=c&oid=GG_1109943975.1797548893&oidsrc=3&ecsid=1668899769.1797548893&_tu=ABA&gcl_ctr=2~0~0~0&data=event%3Dpage_view%3Bdynx_pagetype%3DCars%3AMake%3AModel%3Bgroup%3DA&category=acrcp_v1_512&em=tv.1&emd=tvd.1&ept=5",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3422
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/conversion/768545124/?random=1797548893542&cv=11&fst=1797548893542&fmt=7&bg=ffffff&guid=ON&async=1&en=conversion&gtm=45be6ch0h2v892579784za200zb9181631201zd9181631201xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938469~119860443~120213116~120385422~123322201~124896444~125040403~125040411&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.carmax.com%2Fcars%2Fford%2Ff150%3Fzip%3D75201&rcb=2&label=ZX5ACKiN8ZgBEOSivO4C&gtm_ee=1&frm=0&tiba=Used%20Ford%20F150%20near%20me%20for%20sale&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=1858714190.1797548893&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&oid=GG_1202342193.1797548894&oidsrc=3&ecsid=1668899769.1797548893&_tu=ABA&gcl_ctr=3~0~0~0&data=event%3Dconversion&category=acrcp_v1_512&ept=5",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3196
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/conversion/10777432239/?random=1797548893732&cv=11&fst=1797548893732&fmt=7&bg=ffffff&guid=ON&async=1&en=page_view&gtm=45be6ch0h2v893265671za208zb9181631201zd9181631201xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938469~119860443~120213116~120385423~123322201~124411064~125040403~125040411&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.carmax.com%2Fcars%2Fford%2Ff150%3Fzip%3D75201&rcb=8&gtm_ee=1&frm=0&tiba=Used%20Ford%20F150%20near%20me%20for%20sale&npa=0&pscdl=noapi&auid=1858714190.1797548893&label=ZBFpCISyovADEK-hipMo&hn=www.googleadservices.com&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&oid=GG_712438311.1797548894&oidsrc=3&ecsid=1668899769.1797548893&_tu=ABA&gcl_ctr=4~0~0~0&data=event%3Dgtag.config&category=acrcp_v1_512&ept=5",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3186
+    },
+    {
+      "url": "https://www.googleadservices.com/pagead/conversion/10777432239/?random=1797548893741&cv=11&fst=1797548893741&fmt=7&bg=ffffff&guid=ON&async=1&en=conversion&gtm=45be6ch0h2v893265671za200zb9181631201zd9181631201xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938469~119860443~120213116~120385423~123322201~124411064~125040403~125040411&u_w=1280&u_h=720&url=https%3A%2F%2Fwww.carmax.com%2Fcars%2Fford%2Ff150%3Fzip%3D75201&rcb=8&label=kY7PCPug5dgaEK-hipMo&gtm_ee=1&frm=0&tiba=Used%20Ford%20F150%20near%20me%20for%20sale&value=1&currency_code=USD&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=1858714190.1797548893&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&oid=GG_1238367810.1797548894&oidsrc=3&ecsid=1668899769.1797548893&_tu=ABA&gcl_ctr=5~0~0~0&data=event%3Dconversion&category=acrcp_v1_512&ept=5",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3256
+    },
+    {
+      "url": "https://siteintercept.qualtrics.com/WRSiteInterceptEngine/Targeting.php?Q_ZoneID=ZN_824BpwRuzg5MXB3&Q_CLIENTVERSION=2.64.0&Q_CLIENTTYPE=web",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 21539
+    },
+    {
+      "url": "https://siteintercept.qualtrics.com/WRSiteInterceptEngine/Asset.php?Module=SI_9oDlYMwRwk31RDD&Version=6&Q_ORIGIN=https://www.carmax.com&Q_CLIENTVERSION=2.64.0&Q_CLIENTTYPE=web&Q_BrandTier=RQqcwhV2J1&Q_ARCACHEVERSION=21&Q_BRANDDC=pdx1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 2955
+    },
+    {
+      "url": "https://siteintercept.qualtrics.com/WRSiteInterceptEngine/Asset.php?Module=CR_emTkxoXvaQjl7dH&Version=1&Q_InterceptID=SI_9oDlYMwRwk31RDD&Q_ORIGIN=https://www.carmax.com&Q_CLIENTVERSION=2.64.0&Q_CLIENTTYPE=web&Q_BrandTier=RQqcwhV2J1&Q_ARCACHEVERSION=21&Q_BRANDDC=pdx1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 201
+    },
+    {
+      "url": "https://siteintercept.qualtrics.com/WRSiteInterceptEngine/Asset.php?Module=SI_ah0reLCPOi4vXLv&Version=18&Q_ORIGIN=https://www.carmax.com&Q_CLIENTVERSION=2.64.0&Q_CLIENTTYPE=web&Q_BrandTier=RQqcwhV2J1&Q_ARCACHEVERSION=21&Q_BRANDDC=pdx1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 3081
+    },
+    {
+      "url": "https://siteintercept.qualtrics.com/WRSiteInterceptEngine/Asset.php?Module=CR_aWu0ZeBRVehNneJ&Version=2&Q_InterceptID=SI_ah0reLCPOi4vXLv&Q_ORIGIN=https://www.carmax.com&Q_CLIENTVERSION=2.64.0&Q_CLIENTTYPE=web&Q_BrandTier=RQqcwhV2J1&Q_ARCACHEVERSION=21&Q_BRANDDC=pdx1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 329
+    },
+    {
+      "url": "https://lbs.eu-1-id5-sync.com/lbs/v1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 54
+    },
+    {
+      "url": "https://lb.eu-1-id5-sync.com/lb/v1",
+      "method": "GET",
+      "status": 200,
+      "vins": 0,
+      "bytes": 45
+    },
+    {
+      "url": "https://id5-sync.com/gm/v3",
+      "method": "POST",
+      "status": 200,
+      "vins": 0,
+      "bytes": 1776
+    }
+  ],
+  "html_head": "<!DOCTYPE html><html lang=\"en\" style=\"color-scheme: light; --vh: 7.2px; --vw: 1280px;\"><head>\n    <script src=\"//bat.bing.com/bat.js\" async=\"\"></script><script type=\"text/javascript\" async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=AW-708462047&amp;cx=c&amp;gtm=4e6ch0h2\"></script><script type=\"text/javascript\" async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=AW-10777432239&amp;cx=c&amp;gtm=4e6ch0h2\"></script><script type=\"text/javascript\" async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=AW-586870437&amp;cx=c&amp;gtm=4e6ch0h2\"></script><script type=\"text/javascript\" async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=AW-769504883&amp;cx=c&amp;gtm=4e6ch0h2\"></script><script type=\"text/javascript\" async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=AW-768545124&amp;cx=c&amp;gtm=4e6ch0h2\"></script><script type=\"text/javascript\" async=\"\" src=\"https://www.googletagmanager.com/gtag/js?id=AW-1060501044&amp;cx=c&amp;gtm=4e6ch0h2\"></script><script async=\"\" crossorigin=\"anonymous\" src=\"https://userinsights.carmax.com/s/fs.js\"></script><script type=\"text/javascript\">\n    function getCookieValue(cookieName) {\n        var value = '; ' + document.cookie;\n        var parts = value.split('; ' + cookieName + '=');\n        var cookie = parts.length > 1\n            ? parts.pop().split(';').shift()\n            : '';\n\n            return cookie;\n    }\n    function getCookieObject(cookieName) {\n        var cookie = getCookieValue(cookieName);\n        var cookieObj = {};\n        cookie.split('&')\n            .forEach(function (keyValue) {\n                keyValue = keyValue.split('=');\n                if (keyValue[0] && keyValue[1] !== 'undefined') {\n                    cookieObj[keyValue[0]] = keyValue[1];\n                }\n            });\n        return cookieObj;\n    }\n    function parseSignedCookie (token) {\n        if (!token) {\n            return {};\n        }\n\n        try {\n            var header = token.split('.')[0];\n            var jsonPayload = decodeURIComponent(window.atob(header).split('').map(function(c) {\n                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);\n            }).join(''));\n\n            return JSON.parse(jsonPayload);\n        } catch {\n            return {};\n        }\n    }\n    var visitorCookieObj = getCookieObject(\"KmxVisitor_0\");\n    var myKMXCookieObj = parseSignedCookie(getCookieValue(\"false\" == \"true\" ? \"Kmx_LQ\" : \"Kmx_LP\"));\n    var digitalData = {\n        pageInstanceID: \"Cars:Make:Model\",\n        page: {\n            pageInfo: {\n                pageID: \"Cars:Make:Model\",\n                pageName: \"Used Cars For Sale | CarMax\",\n                destinationURL: document.location,\n                referringURL: document.referrer,\n                channel: \"Cars\",\n                subsection: \"SearchEvo\"\n            }\n        },\n        user: [{\n            attributes: {\n                visitorID: visitorCookieObj.VisitorID || null,\n                isFirstTimeVisitor: (visitorCookieO"
+}

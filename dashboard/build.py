@@ -21,11 +21,22 @@ sys.path.insert(0, str(ROOT / "src"))
 from uct import db  # noqa: E402
 
 # Models shown in the dashboard: the 10 target nameplates as NHTSA decodes them, plus the
-# Grand Cherokee L (a large share of Grand Cherokee listings). Small variants and listings
-# whose VIN has not been decoded yet (e.g. "Silverado 1500 Crew Cab", "F150") are left out.
+# nothing else.
 MODELS = {("Ford", "F-150"), ("Chevrolet", "Silverado"), ("Toyota", "RAV4"), ("Honda", "CR-V"),
           ("Toyota", "Camry"), ("Honda", "Civic"), ("Toyota", "Corolla"), ("Nissan", "Rogue"),
-          ("Jeep", "Grand Cherokee"), ("Jeep", "Grand Cherokee L"), ("Chevrolet", "Equinox")}
+          ("Jeep", "Grand Cherokee"), ("Chevrolet", "Equinox")}
+# Name variants of a target nameplate are folded into it (mostly VINs not decoded yet, which
+# carry the listing's own model name). Trim still separates Civic Si and Type R in comparisons.
+# Hybrids, plug-ins and Grand Cherokee L (only Carvana's search returns it) stay out.
+FOLD = {"Silverado 1500": "Silverado", "Silverado 1500 Crew Cab": "Silverado",
+        "Silverado 1500 Double Cab": "Silverado", "Silverado 1500 Regular Cab": "Silverado",
+        "Silverado 1500 LD Double Cab": "Silverado", "Silverado LD": "Silverado",
+        "F150": "F-150", "F150 SuperCrew Cab": "F-150", "F150 Super Cab": "F-150",
+        "F150 Regular Cab": "F-150", "Civic Si": "Civic", "Civic Type R": "Civic"}
+
+
+def fold(model):
+    return FOLD.get(model, model)
 
 COLS = ["id", "dealer", "market", "store", "state", "year", "make", "model", "trim", "drive",
         "mileage", "band", "price", "fees", "all_in", "first_seen", "last_seen", "vin", "url"]
@@ -53,6 +64,7 @@ def load(db_path: Path) -> dict:
             pairs.setdefault(lid, []).append(mid)
         # Keep only cars that compete in one of the 10 markets (drops Driveway cars at dealers
         # outside them; Carvana is in every market).
+        rows = [r[:7] + (fold(r[7]),) + r[8:] for r in rows]
         rows = [r for r in rows if r[0] in pairs and (r[6], r[7]) in MODELS]
         markets = dict(conn.execute("SELECT market_id, name FROM markets ORDER BY name"))
         updated = conn.execute("SELECT MAX(scraped_at) FROM price_snapshots").fetchone()[0]
@@ -80,6 +92,7 @@ def load(db_path: Path) -> dict:
                        DATE(l.first_seen, '-8 hours'), DATE(l.last_seen, '-8 hours')
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
+            model = fold(model)
             if f in di and l in di and (mkts or dealer == "CVNA") and (make, model) in MODELS:
                 flow.append([dealer, (mkts or "").split(",") if mkts else [], f"{make} {model}", year, di[f], di[l]])
         # Every in-market listing ever seen, with its daily prices, for price series over time.
@@ -100,6 +113,7 @@ def load(db_path: Path) -> dict:
                         AND s.mileage IS NOT NULL ORDER BY s.scraped_at DESC LIMIT 1)
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
+            model = fold(model)
             if (mkts or dealer == "CVNA") and lid in allp and (make, model) in MODELS:
                 ts.append([dealer, mkts or "", year, make, model, trim, drive, miles, allp[lid]])
         conn.close()

@@ -1,7 +1,11 @@
 -- Analysis views. Rebuilt on every connect, so they can be edited freely.
 
+-- v_latest_all: every current listing, with small name variants folded into the base model
+-- (Silverado 1500 / Crew Cab / LD -> Silverado, F150 / F150 SuperCrew Cab -> F-150,
+-- Civic Si / Type R -> Civic; the trim keeps them apart). raw_model keeps the original name.
 DROP VIEW IF EXISTS v_latest;
-CREATE VIEW v_latest AS
+DROP VIEW IF EXISTS v_latest_all;
+CREATE VIEW v_latest_all AS
 WITH ranked AS (
     SELECT s.*, ROW_NUMBER() OVER (
         PARTITION BY s.listing_id ORDER BY s.scraped_at DESC,
@@ -15,7 +19,16 @@ SELECT
     l.listing_id, l.vin, l.dealer_group, l.market_id, l.store_id, st.name AS store_name, st.state AS store_state,
     COALESCE(v.year, 0)                         AS year,
     COALESCE(v.make, v.listed_make)             AS make,
-    COALESCE(v.model, v.listed_model)           AS model,
+    CASE
+      WHEN COALESCE(v.model, v.listed_model) LIKE 'Silverado%'
+       AND COALESCE(v.model, v.listed_model) NOT LIKE '%2500%'
+       AND COALESCE(v.model, v.listed_model) NOT LIKE '%3500%'
+       AND COALESCE(v.model, v.listed_model) NOT LIKE '%EV%'      THEN 'Silverado'
+      WHEN (COALESCE(v.model, v.listed_model) LIKE 'F150%' OR COALESCE(v.model, v.listed_model) LIKE 'F-150%')
+       AND COALESCE(v.model, v.listed_model) NOT LIKE '%Lightning%' THEN 'F-150'
+      WHEN COALESCE(v.model, v.listed_model) IN ('Civic Si', 'Civic Type R', 'Civic Hatchback') THEN 'Civic'
+      ELSE COALESCE(v.model, v.listed_model) END AS model,
+    COALESCE(v.model, v.listed_model)           AS raw_model,
     COALESCE(NULLIF(v.trim_key, ''), LOWER(TRIM(COALESCE(v.trim, ''))))  AS trim_key,
     CASE WHEN v.drive_type IS NULL OR v.drive_type = '' THEN ''
          WHEN v.drive_type LIKE '%4WD%' OR v.drive_type LIKE '%AWD%' OR v.drive_type LIKE '%4x4%' THEN '4wd/awd'
@@ -33,6 +46,14 @@ JOIN vehicles v ON v.vin = l.vin
 JOIN stores st ON st.store_id = l.store_id
 WHERE r.rn = 1
   AND l.last_seen >= (SELECT DATE(MAX(scraped_at), '-1 day') FROM price_snapshots);
+
+-- v_latest: only the 10 target models. Left out (still in v_latest_all and the raw tables):
+-- Grand Cherokee L (only Carvana returns it), hybrids and plug-ins (RAV4 Hybrid, RAV4 Prime,
+-- Corolla Hybrid, Grand Cherokee 4xe) and stray models (Tahoe, Accord...).
+CREATE VIEW v_latest AS
+SELECT * FROM v_latest_all
+WHERE model IN ('F-150', 'Silverado', 'RAV4', 'CR-V', 'Camry', 'Civic', 'Corolla', 'Rogue',
+                'Grand Cherokee', 'Equinox');
 
 -- Carvana ships anywhere, so each Carvana car sits in every market. Driveway (Lithia) cars
 -- get a market from their dealer's city (driveway_city_markets in targets.yaml); the rest

@@ -44,6 +44,9 @@ def load(db_path: Path) -> dict:
         for lid, mid in conn.execute(
                 "SELECT DISTINCT listing_id, market_id FROM v_latest_by_market ORDER BY 1, 2"):
             pairs.setdefault(lid, []).append(mid)
+        # Keep only cars that compete in one of the 10 markets (drops Driveway cars at dealers
+        # outside them; Carvana is in every market).
+        rows = [r for r in rows if r[0] in pairs]
         markets = dict(conn.execute("SELECT market_id, name FROM markets ORDER BY name"))
         updated = conn.execute("SELECT MAX(scraped_at) FROM price_snapshots").fetchone()[0]
         # Daily price history for current listings seen on 2+ days. Days are US Pacific dates,

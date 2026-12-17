@@ -128,6 +128,8 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     </div>
     <p class="lead" id="c-lead"></p>
     <section><h2 id="c-h">Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the earliest price we recorded in the chosen period. Red means prices were cut; green means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
+    <section><h2>Same-car price index</h2><p>For each dealer, the average day-over-day price change on cars listed on both days, chained into an index (first day = 100). Because it follows the same cars, it shows true repricing, not shifts in inventory mix. Uses the filters above; the Period picker does not apply.</p><svg class="lc" id="c-ts" role="img" aria-label="Same-car price index by dealer"></svg>
+      <h3 class="ch">Share of cars with a price cut each day</h3><svg class="lc" id="c-cut" role="img" aria-label="Share of cars cut each day by dealer"></svg></section>
     <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of red columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
   </div>
   <div id="inv" hidden>
@@ -156,6 +158,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <section><h2>Matched-group gap</h2><p>For every like-for-like group (same model, year, trim, drivetrain and mileage band) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
     <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Each column reads "this dealer vs the comparison dealer": positive (green) means this dealer is pricier, negative (red) means it is cheaper. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
     <section><h2>By model</h2><div class="scroll"><table id="i-mod"></table></div></section>
+    <section><h2>Price index over time</h2><p>The mileage-adjusted premium above, recomputed for every scrape day from the cars listed that day (sticker price). The dashed line is the comparison dealer. A line moving toward zero means that gap is closing.</p><svg class="lc" id="i-ts" role="img" aria-label="Price index over time by dealer"></svg></section>
   </div>
   <div id="msg" role="status"></div>
   <div class="scroll" id="tw"><table id="t"><thead></thead><tbody></tbody></table></div>
@@ -290,6 +293,10 @@ async function save(name,text){
   }
 }
 
+// listing price series (every in-market listing ever seen)
+const bandOf=m=>m==null?"unknown":m<3e4?"0-30k":m<6e4?"30-60k":m<9e4?"60-90k":"90k+";
+const TS=(D.ts||[]).map(([dealer,mk,year,make,model,trim,drive,mileage,P])=>({dealer,mk:dealer==="CVNA"?Object.keys(D.markets):mk?[mk]:[],year,make,model,trim,drive,mileage,band:bandOf(mileage),carModel:make+" "+model,P:new Map(P)}));
+function tsFiltered(useDealer){const f=F();return TS.filter(x=>(!useDealer||!f.dealer||x.dealer===f.dealer)&&(!f.market||x.mk.includes(f.market))&&(!f.model||x.carModel===f.model)&&(!f.year||String(x.year)===f.year)&&(!f.band||x.band===f.band))}
 // price index
 const cellKey=r=>[r.year,r.make,r.model,r.trim||"",r.drive||""].join("|");
 function solve(A,b){ // Gauss-Jordan; returns [x, inverse]
@@ -363,8 +370,13 @@ function renderIdx(){
   const md=slice((r,m)=>r.carModel===m,mods,m=>m);$("i-mod").innerHTML=md.html;
   idxRows=[["all","All",list.length,R.est],...(mk?mk.rows.map(r=>["market",r.lab,r.n,r.e]):[]),...md.rows.map(r=>["model",r.lab,r.n,r.e])];
   idxRows.others=others;idxRows.base=base;
+  const tl=tsFiltered(false);
+  const per=D.dates.map((_,i)=>regress(tl.filter(x=>x.P.has(i)).map(x=>({...x,price:x.P.get(i)})),base,"price").est);
+  lineChart($("i-ts"),[{lab:NAMES[base],c:DC[base],v:D.dates.map(()=>0)},...others.map(d=>({lab:NAMES[d],c:DC[d],v:per.map(e=>e[d]?e[d].pct:null)}))],{ref:0,fmt:fPct});
+  idxRows.ts=per;
 }
-function idxCsv(){const o=idxRows.others;return csv(["slice","name","listings",...o.flatMap(d=>[`${d}_vs_${idxRows.base}_pct`,"ci_low","ci_high"])],
+function idxCsv(){const o0=idxRows.others,b0=idxRows.base,t=csv(["date",...o0.map(d=>`${d}_vs_${b0}_pct`)],D.dates.map((dt,i)=>[dt,...o0.map(d=>idxRows.ts?.[i]?.[d]?idxRows.ts[i][d].pct.toFixed(2):"")]));return idxCsv0()+"\n\n"+t}
+function idxCsv0(){const o=idxRows.others;return csv(["slice","name","listings",...o.flatMap(d=>[`${d}_vs_${idxRows.base}_pct`,"ci_low","ci_high"])],
   idxRows.map(([t,n,c,e])=>[t,n,c,...o.flatMap(d=>e[d]?[e[d].pct.toFixed(2),e[d].lo.toFixed(2),e[d].hi.toFixed(2)]:["","",""])]))}
 
 // price changes
@@ -380,6 +392,7 @@ function color(met,v){if(v==null)return "";const span=met==="usd"?1500:met==="cu
 const fmtM=(met,v)=>met==="usd"?(v<0?"−$":v>0?"+$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US"):met==="cut"?v.toFixed(0)+"%":pct(v);
 let chgRows=[];
 function renderChg(){
+  renderCTS();
   const list=filtered(),met=$("c-met").value,by=$("c-rows").value;
   const win=+$("c-win").value,DN=D.dates.map(dn),last=DN[DN.length-1],cut=win?last-win:-Infinity;
   const winLab={0:"since first seen",1:"over the past day",7:"over the past week",30:"over the past month",365:"over the past year"}[win];
@@ -418,35 +431,55 @@ function renderChg(){
   $("c-day").innerHTML=`<thead><tr><th></th>${days.map(e=>`<th style="text-align:center">${esc(fmtN(e))}</th>`).join("")}</tr></thead><tbody>`+
     have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${days.map(e=>{const a=dayCh(d,e);return !a||a.n<5?`<td class="h">${a?`<small>${a.n} cars</small>`:""}</td>`:`<td class="h" style="${color(met,a[met])}">${esc(fmtM(met,a[met]))}<small>${num(a.n)} cars</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
 }
-function chgCsv(){const w=$("c-win").selectedOptions[0].textContent;return csv(["period","row","dealer","cars_tracked",$("c-met").value],chgRows.map(r=>[w,r[0],r[1],r[2],typeof r[3]==="number"?r[3].toFixed(2):""]))}
+let ctsRows=[];
+function renderCTS(){
+  const tl=tsFiltered(true),n=D.dates.length,dl=DEALERS.filter(d=>tl.some(x=>x.dealer===d));
+  const S=dl.map(d=>{const xs=tl.filter(x=>x.dealer===d);let ix=100;const idx=[100],cut=[null];
+    for(let i=1;i<n;i++){const ch=xs.filter(x=>x.P.has(i)&&x.P.has(i-1)).map(x=>x.P.get(i)/x.P.get(i-1)-1);
+      if(!ch.length){idx.push(null);cut.push(null);continue}
+      ix*=1+ch.reduce((a,b)=>a+b,0)/ch.length;idx.push(ix);cut.push(ch.filter(c=>c<0).length/ch.length*100)}
+    return {d,idx,cut}});
+  lineChart($("c-ts"),S.map(x=>({lab:NAMES[x.d],c:DC[x.d],v:x.idx})),{ref:100,fmt:(v,t)=>t?v.toFixed(1):v.toFixed(2),end:v=>fPct(v-100)});
+  lineChart($("c-cut"),S.map(x=>({lab:NAMES[x.d],c:DC[x.d],v:x.cut})),{floor0:true,fmt:v=>v.toFixed(1)+"%"});
+  ctsRows=S;
+}
+function chgCsv(){return chgCsv0()+"\n\n"+csv(["date",...ctsRows.flatMap(x=>[x.d+"_same_car_index",x.d+"_share_cut_pct"])],D.dates.map((dt,i)=>[dt,...ctsRows.flatMap(x=>[x.idx[i]==null?"":x.idx[i].toFixed(3),x.cut[i]==null?"":x.cut[i].toFixed(2)])]))}
+function chgCsv0(){const w=$("c-win").selectedOptions[0].textContent;return csv(["period","row","dealer","cars_tracked",$("c-met").value],chgRows.map(r=>[w,r[0],r[1],r[2],typeof r[3]==="number"?r[3].toFixed(2):""]))}
 
 
 // inventory flow
 let invRows=[];
 const PAL=["#1f5fbf","#e0115f","#0a8f6a","#f08c00","#6a3fb5","#0aa2c0","#b5651d","#d6336c","#5c940d","#495057","#c92a2a"];
-function lineChart(svg,series,mode){
-  const W=svg.clientWidth||800,H=300,L=48,R=Math.min(190,W*.4),T=12,B=28,n=D.dates.length;
-  const ser=series.map(x=>({...x,v:mode==="idx"&&x.v[0]?x.v.map(y=>y/x.v[0]*100):x.v})).filter(x=>x.v.some(y=>y));
-  if(!ser.length){svg.innerHTML="";return}
-  let lo=Math.min(...ser.flatMap(x=>x.v)),hi=Math.max(...ser.flatMap(x=>x.v));
-  if(mode==="idx"){lo=Math.min(lo,100);hi=Math.max(hi,100)}const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;if(mode!=="idx")lo=Math.max(0,lo);
+// generic line chart: series [{lab,c,v:[number|null per day]}], o={fmt,ref,floor0,end}
+function lineChart(svg,series,o={}){
+  const W=svg.clientWidth||800,H=300,L=52,R=Math.min(200,W*.4),T=12,B=28,n=D.dates.length,fmt=o.fmt||(v=>num(v));
+  const ser=series.filter(x=>x.v.some(y=>y!=null));
+  if(!ser.length){svg.innerHTML=`<text x="${L}" y="40">Not enough data yet</text>`;return}
+  const all=ser.flatMap(x=>x.v.filter(y=>y!=null));if(o.ref!=null)all.push(o.ref);
+  let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;if(o.floor0)lo=Math.max(0,lo);
   const X=i=>L+(n>1?i/(n-1):.5)*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
-  const tk=[];const st=(hi-lo)/4;for(let k=0;k<=4;k++)tk.push(lo+st*k);
-  let g=tk.map(v=>`<line class="gr" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${mode==="idx"?v.toFixed(0):num(v)}</text>`).join("");
+  const tk=[];for(let k=0;k<=4;k++)tk.push(lo+(hi-lo)/4*k);
+  let g=tk.map(v=>`<line class="gr" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(fmt(v,1))}</text>`).join("");
+  if(o.ref!=null)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
   g+=D.dates.map((_,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(fmtD(i))}</text>`).join("");
-  const ends=ser.map((x,k)=>({k,y:Y(x.v[n-1])})).sort((a,b)=>a.y-b.y);for(let j=1;j<ends.length;j++)ends[j].y=Math.max(ends[j].y,ends[j-1].y+15);
-  g+=ser.map((x,k)=>{const c=x.c||PAL[k%PAL.length];const e=ends.find(z=>z.k===k);
-    return `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${x.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`+x.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${c}"><title>${esc(x.lab)} ${esc(fmtD(i))}: ${mode==="idx"?v.toFixed(1):num(v)}</title></circle>`).join("")+
-    `<text class="lb" x="${W-R+8}" y="${e.y+4}" style="fill:${c}">${esc(x.lab)} ${mode==="idx"?esc((x.v[n-1]-100>=0?"+":"−")+Math.abs(x.v[n-1]-100).toFixed(1)+"%"):num(x.v[n-1])}</text>`}).join("");
+  const lastI=x=>{for(let i=n-1;i>=0;i--)if(x.v[i]!=null)return i};
+  const ends=ser.map((x,k)=>({k,y:Y(x.v[lastI(x)])})).sort((a,b)=>a.y-b.y);for(let j=1;j<ends.length;j++)ends[j].y=Math.max(ends[j].y,ends[j-1].y+15);
+  g+=ser.map((x,k)=>{const c=x.c||PAL[k%PAL.length],e=ends.find(z=>z.k===k),li=lastI(x);
+    let d="",pen=false;x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i)+","+Y(v);pen=true});
+    return `<path fill="none" stroke="${c}" stroke-width="2.5" d="${d}"/>`+x.v.map((v,i)=>v==null?"":`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${c}"><title>${esc(x.lab)} ${esc(fmtD(i))}: ${esc(fmt(v))}</title></circle>`).join("")+
+    `<text class="lb" x="${W-R+8}" y="${e.y+4}" style="fill:${c}">${esc(x.lab)} ${esc((o.end||fmt)(x.v[li]))}</text>`}).join("");
   svg.innerHTML=g;
 }
+const DC={KMX:"#1f5fbf",AN:"#e0115f",LAD:"#0a8f6a",CVNA:"#f08c00"};
+const fPct=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
 let tsRows=[];
 function renderTS(fl){
   const mode=$("t-mode").value,n=D.dates.length,cnt=xs=>D.dates.map((_,i)=>xs.filter(x=>x.f<=i&&x.l>=i).length);
-  const DC={KMX:"#1f5fbf",AN:"#e0115f",LAD:"#0a8f6a",CVNA:"#f08c00"};
   const ds=DEALERS.filter(d=>fl.some(x=>x.dealer===d)).map(d=>({lab:NAMES[d],c:DC[d],v:cnt(fl.filter(x=>x.dealer===d))}));
   const ms=Object.keys(D.markets).map(m=>({lab:D.markets[m],v:cnt(fl.filter(x=>x.dealer!=="CVNA"&&x.mk.includes(m)))}));
-  lineChart($("t-dl"),ds,mode);lineChart($("t-mk"),ms,mode);
+  const tr=x=>({...x,v:mode==="idx"&&x.v[0]?x.v.map(y=>y/x.v[0]*100):x.v});
+  const o=mode==="idx"?{ref:100,fmt:(v,t)=>t?v.toFixed(0):v.toFixed(1),end:v=>fPct(v-100)}:{floor0:true};
+  lineChart($("t-dl"),ds.map(tr),o);lineChart($("t-mk"),ms.map(tr),o);
   tsRows=[...ds.map(x=>["dealer",x.lab,x.v]),...ms.map(x=>["market",x.lab,x.v])];
 }
 function renderInv(){
@@ -491,7 +524,7 @@ $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
 $("v-chg").addEventListener("click",()=>{st.view="chg";render()});
 $("v-inv").addEventListener("click",()=>{st.view="inv";render()});
 $("v-win").addEventListener("change",render);$("t-mode").addEventListener("change",render);
-const roTS=new ResizeObserver(()=>{if(st.view==="inv")render()});roTS.observe($("inv"));$("f-new").addEventListener("change",()=>{st.page=0;render()});
+let lastW=0;const roTS=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==lastW){const first=!lastW;lastW=w;if(!first&&["inv","idx","chg"].includes(st.view))render()}});roTS.observe(document.querySelector("main"));$("f-new").addEventListener("change",()=>{st.page=0;render()});
 for(const id of ["c-rows","c-met","c-win"])$(id).addEventListener("change",render);
 for(const id of ["i-base","i-px","i-min"])$(id).addEventListener("change",render);
 $("prev").addEventListener("click",()=>{st.page--;render()});

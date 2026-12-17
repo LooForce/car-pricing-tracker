@@ -75,8 +75,28 @@ def load(db_path: Path) -> dict:
                 WHERE l.dealer_group IS NOT NULL"""):
             if f in di and l in di and (mkts or dealer == "CVNA"):
                 flow.append([dealer, (mkts or "").split(",") if mkts else [], f"{make} {model}", year, di[f], di[l]])
+        # Every in-market listing ever seen, with its daily prices, for price series over time.
+        allp: dict[int, list] = {}
+        for lid, d, price in conn.execute("""
+                SELECT listing_id, DATE(scraped_at, '-8 hours'), MIN(price) FROM price_snapshots
+                WHERE price IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"""):
+            allp.setdefault(lid, []).append([di[d], price])
+        ts = []
+        for lid, dealer, mkts, year, make, model, trim, drive, miles in conn.execute("""
+                SELECT l.listing_id, l.dealer_group, COALESCE(l.market_id, st.market_id), v.year,
+                       COALESCE(v.make, v.listed_make), COALESCE(v.model, v.listed_model),
+                       COALESCE(NULLIF(v.trim_key, ''), LOWER(TRIM(COALESCE(v.trim, '')))),
+                       CASE WHEN v.drive_type IS NULL OR v.drive_type = '' THEN ''
+                            WHEN v.drive_type LIKE '%4WD%' OR v.drive_type LIKE '%AWD%'
+                              OR v.drive_type LIKE '%4x4%' THEN '4wd/awd' ELSE '2wd' END,
+                       (SELECT s.mileage FROM price_snapshots s WHERE s.listing_id = l.listing_id
+                        AND s.mileage IS NOT NULL ORDER BY s.scraped_at DESC LIMIT 1)
+                FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
+                WHERE l.dealer_group IS NOT NULL"""):
+            if (mkts or dealer == "CVNA") and lid in allp:
+                ts.append([dealer, mkts or "", year, make, model, trim, drive, miles, allp[lid]])
         conn.close()
-    return {"cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,
+    return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,
             "updated": updated, "built": datetime.now(timezone.utc).isoformat(timespec="minutes")}
 
 

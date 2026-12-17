@@ -135,14 +135,14 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <label>Period<select id="v-win"><option value="1">Latest run</option><option value="7">Past week</option><option value="30">Past month</option><option value="365">Past year</option><option value="0">Since tracking began</option></select></label>
     </div>
     <p class="lead" id="v-lead"></p>
+    <section><h2>By dealer</h2><p>Added: cars seen for the first time. Removed: cars listed in one run and gone in the next, most likely sold (a few are pulled or drop out of search results). Removal rate is removed cars as a share of the starting inventory, a rough read on how fast each dealer turns its lot.</p><div class="scroll"><table id="v-dl"></table></div></section>
+    <section><h2>By market</h2><p>All dealers in the filters, combined. Carvana ships nationally, so it has its own row. Lithia cars are placed by their dealer's city.</p><div class="scroll"><table id="v-mk"></table></div></section>
+    <section><h2>Run by run</h2><p>Net change (added minus removed) per dealer at each scrape.</p><div class="scroll"><table class="hm" id="v-day"></table></div></section>
     <section><h2>Inventory over time</h2><p>Cars listed on each scrape day. Index shows each line relative to its first day (100), so dealers and markets of different sizes can be compared on one scale.</p>
       <div class="opts"><label>Show<select id="t-mode"><option value="idx">Index (first day = 100)</option><option value="n">Car count</option></select></label></div>
       <h3 class="ch">By dealer</h3><svg class="lc" id="t-dl" role="img" aria-label="Inventory over time by dealer"></svg>
       <h3 class="ch">By market <small>(CarMax, AutoNation and Lithia; Carvana is national)</small></h3><svg class="lc" id="t-mk" role="img" aria-label="Inventory over time by market"></svg>
     </section>
-    <section><h2>By dealer</h2><p>Added: cars seen for the first time. Removed: cars listed in one run and gone in the next, most likely sold (a few are pulled or drop out of search results). Removal rate is removed cars as a share of the starting inventory, a rough read on how fast each dealer turns its lot.</p><div class="scroll"><table id="v-dl"></table></div></section>
-    <section><h2>By market</h2><p>All dealers in the filters, combined. Carvana ships nationally, so it has its own row. Lithia cars are placed by their dealer's city.</p><div class="scroll"><table id="v-mk"></table></div></section>
-    <section><h2>Run by run</h2><p>Net change (added minus removed) per dealer at each scrape.</p><div class="scroll"><table class="hm" id="v-day"></table></div></section>
     <p class="note">To see exactly which cars were added, open Listings and pick "Added in latest run".</p>
   </div>
   <div id="idx" hidden>

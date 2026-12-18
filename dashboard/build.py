@@ -93,8 +93,9 @@ def load(db_path: Path) -> dict:
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
             model = fold(model)
-            if f in di and l in di and (mkts or dealer == "CVNA") and (make, model) in MODELS:
-                flow.append([dealer, (mkts or "").split(",") if mkts else [], f"{make} {model}", year, di[f], di[l]])
+            ms = [m for m in (mkts or "").split(",") if m in markets]  # only configured markets
+            if f in di and l in di and (ms or dealer == "CVNA") and (make, model) in MODELS:
+                flow.append([dealer, [] if dealer == "CVNA" else ms, f"{make} {model}", year, di[f], di[l]])
         # Every in-market listing ever seen, with its daily prices, for price series over time.
         allp: dict[int, list] = {}
         for lid, d, price in conn.execute("""
@@ -114,8 +115,9 @@ def load(db_path: Path) -> dict:
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
             model = fold(model)
-            if (mkts or dealer == "CVNA") and lid in allp and (make, model) in MODELS:
-                ts.append([dealer, mkts or "", year, make, model, trim, drive, miles, allp[lid]])
+            ms = ",".join(m for m in (mkts or "").split(",") if m in markets)
+            if (ms or dealer == "CVNA") and lid in allp and (make, model) in MODELS:
+                ts.append([dealer, "" if dealer == "CVNA" else ms, year, make, model, trim, drive, miles, allp[lid]])
         conn.close()
     return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,
             "updated": updated, "built": datetime.now(timezone.utc).isoformat(timespec="minutes")}

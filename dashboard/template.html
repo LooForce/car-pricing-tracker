@@ -561,7 +561,7 @@ function renderMap(){
 function drawMap(i){
   const M=D.map,day=mapCache[i],mx=Math.max(1,...mapCache.flat().map(x=>x.inv));
   $("m-date").textContent=fmtD(i);
-  const off={orl:[14,-6],tpa:[-14,8],mia:[12,10],hou:[10,12],dfw:[-10,-8]};
+  const off={tpa:[-14,8],mia:[12,10],hou:[10,12],dfw:[-10,-8],lax:[0,16],las:[0,-12],phx:[0,22],dca:[12,0]};
   const b=day.slice().sort((a,b)=>b.inv-a.inv).map(x=>{const [cx,cy]=M.metros[x.m],r=6+28*Math.sqrt(x.inv/mx),c=x.best?DC[x.best]:"#9a9a94";
     return `<circle class="bb" cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${c}"><title>${esc(D.markets[x.m])}: ${num(x.inv)} local cars${x.best?`; cheapest ${NAMES[x.best]}`:""}</title></circle>`}).join("");
   const lab=day.map(x=>{const [cx,cy]=M.metros[x.m],[dx,dy]=off[x.m]||[0,0],r=6+28*Math.sqrt(x.inv/mx),anchor=dx<0?"end":"start",tx=cx+(dx<0?-r-4:r+4)+(dx||0)*0,ty=cy+dy;

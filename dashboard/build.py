@@ -127,6 +127,7 @@ def main() -> int:
     ap.add_argument("--out", default=ROOT / "reports" / "dashboard.html", type=Path)
     a = ap.parse_args()
     data = load(a.db)
+    data["map"] = json.loads(Path(__file__).with_name("us_map.json").read_text())
     blob = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
     html = (Path(__file__).with_name("template.html").read_text()
             .replace("/*__DATA__*/null", blob))

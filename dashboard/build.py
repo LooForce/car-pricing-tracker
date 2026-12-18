@@ -24,7 +24,7 @@ from uct import db  # noqa: E402
 # nothing else.
 MODELS = {("Ford", "F-150"), ("Chevrolet", "Silverado"), ("Toyota", "RAV4"), ("Honda", "CR-V"),
           ("Toyota", "Camry"), ("Honda", "Civic"), ("Toyota", "Corolla"), ("Nissan", "Rogue"),
-          ("Jeep", "Grand Cherokee"), ("Chevrolet", "Equinox")}
+          ("Jeep", "Grand Cherokee"), ("Ram", "1500")}
 # Name variants of a target nameplate are folded into it (mostly VINs not decoded yet, which
 # carry the listing's own model name). Trim still separates Civic Si and Type R in comparisons.
 # Hybrids, plug-ins and Grand Cherokee L (only Carvana's search returns it) stay out.
@@ -35,8 +35,17 @@ FOLD = {"Silverado 1500": "Silverado", "Silverado 1500 Crew Cab": "Silverado",
         "F150 Regular Cab": "F-150", "Civic Si": "Civic", "Civic Type R": "Civic"}
 
 
-def fold(model):
+RAM = {"1500", "Ram 1500", "1500 Crew Cab", "1500 Quad Cab"}  # 1500 Classic is left out
+
+
+def fold(model, make=None):
+    if make and make.lower().startswith("ram") and model in RAM:
+        return "1500"  # shown as "Ram 1500"
     return FOLD.get(model, model)
+
+
+def mk(make):
+    return "Ram" if make and make.upper() == "RAM" else make
 
 COLS = ["id", "dealer", "market", "store", "state", "year", "make", "model", "trim", "drive",
         "mileage", "band", "price", "fees", "all_in", "first_seen", "last_seen", "vin", "url"]
@@ -64,9 +73,10 @@ def load(db_path: Path) -> dict:
             pairs.setdefault(lid, []).append(mid)
         # Keep only cars that compete in one of the 10 markets (drops Driveway cars at dealers
         # outside them; Carvana is in every market).
-        rows = [r[:7] + (fold(r[7]),) + r[8:] for r in rows]
+        rows = [r[:6] + (mk(r[6]), fold(r[7], r[6])) + r[8:] for r in rows]
         rows = [r for r in rows if r[0] in pairs and (r[6], r[7]) in MODELS]
         markets = dict(conn.execute("SELECT market_id, name FROM markets ORDER BY name"))
+        years = {y for (y,) in conn.execute("SELECT DISTINCT year FROM target_models")}
         updated = conn.execute("SELECT MAX(scraped_at) FROM price_snapshots").fetchone()[0]
         # Daily price history for current listings seen on 2+ days. Days are US Pacific dates,
         # because one evening run crosses midnight UTC and scrape_date (UTC) would split or merge runs.: {id: [[date_index, price], ...]}
@@ -92,9 +102,9 @@ def load(db_path: Path) -> dict:
                        DATE(l.first_seen, '-8 hours'), DATE(l.last_seen, '-8 hours')
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
-            model = fold(model)
+            model, make = fold(model, make), mk(make)
             ms = [m for m in (mkts or "").split(",") if m in markets]  # only configured markets
-            if f in di and l in di and (ms or dealer == "CVNA") and (make, model) in MODELS:
+            if f in di and l in di and (ms or dealer == "CVNA") and (make, model) in MODELS and year in years:
                 flow.append([dealer, [] if dealer == "CVNA" else ms, f"{make} {model}", year, di[f], di[l]])
         # Every in-market listing ever seen, with its daily prices, for price series over time.
         allp: dict[int, list] = {}
@@ -114,9 +124,9 @@ def load(db_path: Path) -> dict:
                         AND s.mileage IS NOT NULL ORDER BY s.scraped_at DESC LIMIT 1)
                 FROM listings l JOIN stores st USING (store_id) JOIN vehicles v USING (vin)
                 WHERE l.dealer_group IS NOT NULL"""):
-            model = fold(model)
+            model, make = fold(model, make), mk(make)
             ms = ",".join(m for m in (mkts or "").split(",") if m in markets)
-            if (ms or dealer == "CVNA") and lid in allp and (make, model) in MODELS:
+            if (ms or dealer == "CVNA") and lid in allp and (make, model) in MODELS and year in years:
                 ts.append([dealer, "" if dealer == "CVNA" else ms, year, make, model, trim, drive, miles, allp[lid]])
         conn.close()
     return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,

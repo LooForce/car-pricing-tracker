@@ -1,24 +1,6 @@
 {
- "built": "2026-12-18T11:36:34+00:00",
+ "built": "2026-12-18T12:12:43+00:00",
  "models": [
-  {
-   "key": "jeep|wrangler",
-   "make": "Jeep",
-   "model": "Wrangler",
-   "c1": "jeep-wrangler"
-  },
-  {
-   "key": "jeep|grandcherokee",
-   "make": "Jeep",
-   "model": "Grand Cherokee",
-   "c1": "jeep-grand-cherokee"
-  },
-  {
-   "key": "ram|1500",
-   "make": "Ram",
-   "model": "1500 Classic",
-   "c1": "ram-1500"
-  },
   {
    "key": "nissan|rogue",
    "make": "Nissan",
@@ -32,22 +14,10 @@
    "c1": "toyota-rav4"
   },
   {
-   "key": "ford|f150",
-   "make": "Ford",
-   "model": "F150",
-   "c1": "ford-f-150"
-  },
-  {
-   "key": "jeep|compass",
-   "make": "Jeep",
-   "model": "Compass",
-   "c1": "jeep-compass"
-  },
-  {
-   "key": "honda|crv",
-   "make": "Honda",
-   "model": "CR-V",
-   "c1": "honda-cr-v"
+   "key": "toyota|corolla",
+   "make": "Toyota",
+   "model": "Corolla",
+   "c1": "toyota-corolla"
   },
   {
    "key": "toyota|camry",
@@ -56,52 +26,28 @@
    "c1": "toyota-camry"
   },
   {
-   "key": "honda|civic",
-   "make": "Honda",
-   "model": "Civic",
-   "c1": "honda-civic"
-  },
-  {
-   "key": "toyota|corolla",
-   "make": "Toyota",
-   "model": "Corolla",
-   "c1": "toyota-corolla"
-  },
-  {
-   "key": "hyundai|elantra",
-   "make": "Hyundai",
-   "model": "Elantra",
-   "c1": "hyundai-elantra"
-  },
-  {
-   "key": "chevrolet|silverado1500",
-   "make": "Chevrolet",
-   "model": "Silverado 1500 LTD",
-   "c1": "chevrolet-silverado-1500"
-  },
-  {
    "key": "nissan|altima",
    "make": "Nissan",
    "model": "Altima",
    "c1": "nissan-altima"
   },
   {
-   "key": "ram|2500",
-   "make": "Ram",
-   "model": "2500",
-   "c1": "ram-2500"
-  },
-  {
-   "key": "hyundai|tucson",
-   "make": "Hyundai",
-   "model": "Tucson",
-   "c1": "hyundai-tucson"
-  },
-  {
-   "key": "honda|accord",
+   "key": "honda|crv",
    "make": "Honda",
-   "model": "Accord",
-   "c1": "honda-accord"
+   "model": "CR-V",
+   "c1": "honda-cr-v"
+  },
+  {
+   "key": "honda|civic",
+   "make": "Honda",
+   "model": "Civic",
+   "c1": "honda-civic"
+  },
+  {
+   "key": "ford|f150",
+   "make": "Ford",
+   "model": "F150",
+   "c1": "ford-f-150"
   },
   {
    "key": "nissan|sentra",
@@ -110,10 +56,40 @@
    "c1": "nissan-sentra"
   },
   {
-   "key": "volkswagen|tiguan",
-   "make": "Volkswagen",
-   "model": "Tiguan",
-   "c1": "volkswagen-tiguan"
+   "key": "honda|accord",
+   "make": "Honda",
+   "model": "Accord",
+   "c1": "honda-accord"
+  },
+  {
+   "key": "hyundai|elantra",
+   "make": "Hyundai",
+   "model": "Elantra",
+   "c1": "hyundai-elantra"
+  },
+  {
+   "key": "jeep|wrangler",
+   "make": "Jeep",
+   "model": "Wrangler",
+   "c1": "jeep-wrangler"
+  },
+  {
+   "key": "hyundai|tucson",
+   "make": "Hyundai",
+   "model": "Tucson",
+   "c1": "hyundai-tucson"
+  },
+  {
+   "key": "jeep|grandcherokee",
+   "make": "Jeep",
+   "model": "Grand Cherokee",
+   "c1": "jeep-grand-cherokee"
+  },
+  {
+   "key": "chevrolet|silverado1500",
+   "make": "Chevrolet",
+   "model": "Silverado 1500 LTD",
+   "c1": "chevrolet-silverado-1500"
   },
   {
    "key": "tesla|modely",
@@ -122,10 +98,10 @@
    "c1": "tesla-model-y"
   },
   {
-   "key": "dodge|durango",
-   "make": "Dodge",
-   "model": "Durango",
-   "c1": "dodge-durango"
+   "key": "volkswagen|tiguan",
+   "make": "Volkswagen",
+   "model": "Tiguan",
+   "c1": "volkswagen-tiguan"
   },
   {
    "key": "tesla|model3",
@@ -134,10 +110,10 @@
    "c1": "tesla-model-3"
   },
   {
-   "key": "jeep|cherokee",
-   "make": "Jeep",
-   "model": "Cherokee",
-   "c1": "jeep-cherokee"
+   "key": "ram|1500",
+   "make": "Ram",
+   "model": "1500 Classic",
+   "c1": "ram-1500"
   },
   {
    "key": "toyota|tacoma",
@@ -146,22 +122,16 @@
    "c1": "toyota-tacoma"
   },
   {
-   "key": "jeep|gladiator",
-   "make": "Jeep",
-   "model": "Gladiator",
-   "c1": "jeep-gladiator"
-  },
-  {
-   "key": "chevrolet|equinox",
-   "make": "Chevrolet",
-   "model": "Equinox",
-   "c1": "chevrolet-equinox"
-  },
-  {
    "key": "mazda|cx5",
    "make": "Mazda",
    "model": "CX-5",
    "c1": "mazda-cx-5"
+  },
+  {
+   "key": "jeep|compass",
+   "make": "Jeep",
+   "model": "Compass",
+   "c1": "jeep-compass"
   },
   {
    "key": "chevrolet|trax",
@@ -170,16 +140,46 @@
    "c1": "chevrolet-trax"
   },
   {
-   "key": "chrysler|pacifica",
-   "make": "Chrysler",
-   "model": "Pacifica",
-   "c1": "chrysler-pacifica"
+   "key": "bmw|x3",
+   "make": "BMW",
+   "model": "X3",
+   "c1": "bmw-x3"
+  },
+  {
+   "key": "chevrolet|equinox",
+   "make": "Chevrolet",
+   "model": "Equinox",
+   "c1": "chevrolet-equinox"
+  },
+  {
+   "key": "kia|sportage",
+   "make": "Kia",
+   "model": "Sportage",
+   "c1": "kia-sportage"
   },
   {
    "key": "gmc|sierra1500",
    "make": "GMC",
    "model": "Sierra 1500",
    "c1": "gmc-sierra-1500"
+  },
+  {
+   "key": "nissan|kicks",
+   "make": "Nissan",
+   "model": "Kicks",
+   "c1": "nissan-kicks"
+  },
+  {
+   "key": "hyundai|santafe",
+   "make": "Hyundai",
+   "model": "Santa Fe",
+   "c1": "hyundai-santa-fe"
+  },
+  {
+   "key": "audi|q5",
+   "make": "Audi",
+   "model": "Q5",
+   "c1": "audi-q5"
   },
   {
    "key": "ford|explorer",

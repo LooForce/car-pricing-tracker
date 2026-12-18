@@ -425,10 +425,17 @@ def cmd_candidates(args):
     models = []
     for k in keys:
         mk_, mdl = names.get(k, k.split("|"))
+        if k in DRIVEWAY_NAMES:
+            mk_, mdl = DRIVEWAY_NAMES[k]
         models.append({"key": k, "make": mk_, "model": mdl,
                        "c1": c1slug.get(k) or f"{slug(mk_)}-{slug(mdl)}"})
     (out / "candidates.json").write_text(json.dumps({"built": stamp(), "models": models}, indent=1))
     log.info("candidates: %d", len(models))
+
+
+# Names Driveway's search understands, where the first-seen spelling differs.
+DRIVEWAY_NAMES = {"ford|f150": ("Ford", "F-150"), "chevrolet|silverado1500": ("Chevrolet", "Silverado 1500"),
+                  "ram|1500": ("Ram", "1500"), "gmc|sierra1500": ("GMC", "Sierra 1500")}
 
 
 # Published top-20 (iSeeCars 2025, 1-5-year-old used sales) and the current target list.

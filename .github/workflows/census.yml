@@ -73,8 +73,10 @@ jobs:
       - run: python -m uct.census.collect candidates
       - name: Model detail
         run: |
-          if grep -qx models census/RUN; then
+          if grep -qxE "models|driveway" census/RUN; then
             timeout 80m python -m uct.census.collect driveway || echo "::warning::driveway failed"
+          fi
+          if grep -qx models census/RUN; then
             timeout 90m python -m uct.census.collect c1models || echo "::warning::c1models failed"
           fi
       - name: Commit results

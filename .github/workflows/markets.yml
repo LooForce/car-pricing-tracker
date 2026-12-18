@@ -43,6 +43,15 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Debug hosts (temporary)
+        run: |
+          for h in query1.finance.yahoo.com query2.finance.yahoo.com stooq.com api.nasdaq.com data.sec.gov www.sec.gov fred.stlouisfed.org; do
+            echo "== $h"; curl -s -m 15 -A "Mozilla/5.0" "https://$h/robots.txt" | head -25
+          done
+          echo "== fred csv"; curl -s -m 20 -o /dev/null -w "%{http_code} %{http_version}\n" "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
+          echo "== nasdaq"; curl -s -m 20 -A "Mozilla/5.0" -H "Accept: application/json" "https://api.nasdaq.com/api/quote/KMX/historical?assetclass=stocks&fromdate=2025-12-01&limit=5" | head -c 600; echo
+          echo "== sec"; curl -s -m 20 -o /dev/null -w "%{http_code}\n" -A "car-pricing-tracker research admin@example.org" "https://data.sec.gov/api/xbrl/companyfacts/CIK0001170010.json"
+        continue-on-error: true
       - name: Fetch and build
         run: |
           ARGS=""

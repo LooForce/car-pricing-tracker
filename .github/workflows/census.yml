@@ -1,6 +1,9 @@
 name: Popularity census (research branch)
 
-# Runs on pushes to the research branch only, so it never touches the daily scrape.
+# Counts used inventory across ALL models in the 10 metros, to rank the most popular used
+# cars from scraped data. Runs on pushes of census/RUN to the research branch (or by hand),
+# never on main's schedule, so it doesn't touch the daily scrape or its model list.
+# census/RUN holds the steps to run, one per line: carmax, carvana, c1makes, models.
 on:
   push:
     branches: [claude/project-thread-tgg3o0]
@@ -10,14 +13,56 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONPATH: src
+
 jobs:
-  census:
+  # Phase A: whole-inventory counts. One job per site, so each site still gets one request
+  # at a time; the three run side by side.
+  phase-a:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
-    env:
-      PYTHONPATH: src
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        step: [carmax, carvana, c1makes]
     steps:
       - uses: actions/checkout@v4
+      - name: Selected?
+        id: sel
+        run: grep -qx "${{ matrix.step }}" census/RUN && echo "run=1" >> "$GITHUB_OUTPUT" || echo "skipping"
+      - uses: actions/setup-python@v5
+        if: steps.sel.outputs.run == '1'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.sel.outputs.run == '1'
+        run: |
+          pip install -r requirements.txt
+          [ "${{ matrix.step }}" = "c1makes" ] && python -m playwright install --with-deps chromium || true
+      - if: steps.sel.outputs.run == '1'
+        run: timeout 225m python -m uct.census.collect ${{ matrix.step }} || echo "::warning::${{ matrix.step }} failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: census-${{ matrix.step }}
+          path: census/data/
+          if-no-files-found: ignore
+
+  # Phase B: candidate models from phase A, then per-model detail (Capital One model pages
+  # in each metro, Driveway national counts).
+  phase-b:
+    needs: phase-a
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: census-*
+          path: census/data/
+          merge-multiple: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -25,14 +70,18 @@ jobs:
       - run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Run census step
-        run: bash census/RUN
+      - run: python -m uct.census.collect candidates
+      - name: Model detail
+        run: |
+          if grep -qx models census/RUN; then
+            timeout 80m python -m uct.census.collect driveway || echo "::warning::driveway failed"
+            timeout 90m python -m uct.census.collect c1models || echo "::warning::c1models failed"
+          fi
       - name: Commit results
         if: always()
         run: |
           git config user.name "pricing-bot"
           git config user.email "pricing-bot@users.noreply.github.com"
-          git add census/ || true
+          git add census/data || true
           git diff --cached --quiet || git commit -m "Census results $(date -u +%FT%H%M) [skip ci]"
-          git pull --rebase -X theirs origin ${{ github.ref_name }} || true
-          git push origin HEAD:${{ github.ref_name }}
+          for i in 1 2 3; do git pull --rebase -X theirs origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 10; done

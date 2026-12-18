@@ -1,11 +1,11 @@
 # What the collector searches for. Edit this file to change scope; no code changes needed.
 #
-# Models: 10 high-volume used nameplates. Years: three points on the depreciation curve
-# (about 2, 4 and 6 years old). Replace with a sourced top-10 list before the final run
-# and note the source in `popularity_source`.
-popularity_source: "Placeholder starting list; replace with a cited 2025-2026 used-sales ranking"
+# Models: the top 10 used nameplates from our own scraped-inventory analysis (Dec 18), with
+# published 2025 used-sales rankings (iSeeCars) as a cross-check. Years: three points on the
+# depreciation curve, about 1, 3 and 5 years old.
+popularity_source: "Top-10 used-inventory analysis, Dec 18 2026 (https://claude.ai/artifact/U9XaogKj5JzkwygegB9gS7); cross-checked with iSeeCars 2025 best-selling used vehicles"
 
-years: [2019, 2021, 2023]
+years: [2021, 2023, 2025]
 
 models:
   - {make: Ford,      model: F-150,          carmax: {make: ford, model: f150},          carvana: {make: Ford, model: F-150},           carscom: {make: ford, model: ford-f_150}}
@@ -17,7 +17,7 @@ models:
   - {make: Toyota,    model: Corolla,        carmax: {make: toyota, model: corolla},     carvana: {make: Toyota, model: Corolla},      carscom: {make: toyota, model: toyota-corolla}}
   - {make: Nissan,    model: Rogue,          carmax: {make: nissan, model: rogue},       carvana: {make: Nissan, model: Rogue},        carscom: {make: nissan, model: nissan-rogue}}
   - {make: Jeep,      model: Grand Cherokee, carmax: {make: jeep, model: grand-cherokee}, carvana: {make: Jeep, model: Grand Cherokee}, carscom: {make: jeep, model: jeep-grand_cherokee}}
-  - {make: Chevrolet, model: Equinox,        carmax: {make: chevrolet, model: equinox},  carvana: {make: Chevrolet, model: Equinox},     carscom: {make: chevrolet, model: chevrolet-equinox}}
+  - {make: Ram,       model: "1500",         carmax: {make: ram, model: "1500"},          carvana: {make: Ram, model: "1500"},          carscom: {make: ram, model: ram-1500}}
 
 # Metros where CarMax, AutoNation and Lithia/Driveway all have stores and Carvana delivers.
 # Starting candidates: confirm each against the store locators before the final run.

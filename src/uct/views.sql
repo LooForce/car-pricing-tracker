@@ -27,6 +27,8 @@ SELECT
       WHEN (COALESCE(v.model, v.listed_model) LIKE 'F150%' OR COALESCE(v.model, v.listed_model) LIKE 'F-150%')
        AND COALESCE(v.model, v.listed_model) NOT LIKE '%Lightning%' THEN 'F-150'
       WHEN COALESCE(v.model, v.listed_model) IN ('Civic Si', 'Civic Type R', 'Civic Hatchback') THEN 'Civic'
+      WHEN COALESCE(v.make, v.listed_make) LIKE 'Ram%'
+       AND COALESCE(v.model, v.listed_model) IN ('1500', 'Ram 1500', '1500 Crew Cab', '1500 Quad Cab') THEN 'Ram 1500'
       ELSE COALESCE(v.model, v.listed_model) END AS model,
     COALESCE(v.model, v.listed_model)           AS raw_model,
     COALESCE(NULLIF(v.trim_key, ''), LOWER(TRIM(COALESCE(v.trim, ''))))  AS trim_key,
@@ -49,11 +51,12 @@ WHERE r.rn = 1
 
 -- v_latest: only the 10 target models. Left out (still in v_latest_all and the raw tables):
 -- Grand Cherokee L (only Carvana returns it), hybrids and plug-ins (RAV4 Hybrid, RAV4 Prime,
--- Corolla Hybrid, Grand Cherokee 4xe) and stray models (Tahoe, Accord...).
+-- Corolla Hybrid, Grand Cherokee 4xe), Ram 1500 Classic (older generation) and stray models.
 CREATE VIEW v_latest AS
 SELECT * FROM v_latest_all
 WHERE model IN ('F-150', 'Silverado', 'RAV4', 'CR-V', 'Camry', 'Civic', 'Corolla', 'Rogue',
-                'Grand Cherokee', 'Equinox');
+                'Grand Cherokee', 'Ram 1500')
+  AND year IN (SELECT DISTINCT year FROM target_models);
 
 -- Carvana ships anywhere, so each Carvana car sits in every market. Driveway (Lithia) cars
 -- get a market from their dealer's city (driveway_city_markets in targets.yaml); the rest

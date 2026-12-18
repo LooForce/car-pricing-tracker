@@ -145,6 +145,7 @@ def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
             "INSERT OR REPLACE INTO markets (market_id, name, zip, radius_mi, state) VALUES (?,?,?,?,?)",
             (m["id"], m["name"], m["zip"], m["radius_mi"], m.get("state")),
         )
+    conn.execute("DELETE FROM target_models")  # the config is the only source of scope
     for m in cfg["models"]:
         for y in cfg["years"]:
             conn.execute(

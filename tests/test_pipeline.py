@@ -151,7 +151,7 @@ def test_driveway_parse_and_city_markets(tmp_path):
     conn = db.connect(tmp_path / "d.db")
     db.seed_targets(conn, {"markets": [{"id": "dfw", "name": "DFW", "zip": "75201", "state": "TX", "radius_mi": 50},
                                        {"id": "atl", "name": "ATL", "zip": "30303", "state": "GA", "radius_mi": 50}],
-                           "models": [], "years": []})
+                           "models": [{"make": "Honda", "model": "Civic"}], "years": [2022]})
     run = db.start_run(conn, "t")
     t = "2026-12-13T10:00:00+00:00"
     db.save_listing(conn, lst, run, t)

@@ -203,7 +203,7 @@ def fetch_fred(client: httpx.Client, series_id: str) -> list[tuple]:
     return parse_fred_csv(r.text)
 
 
-def fetch_sec(client: PoliteClient, cik: str) -> list[tuple]:
+def fetch_sec(client: httpx.Client, cik: str) -> list[tuple]:
     r = client.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")
     r.raise_for_status()
     return parse_sec_facts(r.json())
@@ -257,9 +257,12 @@ def update(conn: sqlite3.Connection, cfg: dict, only: set[str] | None = None) ->
 
     if want("sec"):
         ua = os.environ.get("SEC_USER_AGENT") or SEC_UA_DEFAULT
-        with PoliteClient(throttle_s=1.0, headers={"User-Agent": ua, "Accept": "application/json"}) as client:
+        # SEC's fair-access rules: a declared User-Agent with a contact, under 10 requests a
+        # second. A plain client: SEC refuses requests dressed with browser headers.
+        with httpx.Client(timeout=60, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}) as client:
             for ticker, cik in (cfg.get("sec") or {}).items():
                 try:
+                    time.sleep(1.0)
                     rows = fetch_sec(client, cik)
                     conn.executemany("INSERT OR REPLACE INTO fundamentals VALUES (?,?,?,?,?,?,?)",
                                      [(ticker, *r) for r in rows])

@@ -228,3 +228,21 @@ def test_carmax_multi_state_market():
     pa = parse_item({"vin": "1HGCM82633A004352", "basePrice": 20000, "mileage": 1000, "year": 2021,
                      "stateAbbreviation": "PA", "storeName": "York"}, "dca")
     assert in_market(va, dca) and not in_market(pa, dca)
+
+
+def test_carvana_location_and_local_view(tmp_path):
+    v = {"vin": VIN_A, "price": {"total": 25990, "transportCost": 0}, "mileage": 20000, "year": 2023,
+         "make": "Honda", "model": "Civic", "trim": "EX", "vehicleId": 1, "locationId": 272, "drivingMiles": 13}
+    lst = parse_vehicle(v)
+    assert (lst.location_id, lst.distance_mi) == ("272", 13)
+    conn = db.connect(tmp_path / "c.db")
+    db.seed_targets(conn, {"markets": [{"id": "dfw", "name": "DFW", "zip": "75201", "state": "TX", "radius_mi": 50},
+                                       {"id": "hou", "name": "HOU", "zip": "77002", "state": "TX", "radius_mi": 50}],
+                           "models": [{"make": "Honda", "model": "Civic"}], "years": [2023]})
+    run = db.start_run(conn, "t")
+    db.save_listing(conn, lst, run, "2026-12-18T10:00:00+00:00")
+    db.save_carvana_locations(conn, "dfw", {"272": 13}, "x")
+    db.save_carvana_locations(conn, "hou", {"272": 240}, "x")
+    conn.commit()
+    rows = conn.execute("SELECT local_market_id, driving_miles FROM v_carvana_local").fetchall()
+    assert [tuple(r) for r in rows] == [("dfw", 13)]

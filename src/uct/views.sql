@@ -41,7 +41,7 @@ SELECT
          WHEN r.mileage < 60000 THEN '30-60k'
          WHEN r.mileage < 90000 THEN '60-90k'
          ELSE '90k+' END                        AS mileage_band,
-    r.scrape_date, l.first_seen, l.last_seen, l.sources
+    r.scrape_date, l.first_seen, l.last_seen, l.sources, r.location_id
 FROM ranked r
 JOIN listings l ON l.listing_id = r.listing_id
 JOIN vehicles v ON v.vin = l.vin
@@ -114,3 +114,14 @@ SELECT l.dealer_group, l.market_id, s.listing_id, l.vin,
        JULIANDAY(MAX(s.scrape_date)) - JULIANDAY(MIN(s.scrape_date)) AS days_listed
 FROM seq s JOIN listings l USING (listing_id)
 GROUP BY l.dealer_group, l.market_id, s.listing_id, l.vin;
+
+-- Carvana cars physically at a Carvana site within a market's radius (driving miles from the
+-- market ZIP, measured by `uct carvana-locations`). The national pool stays in
+-- v_latest_by_market; this is the local subset, one row per car per market it is near.
+DROP VIEW IF EXISTS v_carvana_local;
+CREATE VIEW v_carvana_local AS
+SELECT x.*, m.market_id AS local_market_id, cl.driving_miles
+FROM v_latest x
+JOIN carvana_locations cl ON cl.location_id = x.location_id
+JOIN markets m ON m.market_id = cl.market_id AND cl.driving_miles <= m.radius_mi
+WHERE x.dealer_group = 'CVNA';

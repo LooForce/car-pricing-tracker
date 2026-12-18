@@ -11,6 +11,7 @@ import argparse
 import json
 from dataclasses import asdict
 import logging
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -204,12 +205,20 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("decode", help="decode new VINs with NHTSA vPIC")
     rep = sub.add_parser("report", help="write comparison CSVs")
     rep.add_argument("--out", default=str(ROOT / "reports"))
+    mk = sub.add_parser("markets", help="stock, economic and filing data beside the listing prices")
+    mk.add_argument("action", choices=["fetch", "report", "all"])
+    mk.add_argument("--markets-db", default=str(ROOT / "data" / "markets.db"))
+    mk.add_argument("--markets-config", default=str(ROOT / "config" / "markets.yaml"))
+    mk.add_argument("--only", help="fetch only these parts: equities,fred,sec")
+    mk.add_argument("--out", default=str(ROOT / "reports" / "markets"))
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     cfg = load_config(Path(args.config))
     if args.cmd == "run":
         return run(args, cfg)
+    if args.cmd == "markets":
+        return markets_cmd(args)
     conn = db.connect(args.db)
     if args.cmd == "load":
         db.seed_targets(conn, cfg)
@@ -219,6 +228,22 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "report":
         db.seed_targets(conn, cfg)  # also re-applies driveway_city_markets
         for path in report.write_reports(conn, Path(args.out)):
+            print(path)
+    return 0
+
+
+def markets_cmd(args) -> int:
+    from . import markets, overlay
+    mcfg = markets.load_config(args.markets_config)
+    mconn = markets.connect(args.markets_db)
+    if args.action in ("fetch", "all"):
+        only = set(args.only.split(",")) if args.only else None
+        print(markets.update(mconn, mcfg, only))
+    if args.action in ("report", "all"):
+        # Read the scraper's database without writing to it (no views rebuilt, no migrations).
+        pconn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
+        pconn.row_factory = sqlite3.Row
+        for path in overlay.build(pconn, mconn, mcfg, Path(args.out)):
             print(path)
     return 0
 

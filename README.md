@@ -54,6 +54,22 @@ Outputs in `reports/`:
 - `price_cuts.csv`: the share of listings with a cut, and the average cut.
 - `coverage.csv`: listings and VINs by group and market.
 
+## Market and economy overlay
+
+`python -m uct markets all` sets the scraped prices beside public market data. It fetches into its own `data/markets.db` (so it never touches `pricing.db`) and writes `reports/markets/`:
+
+| Output | What it shows |
+| --- | --- |
+| `index.html` | One page: stocks vs our price signals since scraping began, five years of stocks vs used car CPI, a correlation grid of what moves each stock, FRED small multiples, SEC fundamentals and monthly payments. |
+| `pricing_signals.csv` | Per day and group: listings, median price, a **same-car price index** (chained on cars seen on consecutive days, so partial scrapes don't move it), share of cars cut or raised, and the relative price gap vs like-for-like peers. |
+| `stock_overlay.csv`, `short_horizon_corr.csv` | The same days joined to each stock's close and return; correlations of daily stock moves with price moves, shown once there are 20 paired days. |
+| `macro_sensitivity.csv` | Five years of monthly returns: each stock's correlation with the S&P 500, used car CPI, the 10-year yield, the auto loan rate, consumer sentiment and gasoline, plus beta. |
+| `macro_snapshot.csv` | Latest value, change and year-over-year change of each FRED series in `config/markets.yaml`. |
+| `fundamentals.csv` | Latest quarter from SEC XBRL: revenue and growth, gross margin, inventory days, market cap, price to sales. |
+| `affordability.csv` | Monthly payment on each group's median price at the Fed's 60-month rate plus a used-car spread, and what +1 point adds. |
+
+Sources: Yahoo Finance chart data (Stooq fallback), FRED CSV downloads, SEC EDGAR company facts. All public, no keys. `.github/workflows/markets.yml` runs it each weekday after the US close; set an optional `SEC_USER_AGENT` repository secret (client name and contact) as SEC asks of automated clients.
+
 ## Scheduling
 
 - **GitHub Actions**: `.github/workflows/daily.yml` runs daily at 11:15 UTC and commits `data/pricing.db` and `reports/`. You can also start it by hand from the Actions tab, with optional source, market and model filters.

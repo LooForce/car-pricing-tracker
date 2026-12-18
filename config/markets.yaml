@@ -1,0 +1,44 @@
+# Public market and economic data to set beside the scraped listing prices.
+# Every source here is free and public: Yahoo Finance's chart endpoint (daily closes),
+# FRED's CSV download (no API key) and SEC EDGAR's XBRL company facts.
+
+equities:
+  # The four dealer groups we scrape, matched to dealer_group in pricing.db.
+  - {ticker: KMX,  group: KMX,  name: CarMax}
+  - {ticker: AN,   group: AN,   name: AutoNation}
+  - {ticker: LAD,  group: LAD,  name: Lithia Motors}
+  - {ticker: CVNA, group: CVNA, name: Carvana}
+  # Benchmarks: the market, the sector, and the wholesale (auction) side of used cars.
+  - {ticker: SPY,  name: S&P 500 (SPY), benchmark: true}
+  - {ticker: XLY,  name: Consumer Discretionary (XLY), benchmark: true}
+  - {ticker: ACVA, name: ACV Auctions (wholesale), benchmark: true}
+  - {ticker: OPLN, name: OPENLANE (wholesale), benchmark: true}
+history: 5y
+
+sec:
+  # CIKs from EDGAR company search. SEC asks automated clients to send a User-Agent naming
+  # the client and a contact; set SEC_USER_AGENT in the environment to add yours.
+  KMX: "0001170010"
+  AN: "0000350698"
+  LAD: "0001023128"
+  CVNA: "0001690820"
+
+fred:
+  # id: [label, unit, group]
+  CUSR0000SETA02: [CPI used cars and trucks, index 1982-84=100, Used car prices]
+  CUSR0000SETA01: [CPI new vehicles, index 1982-84=100, Used car prices]
+  RIFLPBCIANM60NM: [60-month new car loan rate (commercial banks), percent, Credit]
+  DGS2: [2-year Treasury yield, percent, Credit]
+  DGS10: [10-year Treasury yield, percent, Credit]
+  MVLOAS: [Motor vehicle loans outstanding, $bn, Credit]
+  TOTALSA: [Light vehicle sales (SAAR), millions, Demand]
+  MRTSSM44112USN: [Retail sales at used car dealers, $mn (NSA), Demand]
+  UMCSENT: [Consumer sentiment (U. Michigan), index, Demand]
+  UNRATE: [Unemployment rate, percent, Demand]
+  GASREGW: [Regular gasoline price, $ per gallon, Demand]
+
+# Monthly payment assumptions for the affordability table.
+payment:
+  term_months: 60
+  down_pct: 10
+  used_rate_spread_pct: 3.0   # used-car loans usually price above the new-car bank rate

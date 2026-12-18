@@ -1,0 +1,66 @@
+name: Market and economy data
+
+# Fetches public stock closes (Yahoo Finance, Stooq fallback), FRED economic series and SEC
+# filing facts into data/markets.db, then rebuilds reports/markets/ against pricing.db.
+# Runs after the US market close. It writes only its own files, so it never conflicts with
+# the daily scrape's commit of pricing.db.
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # 22:30 UTC, after the 4 PM Eastern close
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Fetch only these parts (equities,fred,sec); blank = all"
+        required: false
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "src/uct/markets.py"
+      - "src/uct/overlay.py"
+      - "src/uct/overlay_template.html"
+      - "config/markets.yaml"
+      - ".github/workflows/markets.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: markets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  markets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch and build
+        run: |
+          ARGS=""
+          [ -n "${{ inputs.only }}" ] && ARGS="--only ${{ inputs.only }}"
+          python -m uct markets fetch $ARGS
+          python -m uct markets report
+          python - <<'PY'
+          import sqlite3
+          c = sqlite3.connect("data/markets.db")
+          for r in c.execute("SELECT source, key, rows, error FROM fetch_log ORDER BY rowid DESC LIMIT 30"):
+              print(r)
+          PY
+          cat reports/markets/summary.md
+      - name: Commit
+        run: |
+          git config user.name "pricing-bot"
+          git config user.email "pricing-bot@users.noreply.github.com"
+          git add data/markets.db reports/markets/
+          git diff --cached --quiet || git commit -m "Market data $(date -u +%F) [skip ci]"
+          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"

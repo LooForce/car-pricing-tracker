@@ -106,10 +106,12 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <label>Model<select id="f-model"><option value="">All models</option></select></label>
   <label>Year<select id="f-year"><option value="">All years</option></select></label>
   <label>Mileage<select id="f-band"><option value="">Any mileage</option></select></label>
+  <label>Carvana<select id="f-cv"><option value="">National pool</option><option value="local">Local stock only</option></select></label>
   <label>Status<select id="f-new"><option value="">All current cars</option><option value="new">Added in latest run</option></select></label>
   <label>Search<input type="search" id="f-q" placeholder="Trim, store or VIN"></label>
   <button type="button" id="reset">Reset</button>
 </form>
+<p class="note" id="cvnote" hidden>Local Carvana: only Carvana cars sitting at a Carvana site within 50 driving miles of the metro. Carvana still ships any car nationwide, so a buyer can also get the national pool, often with a shipping fee (not included here).</p>
 
 <main class="band">
   <div class="bar">
@@ -200,13 +202,13 @@ const NAMES={KMX:"CarMax",AN:"AutoNation",LAD:"Lithia",CVNA:"Carvana"};
 const DEALERS=["KMX","AN","LAD","CVNA"];
 const BANDS=["0-30k","30-60k","60-90k","90k+","unknown"];
 const rows=D.rows.map(r=>Object.fromEntries(C.map((c,i)=>[c,r[i]])));
-for(const r of rows){r.fday=D.dates.indexOf(r.first_seen);r.mk=D.mk[r.id]||(r.market?[r.market]:[]);r.carModel=r.make+" "+r.model}
+for(const r of rows){r.fday=D.dates.indexOf(r.first_seen);r.mk=D.mk[r.id]||(r.market?[r.market]:[]);r.carModel=r.make+" "+r.model;r.mkAll=r.mk;r.mkLoc=(D.cl||{})[r.id]||[]}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>n==null?"":"$"+Math.round(n).toLocaleString("en-US");
 const num=n=>n==null?"":Math.round(n).toLocaleString("en-US");
 const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
-const mktName=r=>r.dealer==="CVNA"?($("f-market").value?D.markets[$("f-market").value]+" (delivered)":"All (ships nationally)"):(D.markets[r.market]||(r.mk.map(m=>D.markets[m]).join(", ")||""));
+const mktName=r=>r.dealer==="CVNA"?(cvLocal()?(r.mk.map(m=>D.markets[m]).join(", ")+" (local)"):$("f-market").value?D.markets[$("f-market").value]+" (delivered)":"All (ships nationally)"):(D.markets[r.market]||(r.mk.map(m=>D.markets[m]).join(", ")||""));
 
 // filter options
 const opt=(id,vals,lab=v=>v)=>{$(id).insertAdjacentHTML("beforeend",vals.map(v=>`<option value="${esc(v)}">${esc(lab(v))}</option>`).join(""))};
@@ -230,7 +232,7 @@ const PER=100;
 const F=()=>({dealer:$("f-dealer").value,market:$("f-market").value,model:$("f-model").value,year:$("f-year").value,band:$("f-band").value,q:$("f-q").value.trim().toLowerCase()});
 function filtered(){
   const f=F();
-  return rows.filter(r=>(!f.dealer||r.dealer===f.dealer)&&(!f.market||r.mk.includes(f.market))&&(!f.model||r.carModel===f.model)
+  return rows.filter(r=>!r.off&&(!f.dealer||r.dealer===f.dealer)&&(!f.market||r.mk.includes(f.market))&&(!f.model||r.carModel===f.model)
     &&(!f.year||String(r.year)===f.year)&&(!f.band||r.band===f.band)
     &&(!$("f-new").value||r.fday===D.dates.length-1)&&(!f.q||[r.trim,r.store,r.vin,r.state].join(" ").toLowerCase().includes(f.q)));
 }
@@ -323,8 +325,11 @@ async function save(name,text){
 
 // listing price series (every in-market listing ever seen)
 const bandOf=m=>m==null?"unknown":m<3e4?"0-30k":m<6e4?"30-60k":m<9e4?"60-90k":"90k+";
-const TS=(D.ts||[]).map(([dealer,mk,year,make,model,trim,drive,mileage,P])=>({dealer,mk:dealer==="CVNA"?Object.keys(D.markets):mk?[mk]:[],year,make,model,trim,drive,mileage,band:bandOf(mileage),carModel:make+" "+model,P:new Map(P)}));
-function tsFiltered(useDealer){const f=F();return TS.filter(x=>(!useDealer||!f.dealer||x.dealer===f.dealer)&&(!f.market||x.mk.includes(f.market))&&(!f.model||x.carModel===f.model)&&(!f.year||String(x.year)===f.year)&&(!f.band||x.band===f.band))}
+const TS=(D.ts||[]).map(([dealer,mk,year,make,model,trim,drive,mileage,P,loc])=>({dealer,mk:dealer==="CVNA"?Object.keys(D.markets):mk?mk.split(","):[],mkAll:dealer==="CVNA"?Object.keys(D.markets):null,mkLoc:loc?loc.split(","):[],year,make,model,trim,drive,mileage,band:bandOf(mileage),carModel:make+" "+model,P:new Map(P)}));
+const cvLocal=()=>$("f-cv").value==="local";
+function applyCv(){const loc=cvLocal();$("cvnote").hidden=!loc;mapCache=null;
+  for(const x of [...rows,...TS])if(x.dealer==="CVNA"){x.mk=loc?x.mkLoc:x.mkAll;x.off=loc&&!x.mk.length}}
+function tsFiltered(useDealer){const f=F();return TS.filter(x=>!x.off&&(!useDealer||!f.dealer||x.dealer===f.dealer)&&(!f.market||x.mk.includes(f.market))&&(!f.model||x.carModel===f.model)&&(!f.year||String(x.year)===f.year)&&(!f.band||x.band===f.band))}
 // price index
 const cellKey=r=>[r.year,r.make,r.model,r.trim||"",r.drive||""].join("|");
 function solve(A,b){ // Gauss-Jordan; returns [x, inverse]
@@ -608,7 +613,8 @@ function renderLadder(){
 // events
 for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2","m-year","m-trim","m-drive","m-band"])$(id).addEventListener("change",()=>{st.page=0;render()});
 $("f-q").addEventListener("input",()=>{st.page=0;render()});
-$("reset").addEventListener("click",()=>{$("f").reset();st.page=0;render()});
+$("reset").addEventListener("click",()=>{HTMLFormElement.prototype.reset.call($("f"));applyCv();st.page=0;render()});
+$("f-cv").addEventListener("change",()=>{applyCv();st.page=0;render()});
 $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
 $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});

@@ -112,7 +112,7 @@ def load(db_path: Path) -> dict:
                 SELECT listing_id, DATE(scraped_at, '-8 hours'), MIN(price) FROM price_snapshots
                 WHERE price IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"""):
             allp.setdefault(lid, []).append([di[d], price])
-        ts = []
+        ts, ts_ids = [], []
         for lid, dealer, mkts, year, make, model, trim, drive, miles in conn.execute("""
                 SELECT l.listing_id, l.dealer_group, COALESCE(l.market_id, st.market_id), v.year,
                        COALESCE(v.make, v.listed_make), COALESCE(v.model, v.listed_model),
@@ -128,8 +128,33 @@ def load(db_path: Path) -> dict:
             ms = ",".join(m for m in (mkts or "").split(",") if m in markets)
             if (ms or dealer == "CVNA") and lid in allp and (make, model) in MODELS and year in years:
                 ts.append([dealer, "" if dealer == "CVNA" else ms, year, make, model, trim, drive, miles, allp[lid]])
+                ts_ids.append(lid)
+        # Local Carvana: the metros each Carvana car is physically near (its Carvana site within
+        # the market radius). cl: current listings; ts entries get the same from each car's
+        # latest known site.
+        cl: dict[int, list[str]] = {}
+        near: dict[str, list[str]] = {}
+        try:
+            for lid, mid in conn.execute(
+                    "SELECT DISTINCT listing_id, local_market_id FROM v_carvana_local ORDER BY 1, 2"):
+                if mid in markets:
+                    cl.setdefault(lid, []).append(mid)
+            for loc, mid in conn.execute("""
+                    SELECT cl.location_id, cl.market_id FROM carvana_locations cl
+                    JOIN markets m ON m.market_id = cl.market_id AND cl.driving_miles <= m.radius_mi"""):
+                near.setdefault(str(loc), []).append(mid)
+            locs = dict(conn.execute("""
+                    SELECT listing_id, location_id FROM price_snapshots s
+                    WHERE location_id IS NOT NULL AND source = 'carvana'
+                      AND scraped_at = (SELECT MAX(scraped_at) FROM price_snapshots t
+                                        WHERE t.listing_id = s.listing_id AND t.location_id IS NOT NULL)"""))
+            for x, lid in zip(ts, ts_ids):
+                if x[0] == "CVNA":
+                    x.append(",".join(near.get(str(locs.get(lid)), [])))
+        except Exception as e:  # older db without location columns
+            print("no local Carvana data:", e)
         conn.close()
-    return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,
+    return {"cl": cl, "ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,
             "updated": updated, "built": datetime.now(timezone.utc).isoformat(timespec="minutes")}
 
 

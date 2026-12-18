@@ -159,16 +159,21 @@ def main(argv=None):
         flow_parts["c1_recent"] = share(c1_recent)
     if cvn_recent:
         flow_parts["cvn_recent"] = share(cvn_recent)
+    if cvn_pend:
+        flow_parts["cvn_pending"] = share(cvn_pend)   # sold, awaiting delivery or pickup
     for src, (gone, _) in removed.items():
         flow_parts[f"{src}_removed"] = share(gone)
     flow = {k: sum(v.get(k, 0) for v in flow_parts.values()) / len(flow_parts) for k in keys} if flow_parts else {}
     frank = rank(flow) if flow else {}
 
-    top = sorted(keys, key=lambda k: -index[k])
-    fields = ["rank", "nameplate", "key", "volume_index_pct", "carmax_share_pct", "carmax_rank",
+    # Final score: half stock (volume index), half movement (flow index).
+    final = {k: (index[k] + flow.get(k, 0)) / 2 for k in keys} if flow else dict(index)
+    frank_final = rank(final)
+    top = sorted(keys, key=lambda k: -final[k])
+    fields = ["rank", "nameplate", "key", "score_pct", "volume_rank", "volume_index_pct", "carmax_share_pct", "carmax_rank",
               "carvana_share_pct", "carvana_rank", "c1_share_pct", "c1_rank", "ranks_min_max",
               "carmax_listings", "carvana_listings", "c1_listings_25mi", "c1_listings_50mi",
-              "driveway_national", "carmax_new_14d", "carvana_new_72h", "carvana_pending",
+              "driveway_national", "carmax_new_14d", "carvana_new_72h", "carvana_pending", "carvana_pending_rate_pct",
               "c1_recent_arrivals", "flow_index_pct", "flow_rank", "carmax_removed_pct",
               "carvana_removed_pct", "iseecars_2025_rank", "in_current_list"]
     with open(out / "ranking.csv", "w", newline="") as f:
@@ -178,7 +183,8 @@ def main(argv=None):
             rs = [rk[s].get(k) for s in rk if rk[s].get(k)]
             rem = {src: (g[k] / b[k] if b.get(k) else None) for src, (g, b) in removed.items()}
             w.writerow({
-                "rank": irank[k], "nameplate": names.get(k, k), "key": k,
+                "rank": frank_final[k], "nameplate": names.get(k, k), "key": k,
+                "score_pct": round(100 * final[k], 2), "volume_rank": irank[k],
                 "volume_index_pct": round(100 * index[k], 2),
                 "carmax_share_pct": round(100 * sh.get("carmax", {}).get(k, 0), 2), "carmax_rank": rk.get("carmax", {}).get(k),
                 "carvana_share_pct": round(100 * sh.get("carvana", {}).get(k, 0), 2), "carvana_rank": rk.get("carvana", {}).get(k),
@@ -188,6 +194,7 @@ def main(argv=None):
                 "c1_listings_25mi": c1.get(k, 0), "c1_listings_50mi": c1_50.get(k) or "",
                 "driveway_national": dw.get(k, ""), "carmax_new_14d": cmx_recent.get(k, 0),
                 "carvana_new_72h": cvn_recent.get(k, 0), "carvana_pending": cvn_pend.get(k, 0),
+                "carvana_pending_rate_pct": round(100 * cvn_pend.get(k, 0) / cvn[k], 1) if cvn.get(k) else "",
                 "c1_recent_arrivals": c1_recent.get(k) or "",
                 "flow_index_pct": round(100 * flow.get(k, 0), 2) if flow else "", "flow_rank": frank.get(k, ""),
                 "carmax_removed_pct": round(100 * rem["carmax"], 1) if rem.get("carmax") is not None else "",
@@ -214,6 +221,15 @@ def main(argv=None):
                 for i, (k, v) in enumerate(cnt.most_common(10), 1):
                     w.writerow([mid, label, i, names.get(k, k), v, round(100 * v / tot, 2)])
 
+    # ---- rank of the top 20 nameplates inside each metro, all dealers (Capital One)
+    with open(out / "metro_c1_rank_matrix.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        mids = sorted(c1_metro)
+        w.writerow(["nameplate"] + mids)
+        mranks = {m: rank(dict(c1_metro[m])) for m in mids}
+        for k in top[:20] + [x for x in CURRENT_10 if x not in top[:20]]:
+            w.writerow([names.get(k, k)] + [mranks[m].get(k, "") for m in mids])
+
     summary = {
         "date": a.date, "prev": a.prev,
         "listings": {"carmax": sum(cmx.values()), "carvana": sum(cvn.values()), "c1_25mi": sum(c1.values()),
@@ -221,7 +237,8 @@ def main(argv=None):
         "nameplates": len(keys), "top10": [names.get(k, k) for k in top[:10]],
         "flow_top10": [names.get(k, k) for k in sorted(flow, key=lambda k: -flow[k])[:10]] if flow else [],
         "top10_share_of_inventory_pct": round(100 * sum(index[k] for k in top[:10]), 1),
-        "current10_ranks": {names.get(k, k): irank.get(k) for k in CURRENT_10},
+        "current10_ranks": {names.get(k, k): frank_final.get(k) for k in CURRENT_10},
+        "volume_top10": [names.get(k, k) for k in sorted(index, key=lambda k: -index[k])[:10]],
         "carvana_pending_total": sum(cvn_pend.values()), "carvana_new_cars_dropped": cvn_new,
         "flow_sources": list(flow_parts),
     }

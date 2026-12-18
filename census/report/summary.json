@@ -3,52 +3,66 @@
  "prev": null,
  "listings": {
   "carmax": 29230,
-  "carvana": 0,
+  "carvana": 93539,
   "c1_25mi": 215714,
   "driveway_candidates": 10272
  },
- "nameplates": 790,
+ "nameplates": 878,
  "top10": [
   "Nissan Rogue",
-  "Toyota RAV4",
-  "Toyota Corolla",
-  "Toyota Camry",
-  "Nissan Altima",
-  "Honda CR-V",
-  "Honda Civic",
   "Ford F-150",
-  "Nissan Sentra",
-  "Honda Accord"
+  "Toyota RAV4",
+  "Toyota Camry",
+  "Chevrolet Silverado 1500",
+  "Honda Civic",
+  "Toyota Corolla",
+  "Ram 1500",
+  "Jeep Grand Cherokee",
+  "Nissan Altima"
  ],
  "flow_top10": [
   "Nissan Rogue",
   "Ford F-150",
   "Toyota Camry",
-  "Toyota Corolla",
-  "Toyota RAV4",
-  "Nissan Altima",
   "Chevrolet Silverado 1500",
+  "Toyota RAV4",
+  "Toyota Corolla",
   "Honda Civic",
-  "Nissan Sentra",
+  "Nissan Altima",
+  "Ram 1500",
   "Tesla Model Y"
  ],
- "top10_share_of_inventory_pct": 17.1,
+ "top10_share_of_inventory_pct": 16.3,
  "current10_ranks": {
-  "Ford F-150": 8,
-  "Chevrolet Silverado 1500": 15,
-  "Toyota RAV4": 2,
-  "Honda CR-V": 6,
+  "Ford F-150": 2,
+  "Chevrolet Silverado 1500": 5,
+  "Toyota RAV4": 3,
+  "Honda CR-V": 12,
   "Toyota Camry": 4,
-  "Honda Civic": 7,
-  "Toyota Corolla": 3,
+  "Honda Civic": 6,
+  "Toyota Corolla": 7,
   "Nissan Rogue": 1,
-  "Jeep Grand Cherokee": 14,
-  "Chevrolet Equinox": 25
+  "Jeep Grand Cherokee": 9,
+  "Chevrolet Equinox": 23
  },
- "carvana_pending_total": 0,
- "carvana_new_cars_dropped": 0,
+ "volume_top10": [
+  "Nissan Rogue",
+  "Toyota RAV4",
+  "Jeep Grand Cherokee",
+  "Jeep Wrangler",
+  "Ford F-150",
+  "Honda Civic",
+  "Honda CR-V",
+  "Ram 1500",
+  "Chevrolet Silverado 1500",
+  "Toyota Camry"
+ ],
+ "carvana_pending_total": 17459,
+ "carvana_new_cars_dropped": 5121,
  "flow_sources": [
   "cmx_recent",
-  "c1_recent"
+  "c1_recent",
+  "cvn_recent",
+  "cvn_pending"
  ]
 }

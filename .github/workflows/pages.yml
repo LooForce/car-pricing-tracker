@@ -1,0 +1,48 @@
+name: Publish dashboard to GitHub Pages
+
+# Rebuilds reports/dashboard.html from data/pricing.db and serves it on GitHub Pages.
+# Runs after every daily scrape, when the dashboard code changes on main, or by hand.
+on:
+  workflow_run:
+    workflows: ["Daily pricing scrape"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["dashboard/**", "src/uct/views.sql"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # the scrape commits the new db to main, so read the latest
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Build dashboard
+        run: |
+          mkdir -p site
+          python dashboard/build.py --out site/index.html
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

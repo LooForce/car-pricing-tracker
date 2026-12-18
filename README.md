@@ -77,3 +77,5 @@ Outputs in `reports/`:
 ## Dashboard
 
 `python dashboard/build.py` writes `reports/dashboard.html`, one self-contained page built from the database. Open it in a browser to filter listings by dealer, market, model, year and mileage, compare like-for-like median prices across dealers, and download either view as CSV.
+
+The workflow `.github/workflows/pages.yml` rebuilds the page after every successful daily scrape and serves it on GitHub Pages at https://looforce.github.io/car-pricing-tracker/ (the repo must be public, with Settings > Pages > Source set to "GitHub Actions").

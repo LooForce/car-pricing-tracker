@@ -34,18 +34,18 @@ markets:
      c1_suburbs: [{city: marietta-ga, offset_mi: 18}, {city: alpharetta-ga, offset_mi: 25}, {city: morrow-ga, offset_mi: 15}, {city: lawrenceville-ga, offset_mi: 30}]}
   - {id: phx, name: Phoenix, zip: "85004", state: AZ, radius_mi: 50, c1_city: phoenix-az,
      c1_suburbs: [{city: mesa-az, offset_mi: 17}, {city: chandler-az, offset_mi: 22}, {city: peoria-az, offset_mi: 17}, {city: scottsdale-az, offset_mi: 12}]}
-  - {id: den, carmax_exclude_stores: ["Colorado Springs"], name: Denver, zip: "80202", state: CO, radius_mi: 50, c1_city: denver-co,
-     c1_suburbs: [{city: aurora-co, offset_mi: 10}, {city: littleton-co, offset_mi: 12}, {city: thornton-co, offset_mi: 10}, {city: boulder-co, offset_mi: 26}]}
   - {id: mia, name: Miami, zip: "33131", state: FL, radius_mi: 50, c1_city: miami-fl,
      c1_suburbs: [{city: fort-lauderdale-fl, offset_mi: 27}, {city: pembroke-pines-fl, offset_mi: 20}, {city: hialeah-fl, offset_mi: 10}, {city: homestead-fl, offset_mi: 30}]}
-  - {id: orl, carmax_exclude_stores: ["Melbourne", "Daytona", "Lakeland"], name: Orlando, zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl,
-     c1_suburbs: [{city: sanford-fl, offset_mi: 22}, {city: kissimmee-fl, offset_mi: 18}, {city: clermont-fl, offset_mi: 25}]}
   - {id: tpa, name: Tampa, zip: "33602", state: FL, radius_mi: 50, c1_city: tampa-fl,
      c1_suburbs: [{city: st-petersburg-fl, offset_mi: 20}, {city: clearwater-fl, offset_mi: 20}, {city: brandon-fl, offset_mi: 11}, {city: wesley-chapel-fl, offset_mi: 25}]}
   - {id: las, name: Las Vegas, zip: "89101", state: NV, radius_mi: 50, c1_city: las-vegas-nv,
      c1_suburbs: [{city: henderson-nv, offset_mi: 16}]}
-  - {id: sea, name: Seattle, zip: "98101", state: WA, radius_mi: 50, c1_city: seattle-wa,
-     c1_suburbs: [{city: bellevue-wa, offset_mi: 10}, {city: tacoma-wa, offset_mi: 33}, {city: everett-wa, offset_mi: 28}, {city: renton-wa, offset_mi: 12}]}
+  - {id: lax, name: Los Angeles, zip: "90012", state: CA, radius_mi: 50, c1_city: los-angeles-ca,
+     c1_suburbs: [{city: burbank-ca, offset_mi: 12}, {city: torrance-ca, offset_mi: 18}, {city: long-beach-ca, offset_mi: 22}, {city: santa-ana-ca, offset_mi: 32}, {city: ontario-ca, offset_mi: 36}, {city: santa-clarita-ca, offset_mi: 30}]}
+  - {id: sfo, name: SF Bay Area, zip: "94103", state: CA, radius_mi: 50, c1_city: san-francisco-ca,
+     c1_suburbs: [{city: oakland-ca, offset_mi: 10}, {city: san-mateo-ca, offset_mi: 18}, {city: hayward-ca, offset_mi: 20}, {city: walnut-creek-ca, offset_mi: 22}, {city: fremont-ca, offset_mi: 33}, {city: san-jose-ca, offset_mi: 42}]}
+  - {id: dca, name: Washington DC, zip: "20001", state: DC, states: [DC, MD, VA], radius_mi: 50, c1_city: washington-dc,
+     c1_suburbs: [{city: arlington-va, offset_mi: 4}, {city: silver-spring-md, offset_mi: 8}, {city: fairfax-va, offset_mi: 17}, {city: rockville-md, offset_mi: 15}, {city: laurel-md, offset_mi: 20}, {city: manassas-va, offset_mi: 30}]}
 
 # How a Cars.com seller name is assigned to a public company. Matched case-insensitively
 # against the dealer name; first match wins. Lithia keeps many legacy store names, so
@@ -100,15 +100,12 @@ driveway_city_markets:
   "Florida City, FL": mia
   "Fort Lauderdale, FL": mia
   "Coral Springs, FL": mia
-  "Orlando, FL": orl
-  "Sanford, FL": orl
   "Tampa, FL": tpa
   "Wesley Chapel, FL": tpa
   "New Port Richey, FL": tpa
   "Las Vegas, NV": las
   "Henderson, NV": las
-  "Seattle, WA": sea
-  "Bellevue, WA": sea
+  # (LA, SF Bay and DC cities are added after their dealers are looked up)
 # Not mapped (over ~50 mi from every market center): Tucson; West Palm Beach; Jacksonville;
 # Reno; Austin, Round Rock, San Antonio, Corpus Christi, Odessa, Midland, Abilene, Bryan,
 # Killeen, San Angelo; Spokane, Kennewick. Lithia has no Denver-area Driveway dealer.

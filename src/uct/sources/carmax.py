@@ -56,7 +56,7 @@ def parse_item(item: dict, market_id: str | None = None) -> Listing | None:
 
 
 def in_market(lst: Listing, market: dict) -> bool:
-    """Keep only cars at stores in the market's state.
+    """Keep only cars at stores in the market's state(s) (`states` for metros like DC).
 
     `shipping=0` does not hold for every ZIP: Denver searches came back padded with cars at
     stores 300-1,000 miles away (Chicago, Kansas City, Salt Lake...). Every market sits inside
@@ -66,8 +66,8 @@ def in_market(lst: Listing, market: dict) -> bool:
     it can't enforce the radius. Stores CarMax returns that are well past 50 miles from the
     market center are listed per market in targets.yaml (carmax_exclude_stores).
     """
-    want = market.get("state")
-    if want and lst.store_state and lst.store_state.upper() != want.upper():
+    want = {x.upper() for x in (market.get("states") or [market.get("state")]) if x}
+    if want and lst.store_state and lst.store_state.upper() not in want:
         return False
     excluded = {s.lower() for s in market.get("carmax_exclude_stores") or []}
     return (lst.store_name or "").lower() not in excluded

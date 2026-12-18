@@ -136,6 +136,10 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 
 def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
+    # Markets dropped from the config leave this table (their listings and snapshots stay,
+    # with their market_id, as history); otherwise Carvana would still be spread into them.
+    ids = [m["id"] for m in cfg["markets"]]
+    conn.execute(f"DELETE FROM markets WHERE market_id NOT IN ({','.join('?' * len(ids))})", ids)
     for m in cfg["markets"]:
         conn.execute(
             "INSERT OR REPLACE INTO markets (market_id, name, zip, radius_mi, state) VALUES (?,?,?,?,?)",

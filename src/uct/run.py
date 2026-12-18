@@ -74,7 +74,7 @@ def build_sources(names: list[str], cfg: dict):
         elif name == "driveway":
             from .sources.driveway import DrivewaySource
             out[name] = DrivewaySource(get_browser(), max_pages=cfg.get("driveway_max_pages", 40),
-                                       lookup_states={m["state"] for m in cfg["markets"]})
+                                       lookup_states={st for m in cfg["markets"] for st in (m.get("states") or [m["state"]])})
         elif name == "capitalone":
             from .sources.capitalone import CapitalOneSource
             matcher = GroupMatcher(cfg["dealer_groups"], cfg.get("stores"))

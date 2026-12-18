@@ -218,3 +218,13 @@ def test_driveway_dealer_line_and_id():
     assert parse_dealer_line(line) == {"name": "CDJR of Seminole County", "city": "Sanford", "state": "FL"}
     v = {"image": {"heroUrl": "https://vehicle-images.driveway.com/t_dw_iso/108894/1FTFW4L86TFA64790/x.jpg"}}
     assert dealer_id(v) == "108894"
+
+
+def test_carmax_multi_state_market():
+    from uct.sources.carmax import in_market
+    dca = {"id": "dca", "state": "DC", "states": ["DC", "MD", "VA"]}
+    va = parse_item({"vin": "1HGCM82633A004352", "basePrice": 20000, "mileage": 1000, "year": 2021,
+                     "stateAbbreviation": "VA", "storeName": "Fairfax"}, "dca")
+    pa = parse_item({"vin": "1HGCM82633A004352", "basePrice": 20000, "mileage": 1000, "year": 2021,
+                     "stateAbbreviation": "PA", "storeName": "York"}, "dca")
+    assert in_market(va, dca) and not in_market(pa, dca)

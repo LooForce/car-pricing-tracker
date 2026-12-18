@@ -70,5 +70,6 @@ Outputs in `reports/`:
 
 - `config/targets.yaml` starts with a placeholder top-10 model list and candidate markets. Replace them with cited sources before the final run.
 - AutoNation comes through an aggregator (Capital One Auto Navigator), so its prices are the ones the dealer syndicates. Its 50-mile reach is built from overlapping 25-mile city pages, using approximate suburb distances, so coverage near the edge of the circle is approximate.
-- Driveway gives only the store's state, so in states with two markets (TX: Dallas and Houston; FL: Miami, Orlando and Tampa) a Lithia car counts in each of them.
+- Driveway search gives only the store's state; each new dealer's city is read once from one of its vehicle pages (config/driveway_dealers.json) and mapped to a market with `driveway_city_markets`.
+- Markets (Dec 18): Dallas, Houston, Atlanta, Phoenix, Miami, Tampa, Las Vegas, Los Angeles, SF Bay Area, Washington DC (DC/MD/VA). Denver, Orlando and Seattle were dropped (no or thin Lithia/AutoNation overlap); their rows stay in the database as history.
 - The response fields were taken from public documentation of these endpoints and are covered by offline tests. The first live run confirms them, and a parser fix can be replayed against the saved raw JSON.

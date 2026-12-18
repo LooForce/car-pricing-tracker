@@ -1,0 +1,46 @@
+{
+ "finished": "2026-12-18T11:35:50+00:00",
+ "rows": 29230,
+ "markets": {
+  "dfw": {
+   "rows": 3396,
+   "seconds": 170
+  },
+  "hou": {
+   "rows": 3517,
+   "seconds": 181
+  },
+  "atl": {
+   "rows": 3885,
+   "seconds": 199
+  },
+  "phx": {
+   "rows": 1371,
+   "seconds": 72
+  },
+  "mia": {
+   "rows": 802,
+   "seconds": 46
+  },
+  "tpa": {
+   "rows": 991,
+   "seconds": 50
+  },
+  "las": {
+   "rows": 1815,
+   "seconds": 96
+  },
+  "lax": {
+   "rows": 7270,
+   "seconds": 371
+  },
+  "sfo": {
+   "rows": 1734,
+   "seconds": 89
+  },
+  "dca": {
+   "rows": 4449,
+   "seconds": 227
+  }
+ }
+}

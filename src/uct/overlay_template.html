@@ -143,7 +143,7 @@ a{color:inherit}
     <li><b>Relative price gap</b>: in each national like-for-like cell (year, make, model, trim, drivetrain, mileage band) with at least two groups, the group's median price against the median across groups; the group's figure is the median over cells. Left blank on days when any group's scrape was partial.</li>
     <li><b>Stocks</b>: daily adjusted closes from Tiingo's end-of-day API (Alpha Vantage as an alternative), both free with a key; Yahoo Finance and Stooq disallow automated access, so they are not used. Benchmarks: SPY, XLY (consumer discretionary), and ACV Auctions and OPENLANE for the wholesale side.</li>
     <li><b>Economy</b>: FRED (Federal Reserve Bank of St. Louis): BLS CPI for used and new vehicles, Federal Reserve G.19 auto loan rate and loans outstanding, Treasury yields, BEA vehicle sales, Census retail sales at used car dealers, University of Michigan sentiment, unemployment and EIA gasoline prices.</li>
-    <li><b>Fundamentals</b>: SEC EDGAR XBRL company facts.</li>
+    <li><b>Fundamentals</b>: SEC EDGAR XBRL company facts. SEC asks automated clients to name a contact, so this part runs once one is set.</li>
     <li>All sources are public. Correlations over a few days mean nothing, so the short-horizon numbers stay hidden until there are <span id="mind">20</span> paired days.</li>
   </ul>
   <p class="small" id="stamp"></p>
@@ -247,6 +247,8 @@ let lead = [];
 if (cpi && cpi.yoy!=null) lead.push(`Used car prices nationally are <b>${pct(cpi.yoy)}</b> on a year ago (CPI, ${esc(mon(cpi.latest_date))}).`);
 if (cut) lead.push(`On our own scrape, ${esc(cut.dealer_group)} has cut prices the most on cars it already had (${pct(cut.same_car_index_chg_pct)} since ${esc(dlabel(parseD(D.first_scrape),false))}).`);
 if (best) lead.push(`Over the same days ${esc(NAME[best.ticker]||best.ticker)} stock moved the most (${pct(best.stock_ret_pct)}), against ${pct(asofRet("XLY"))} for consumer discretionary stocks.`);
+const noStocks = !G.some(g => (D.daily_px[TICK[g]]||[]).length);
+const KEYMSG = "Stock prices appear here once a free Tiingo or Alpha Vantage key is added to the repository (see Method and sources).";
 $("lead").innerHTML = lead.join(" ") || "Waiting for the first market data fetch.";
 const figs = [
   [cpi&&cpi.yoy!=null?pct(cpi.yoy):"–", "Used car CPI, year over year"],
@@ -266,7 +268,7 @@ const first = D.first_scrape;
 const stockSeries = G.map(g=>({name:g, color:`--${g}`, points: rebase((D.daily_px[TICK[g]]||[]), first)}))
   .concat([{name:"XLY", color:"--bench", dash:true, points: rebase(D.daily_px.XLY||[], first)}]);
 legend("lg1", groupItems.concat([{name:"Consumer discretionary (XLY)", color:"--bench", dash:true}]));
-lineChart("c_stock", stockSeries, {base:100, label:"Stock prices indexed to 100 on the first scrape day"});
+if (noStocks) $("c_stock").innerHTML = `<p class="small">${KEYMSG}</p>`; else lineChart("c_stock", stockSeries, {base:100, label:"Stock prices indexed to 100 on the first scrape day"});
 legend("lg2", groupItems);
 lineChart("c_index", G.map(g=>({name:g, color:`--${g}`, points: sig.filter(s=>s.dealer_group===g).map(s=>[s.date, s.same_car_index])})), {base:100, label:"Same-car price index by dealer group", yfmt:v=>fmt(v,2)});
 const last = g => [...sig].reverse().find(s=>s.dealer_group===g) || {};
@@ -304,6 +306,7 @@ for (const s of sens) for (const [k] of F) if (k!=="SPY" && s[k]!=null && (!top 
 if (top) { const lbl = F.find(f=>f[0]===top.k)[1].replace(/,.*$/,"").toLowerCase(); $("drivers_h").textContent = `Beyond the market, ${NAME[top.t]||top.t} is most tied to ${lbl} (r = ${fmt(top.v,2)})`; }
 $("t_corr").innerHTML = `<thead><tr><th>Stock</th>${F.map(f=>`<th class="n" style="text-align:center">${esc(f[1])}</th>`).join("")}<th class="n">Beta to S&amp;P 500</th><th class="n">Return over window</th><th class="n">Months</th></tr></thead><tbody>` +
   sens.map(s=>`<tr><td>${s.ticker in TICK || G.includes(s.ticker)?`<span class="sw" style="background:var(--${s.ticker})"></span>`:""}${esc(s.name)}</td>${F.map(([k])=>`<td class="c" style="${cellBg(s[k])}">${s[k]==null?"–":fmt(s[k],2)}</td>`).join("")}<td class="n">${fmt(s.beta_spy,2)}</td><td class="n">${pct(s.return_window_pct,0)}</td><td class="n">${s.months}</td></tr>`).join("") + `</tbody>`;
+if (noStocks) $("t_corr").insertAdjacentHTML("afterend", `<p class="small">${KEYMSG}</p>`);
 $("lg_corr").innerHTML = `<span><i style="background:var(--neg);height:10px;width:10px"></i>Moves opposite</span><span><i style="background:var(--mid);height:10px;width:10px"></i>No link</span><span><i style="background:var(--pos);height:10px;width:10px"></i>Moves together</span>`;
 
 // ---- economy small multiples ----

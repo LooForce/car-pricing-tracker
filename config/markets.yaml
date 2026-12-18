@@ -31,7 +31,7 @@ fred:
   RIFLPBCIANM60NM: [60-month new car loan rate (commercial banks), percent, Credit]
   DGS2: [2-year Treasury yield, percent, Credit]
   DGS10: [10-year Treasury yield, percent, Credit]
-  MVLOAS: [Motor vehicle loans outstanding, $bn, Credit]
+  MVLOAS: [Motor vehicle loans outstanding, $mn, Credit]
   TOTALSA: [Light vehicle sales (SAAR), millions, Demand]
   MRTSSM44112USN: [Retail sales at used car dealers, $mn (NSA), Demand]
   UMCSENT: [Consumer sentiment (U. Michigan), index, Demand]

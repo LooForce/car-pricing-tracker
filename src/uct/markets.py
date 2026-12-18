@@ -77,8 +77,6 @@ SEC_CONCEPTS = {
     "operating_income": ["OperatingIncomeLoss"],
 }
 
-# SEC refuses clients whose User-Agent has no contact address; this is the repo bot's address.
-SEC_UA_DEFAULT = "car-pricing-tracker pricing-bot@users.noreply.github.com"
 
 
 def connect(path: str | Path) -> sqlite3.Connection:
@@ -255,8 +253,13 @@ def update(conn: sqlite3.Connection, cfg: dict, only: set[str] | None = None) ->
                     counts["errors"] += 1
                 conn.commit()
 
-    if want("sec"):
-        ua = os.environ.get("SEC_USER_AGENT") or SEC_UA_DEFAULT
+    ua = os.environ.get("SEC_USER_AGENT")
+    if want("sec") and not ua:
+        # SEC refuses automated clients that don't name a real contact (name and email).
+        log.warning("SEC skipped: set SEC_USER_AGENT, e.g. 'Jane Doe jane@example.com'")
+        _log(conn, "sec", "*", 0, "no SEC_USER_AGENT")
+        counts["errors"] += 1
+    elif want("sec"):
         # SEC's fair-access rules: a declared User-Agent with a contact, under 10 requests a
         # second. A plain client: SEC refuses requests dressed with browser headers.
         with httpx.Client(timeout=60, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}) as client:

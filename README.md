@@ -68,7 +68,7 @@ Outputs in `reports/`:
 | `fundamentals.csv` | Latest quarter from SEC XBRL: revenue and growth, gross margin, inventory days, market cap, price to sales. |
 | `affordability.csv` | Monthly payment on each group's median price at the Fed's 60-month rate plus a used-car spread, and what +1 point adds. |
 
-Sources: Yahoo Finance chart data (Stooq fallback), FRED CSV downloads, SEC EDGAR company facts. All public, no keys. `.github/workflows/markets.yml` runs it each weekday after the US close; set an optional `SEC_USER_AGENT` repository secret (client name and contact) as SEC asks of automated clients.
+Sources: FRED CSV downloads and SEC EDGAR company facts (no keys), and daily stock closes from Tiingo or Alpha Vantage, which need a free key in the `TIINGO_API_KEY` or `ALPHAVANTAGE_API_KEY` repository secret. Yahoo Finance and Stooq disallow automated access in robots.txt, so they are not used; without a stock key the page still builds, with FRED's S&P 500 as the only market series. `.github/workflows/markets.yml` runs each weekday after the US close. `SEC_USER_AGENT` can override the contact SEC asks automated clients to send.
 
 ## Scheduling
 

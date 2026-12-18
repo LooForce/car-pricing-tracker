@@ -4,19 +4,12 @@ import math
 from uct import markets, overlay
 
 
-def test_parse_yahoo_chart_skips_gaps():
-    payload = {"chart": {"result": [{
-        "meta": {"gmtoffset": -18000},
-        "timestamp": [1765981800, 1766068200, 1766154600],
-        "indicators": {"quote": [{"close": [80.0, None, 82.5], "volume": [100, 0, 300]}],
-                       "adjclose": [{"adjclose": [79.5, None, 82.5]}]}}]}}
-    rows = markets.parse_yahoo_chart(payload)
-    assert [r[0] for r in rows] == ["2025-12-17", "2025-12-19"]
-    assert rows[0][1:] == (80.0, 79.5, 100)
-
-
-def test_parse_stooq_and_fred():
-    assert markets.parse_stooq_csv("Date,Open,High,Low,Close,Volume\n2026-12-16,1,2,0.5,1.5,1000\n") == [("2026-12-16", 1.5, 1.5, 1000)]
+def test_parse_stock_feeds_and_fred():
+    tiingo = [{"date": "2026-12-16T00:00:00.000Z", "close": 61.2, "adjClose": 61.0, "volume": 900},
+              {"date": "2026-12-17T00:00:00.000Z", "close": None}]
+    assert markets.parse_tiingo(tiingo) == [("2026-12-16", 61.2, 61.0, 900)]
+    av = "timestamp,open,high,low,close,volume\n2026-12-17,1,2,0.5,1.6,10\n2026-12-16,1,2,0.5,1.5,1000\n"
+    assert [r[0] for r in markets.parse_alphavantage_csv(av)] == ["2026-12-16", "2026-12-17"]
     assert markets.parse_fred_csv("observation_date,DGS10\n2026-12-15,4.1\n2026-12-16,.\n") == [("2026-12-15", 4.1)]
 
 

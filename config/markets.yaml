@@ -1,6 +1,7 @@
 # Public market and economic data to set beside the scraped listing prices.
-# Every source here is free and public: Yahoo Finance's chart endpoint (daily closes),
-# FRED's CSV download (no API key) and SEC EDGAR's XBRL company facts.
+# Every source here is free and public: Tiingo or Alpha Vantage end-of-day prices (free key in
+# TIINGO_API_KEY or ALPHAVANTAGE_API_KEY), FRED's CSV download (no key) and SEC EDGAR's XBRL
+# company facts (no key). Yahoo Finance and Stooq disallow automated access in robots.txt.
 
 equities:
   # The four dealer groups we scrape, matched to dealer_group in pricing.db.
@@ -36,6 +37,7 @@ fred:
   UMCSENT: [Consumer sentiment (U. Michigan), index, Demand]
   UNRATE: [Unemployment rate, percent, Demand]
   GASREGW: [Regular gasoline price, $ per gallon, Demand]
+  SP500: [S&P 500 index, index, Markets]   # also stands in for SPY when no stock key is set
 
 # Monthly payment assumptions for the affordability table.
 payment:

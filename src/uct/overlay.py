@@ -448,6 +448,8 @@ def build(pconn: sqlite3.Connection, mconn: sqlite3.Connection, mcfg: dict, out_
     sig = pricing_signals(rows)
     px = closes(mconn)
     ser = series(mconn)
+    if not px.get("SPY") and ser.get("SP500"):
+        px["SPY"] = ser["SP500"]   # FRED's S&P 500 index as the market benchmark
     eq = mcfg.get("equities", [])
     labels = {k: v for k, v in (mcfg.get("fred") or {}).items()}
     ov = stock_overlay(sig, px, eq)

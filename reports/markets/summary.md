@@ -23,17 +23,18 @@
 
 | Series | Date | Latest | Change | Year over year |
 | --- | --- | --- | --- | --- |
-| CPI used cars and trucks | n/a | n/a | n/a | n/a |
-| CPI new vehicles | n/a | n/a | n/a | n/a |
-| 60-month new car loan rate (commercial banks) | n/a | n/a | n/a | n/a |
-| 2-year Treasury yield | n/a | n/a | n/a | n/a |
-| 10-year Treasury yield | n/a | n/a | n/a | n/a |
-| Motor vehicle loans outstanding | n/a | n/a | n/a | n/a |
-| Light vehicle sales (SAAR) | n/a | n/a | n/a | n/a |
-| Retail sales at used car dealers | n/a | n/a | n/a | n/a |
-| Consumer sentiment (U. Michigan) | n/a | n/a | n/a | n/a |
-| Unemployment rate | n/a | n/a | n/a | n/a |
-| Regular gasoline price | n/a | n/a | n/a | n/a |
+| CPI used cars and trucks | 2026-11-01 | 177.127 | -2.819 | -4.92 % |
+| CPI new vehicles | 2026-11-01 | 180.315 | +0.391 | +0.77 % |
+| 60-month new car loan rate (commercial banks) | 2026-08-01 | 7.54 | +0.4 | -0.1 pp |
+| 2-year Treasury yield | 2026-12-16 | 4.71 | +0.04 | +1.23 pp |
+| 10-year Treasury yield | 2026-12-16 | 4.9 | +0.06 | +0.75 pp |
+| Motor vehicle loans outstanding | 2024-10-01 | 1568619.45 | +2134.21 | +0.86 % |
+| Light vehicle sales (SAAR) | 2026-11-01 | 16.213 | +0.074 | +0.37 % |
+| Retail sales at used car dealers | 2026-10-01 | 13721.0 | -500.0 | +2.81 % |
+| Consumer sentiment (U. Michigan) | 2026-10-01 | 48.0 | -0.1 | -10.45 % |
+| Unemployment rate | 2026-11-01 | 4.0 | -0.1 | -0.5 pp |
+| Regular gasoline price | 2026-12-14 | 3.393 | -0.071 | +15.41 % |
+| S&P 500 index | 2026-12-16 | 6974.08 | +80.62 | +2.56 % |
 
 ## Fundamentals (SEC filings)
 
@@ -43,3 +44,12 @@
 | AN | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | LAD | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | CVNA | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+
+## Affordability
+
+| Group | Median price | APR | Monthly payment | +1 pt rate adds |
+| --- | --- | --- | --- | --- |
+| KMX | $22,998 | 10.54% | $445 | $10 |
+| AN | $22,992 | 10.54% | $445 | $10 |
+| LAD | $23,998 | 10.54% | $465 | $11 |
+| CVNA | $23,590 | 10.54% | $457 | $11 |

@@ -42,8 +42,8 @@ markets:
      c1_suburbs: [{city: henderson-nv, offset_mi: 16}]}
   - {id: lax, carmax_exclude_stores: ["El Cajon", "Escondido", "Kearny Mesa", "Murrieta", "Oceanside", "Palm Desert", "Victorville", "Redlands", "Riverside", "Oxnard", "Palmdale"], name: Los Angeles, zip: "90012", state: CA, radius_mi: 50, c1_city: los-angeles-ca,
      c1_suburbs: [{city: burbank-ca, offset_mi: 12}, {city: torrance-ca, offset_mi: 18}, {city: long-beach-ca, offset_mi: 22}, {city: santa-ana-ca, offset_mi: 32}, {city: ontario-ca, offset_mi: 36}, {city: santa-clarita-ca, offset_mi: 30}]}
-  - {id: sfo, name: SF Bay Area, zip: "94103", state: CA, radius_mi: 50, c1_city: san-francisco-ca,
-     c1_suburbs: [{city: oakland-ca, offset_mi: 10}, {city: san-mateo-ca, offset_mi: 18}, {city: hayward-ca, offset_mi: 20}, {city: walnut-creek-ca, offset_mi: 22}, {city: fremont-ca, offset_mi: 33}, {city: san-jose-ca, offset_mi: 42}]}
+  - {id: orl, carmax_exclude_stores: ["Melbourne", "Daytona", "Lakeland"], name: Orlando, zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl,
+     c1_suburbs: [{city: sanford-fl, offset_mi: 22}, {city: kissimmee-fl, offset_mi: 18}, {city: clermont-fl, offset_mi: 25}]}
   - {id: dca, carmax_exclude_stores: ["Hagerstown", "Salisbury", "White Marsh"], name: Washington DC, zip: "20001", state: DC, states: [DC, MD, VA], radius_mi: 50, c1_city: washington-dc,
      c1_suburbs: [{city: arlington-va, offset_mi: 4}, {city: silver-spring-md, offset_mi: 8}, {city: fairfax-va, offset_mi: 17}, {city: rockville-md, offset_mi: 15}, {city: laurel-md, offset_mi: 20}, {city: manassas-va, offset_mi: 30}]}
 
@@ -100,6 +100,8 @@ driveway_city_markets:
   "Florida City, FL": mia
   "Fort Lauderdale, FL": mia
   "Coral Springs, FL": mia
+  "Orlando, FL": orl
+  "Sanford, FL": orl
   "Tampa, FL": tpa
   "Wesley Chapel, FL": tpa
   "New Port Richey, FL": tpa
@@ -120,8 +122,6 @@ driveway_city_markets:
   "Tustin, CA": lax
   "Valencia, CA": lax
   "Van Nuys, CA": lax
-  "San Francisco, CA": sfo
-  "Walnut Creek, CA": sfo
   "Chantilly, VA": dca
   "Springfield, VA": dca
   "Sterling, VA": dca

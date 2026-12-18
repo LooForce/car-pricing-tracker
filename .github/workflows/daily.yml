@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        market: [dfw, hou, atl, phx, mia, tpa, las, lax, sfo, dca]   # keep in step with config/targets.yaml
+        market: [dfw, hou, atl, phx, mia, tpa, las, lax, orl, dca]   # keep in step with config/targets.yaml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

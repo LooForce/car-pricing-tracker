@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T12:12:43+00:00",
+ "built": "2026-12-18T13:44:29+00:00",
  "models": [
   {
    "key": "nissan|rogue",
@@ -8,16 +8,52 @@
    "c1": "nissan-rogue"
   },
   {
+   "key": "jeep|grandcherokee",
+   "make": "Jeep",
+   "model": "Grand Cherokee",
+   "c1": "jeep-grand-cherokee"
+  },
+  {
+   "key": "jeep|wrangler",
+   "make": "Jeep",
+   "model": "Wrangler",
+   "c1": "jeep-wrangler"
+  },
+  {
    "key": "toyota|rav4",
    "make": "Toyota",
    "model": "RAV4",
    "c1": "toyota-rav4"
   },
   {
-   "key": "toyota|corolla",
-   "make": "Toyota",
-   "model": "Corolla",
-   "c1": "toyota-corolla"
+   "key": "ram|1500",
+   "make": "Ram",
+   "model": "1500 Classic",
+   "c1": "ram-1500"
+  },
+  {
+   "key": "ford|f150",
+   "make": "Ford",
+   "model": "F150",
+   "c1": "ford-f-150"
+  },
+  {
+   "key": "honda|civic",
+   "make": "Honda",
+   "model": "Civic",
+   "c1": "honda-civic"
+  },
+  {
+   "key": "honda|crv",
+   "make": "Honda",
+   "model": "CR-V",
+   "c1": "honda-cr-v"
+  },
+  {
+   "key": "chevrolet|silverado1500",
+   "make": "Chevrolet",
+   "model": "Silverado 1500 LTD",
+   "c1": "chevrolet-silverado-1500"
   },
   {
    "key": "toyota|camry",
@@ -26,13 +62,25 @@
    "c1": "toyota-camry"
   },
   {
+   "key": "toyota|corolla",
+   "make": "Toyota",
+   "model": "Corolla",
+   "c1": "toyota-corolla"
+  },
+  {
    "key": "nissan|altima",
    "make": "Nissan",
    "model": "Altima",
    "c1": "nissan-altima"
   },
   {
-   "key": "honda|crv",
+   "key": "hyundai|tucson",
+   "make": "Hyundai",
+   "model": "Tucson",
+   "c1": "hyundai-tucson"
+  },
+  {
+   "key": "honda|accord",
    "make": "Honda",
    "model": "CR-V",
    "c1": "honda-cr-v"
@@ -50,16 +98,10 @@
    "c1": "ford-f-150"
   },
   {
-   "key": "nissan|sentra",
-   "make": "Nissan",
-   "model": "Sentra",
-   "c1": "nissan-sentra"
-  },
-  {
-   "key": "honda|accord",
-   "make": "Honda",
-   "model": "Accord",
-   "c1": "honda-accord"
+   "key": "jeep|compass",
+   "make": "Jeep",
+   "model": "Compass",
+   "c1": "jeep-compass"
   },
   {
    "key": "hyundai|elantra",
@@ -68,28 +110,10 @@
    "c1": "hyundai-elantra"
   },
   {
-   "key": "jeep|wrangler",
-   "make": "Jeep",
-   "model": "Wrangler",
-   "c1": "jeep-wrangler"
-  },
-  {
-   "key": "hyundai|tucson",
-   "make": "Hyundai",
-   "model": "Tucson",
-   "c1": "hyundai-tucson"
-  },
-  {
-   "key": "jeep|grandcherokee",
-   "make": "Jeep",
-   "model": "Grand Cherokee",
-   "c1": "jeep-grand-cherokee"
-  },
-  {
-   "key": "chevrolet|silverado1500",
-   "make": "Chevrolet",
-   "model": "Silverado 1500 LTD",
-   "c1": "chevrolet-silverado-1500"
+   "key": "nissan|sentra",
+   "make": "Nissan",
+   "model": "Sentra",
+   "c1": "nissan-sentra"
   },
   {
    "key": "tesla|modely",
@@ -98,28 +122,28 @@
    "c1": "tesla-model-y"
   },
   {
-   "key": "volkswagen|tiguan",
-   "make": "Volkswagen",
-   "model": "Tiguan",
-   "c1": "volkswagen-tiguan"
-  },
-  {
    "key": "tesla|model3",
    "make": "Tesla",
    "model": "Model 3",
    "c1": "tesla-model-3"
   },
   {
-   "key": "ram|1500",
-   "make": "Ram",
-   "model": "1500 Classic",
-   "c1": "ram-1500"
+   "key": "volkswagen|tiguan",
+   "make": "Volkswagen",
+   "model": "Tiguan",
+   "c1": "volkswagen-tiguan"
   },
   {
    "key": "toyota|tacoma",
    "make": "Toyota",
    "model": "Tacoma",
    "c1": "toyota-tacoma"
+  },
+  {
+   "key": "chevrolet|equinox",
+   "make": "Chevrolet",
+   "model": "Equinox",
+   "c1": "chevrolet-equinox"
   },
   {
    "key": "mazda|cx5",
@@ -138,18 +162,6 @@
    "make": "Chevrolet",
    "model": "Trax",
    "c1": "chevrolet-trax"
-  },
-  {
-   "key": "bmw|x3",
-   "make": "BMW",
-   "model": "X3",
-   "c1": "bmw-x3"
-  },
-  {
-   "key": "chevrolet|equinox",
-   "make": "Chevrolet",
-   "model": "Equinox",
-   "c1": "chevrolet-equinox"
   },
   {
    "key": "kia|sportage",
@@ -188,16 +200,28 @@
    "c1": "ford-explorer"
   },
   {
-   "key": "chevrolet|malibu",
-   "make": "Chevrolet",
-   "model": "Malibu",
-   "c1": "chevrolet-malibu"
+   "key": "hyundai|santafe",
+   "make": "Hyundai",
+   "model": "Santa Fe",
+   "c1": "hyundai-santa-fe"
+  },
+  {
+   "key": "bmw|x3",
+   "make": "BMW",
+   "model": "X3",
+   "c1": "bmw-x3"
   },
   {
    "key": "ford|escape",
    "make": "Ford",
    "model": "Escape",
    "c1": "ford-escape"
+  },
+  {
+   "key": "chevrolet|malibu",
+   "make": "Chevrolet",
+   "model": "Malibu",
+   "c1": "chevrolet-malibu"
   },
   {
    "key": "ford|edge",

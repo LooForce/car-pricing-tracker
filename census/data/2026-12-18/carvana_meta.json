@@ -1,0 +1,272 @@
+{
+ "national_total": 98763,
+ "slices": {
+  "Acura": {
+   "total": 694,
+   "read": 694
+  },
+  "Alfa Romeo": {
+   "total": 295,
+   "read": 295
+  },
+  "Audi": {
+   "total": 1779,
+   "read": 1779
+  },
+  "BMW": {
+   "total": 2979,
+   "read": 2979
+  },
+  "Buick": {
+   "total": 1175,
+   "read": 1175
+  },
+  "Cadillac": {
+   "total": 886,
+   "read": 886
+  },
+  "Chevrolet": {
+   "total": 8790,
+   "read": 8782
+  },
+  "Chrysler": {
+   "total": 1648,
+   "read": 1648
+  },
+  "Dodge": {
+   "total": 2242,
+   "read": 2241
+  },
+  "FIAT": {
+   "total": 123,
+   "read": 123
+  },
+  "Ford": {
+   "total": 8264,
+   "read": 8252
+  },
+  "Genesis": {
+   "total": 480,
+   "read": 480
+  },
+  "GMC": {
+   "total": 2708,
+   "read": 2708
+  },
+  "Honda": {
+   "total": 5940,
+   "read": 5933
+  },
+  "Hyundai": {
+   "total": 5618,
+   "read": 5611
+  },
+  "INFINITI": {
+   "total": 667,
+   "read": 666
+  },
+  "Jaguar": {
+   "total": 237,
+   "read": 237
+  },
+  "Jeep 2000": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2001": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2002": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2003": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2004": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2005": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2006": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2007": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2008": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2009": {
+   "total": 0,
+   "read": 0
+  },
+  "Jeep 2010": {
+   "total": 2,
+   "read": 2
+  },
+  "Jeep 2011": {
+   "total": 5,
+   "read": 5
+  },
+  "Jeep 2012": {
+   "total": 20,
+   "read": 20
+  },
+  "Jeep 2013": {
+   "total": 25,
+   "read": 25
+  },
+  "Jeep 2014": {
+   "total": 94,
+   "read": 94
+  },
+  "Jeep 2015": {
+   "total": 167,
+   "read": 167
+  },
+  "Jeep 2016": {
+   "total": 193,
+   "read": 193
+  },
+  "Jeep 2017": {
+   "total": 317,
+   "read": 317
+  },
+  "Jeep 2018": {
+   "total": 572,
+   "read": 572
+  },
+  "Jeep 2019": {
+   "total": 610,
+   "read": 610
+  },
+  "Jeep 2020": {
+   "total": 577,
+   "read": 577
+  },
+  "Jeep 2021": {
+   "total": 727,
+   "read": 727
+  },
+  "Jeep 2022": {
+   "total": 653,
+   "read": 653
+  },
+  "Jeep 2023": {
+   "total": 1239,
+   "read": 1239
+  },
+  "Jeep 2024": {
+   "total": 1118,
+   "read": 1118
+  },
+  "Jeep 2025": {
+   "total": 980,
+   "read": 980
+  },
+  "Jeep 2026": {
+   "total": 1629,
+   "read": 1628
+  },
+  "Jeep 2027": {
+   "total": 2374,
+   "read": 2374
+  },
+  "Kia": {
+   "total": 4796,
+   "read": 4790
+  },
+  "Land Rover": {
+   "total": 791,
+   "read": 790
+  },
+  "Lexus": {
+   "total": 1159,
+   "read": 1159
+  },
+  "Lincoln": {
+   "total": 543,
+   "read": 543
+  },
+  "Lucid": {
+   "total": 34,
+   "read": 34
+  },
+  "MAZDA": {
+   "total": 2771,
+   "read": 2770
+  },
+  "MINI": {
+   "total": 531,
+   "read": 531
+  },
+  "Mercedes-Benz": {
+   "total": 2347,
+   "read": 2347
+  },
+  "Mitsubishi": {
+   "total": 1145,
+   "read": 1145
+  },
+  "Nissan": {
+   "total": 6619,
+   "read": 6609
+  },
+  "Polestar": {
+   "total": 57,
+   "read": 57
+  },
+  "Porsche": {
+   "total": 654,
+   "read": 654
+  },
+  "Ram": {
+   "total": 4291,
+   "read": 4287
+  },
+  "Rivian": {
+   "total": 124,
+   "read": 124
+  },
+  "smart": {
+   "total": 19,
+   "read": 19
+  },
+  "Subaru": {
+   "total": 2878,
+   "read": 2877
+  },
+  "Tesla": {
+   "total": 2607,
+   "read": 2605
+  },
+  "Toyota": {
+   "total": 7152,
+   "read": 7145
+  },
+  "Volkswagen": {
+   "total": 3352,
+   "read": 3349
+  },
+  "Volvo": {
+   "total": 1010,
+   "read": 1010
+  },
+  "Scion": {
+   "total": 25,
+   "read": 25
+  }
+ },
+ "dupes": 71,
+ "finished": "2026-12-18T13:43:05+00:00",
+ "rows": 98660
+}

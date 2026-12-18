@@ -99,7 +99,17 @@ CREATE TABLE IF NOT EXISTS price_snapshots (
     fees           INTEGER,
     distance_mi    REAL,
     flags          TEXT,
+    location_id    TEXT,               -- Carvana site where the car sits
     PRIMARY KEY (listing_id, run_id, source)
+);
+
+-- Driving miles from each market's ZIP to each Carvana site (uct carvana-locations).
+CREATE TABLE IF NOT EXISTS carvana_locations (
+    location_id   TEXT NOT NULL,
+    market_id     TEXT NOT NULL,
+    driving_miles INTEGER NOT NULL,
+    checked_at    TEXT NOT NULL,
+    PRIMARY KEY (location_id, market_id)
 );
 
 CREATE INDEX IF NOT EXISTS ix_snap_date ON price_snapshots(scrape_date);
@@ -115,6 +125,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
     """Add columns introduced after a database was first created."""
     if "state" not in {r[1] for r in conn.execute("PRAGMA table_info(markets)")}:
         conn.execute("ALTER TABLE markets ADD COLUMN state TEXT")
+    if "location_id" not in {r[1] for r in conn.execute("PRAGMA table_info(price_snapshots)")}:
+        conn.execute("ALTER TABLE price_snapshots ADD COLUMN location_id TEXT")
     cols = {r[1] for r in conn.execute("PRAGMA table_info(vehicles)")}
     if "trim_key" not in cols:
         conn.execute("ALTER TABLE vehicles ADD COLUMN trim_key TEXT")
@@ -173,6 +185,16 @@ def apply_city_markets(conn: sqlite3.Connection, cfg: dict) -> None:
     conn.execute(
         """UPDATE listings SET market_id=(SELECT market_id FROM stores s WHERE s.store_id=listings.store_id)
            WHERE store_id LIKE 'driveway:%'""")
+
+
+def save_carvana_locations(conn, market_id: str, miles: dict[str, int], checked_at: str) -> None:
+    for loc, m in miles.items():
+        conn.execute(
+            """INSERT INTO carvana_locations (location_id, market_id, driving_miles, checked_at)
+               VALUES (?,?,?,?) ON CONFLICT(location_id, market_id) DO UPDATE SET
+                 driving_miles=MIN(driving_miles, excluded.driving_miles), checked_at=excluded.checked_at""",
+            (loc, market_id, m, checked_at))
+    conn.commit()
 
 
 def start_run(conn: sqlite3.Connection, source: str) -> int:
@@ -248,11 +270,11 @@ def save_listing(conn: sqlite3.Connection, lst: Listing, run_id: int, scraped_at
     conn.execute(
         """INSERT OR REPLACE INTO price_snapshots
            (listing_id, run_id, source, scraped_at, scrape_date, price, original_price,
-            mileage, fees, distance_mi, flags)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            mileage, fees, distance_mi, flags, location_id)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
         (listing_id, run_id, lst.source, scraped_at, scraped_at[:10], lst.price,
          lst.original_price, lst.mileage, lst.fees, lst.distance_mi,
-         ",".join(lst.flags) or None),
+         ",".join(lst.flags) or None, lst.location_id),
     )
     return listing_id
 

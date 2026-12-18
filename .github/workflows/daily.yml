@@ -108,6 +108,11 @@ jobs:
               || echo "::warning::$SRC failed or timed out (exit $?)"
             echo "::endgroup::"
           done
+          # Driving miles from each market ZIP to Carvana sites, for the local-Carvana view.
+          if [[ ",$SOURCES," == *",carvana,"* ]]; then
+            timeout --kill-after=60 20m python -m uct carvana-locations \
+              || echo "::warning::carvana-locations failed or timed out"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

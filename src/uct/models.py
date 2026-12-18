@@ -82,6 +82,7 @@ class Listing:
     original_price: int | None = None
     distance_mi: float | None = None
     market_id: str | None = None
+    location_id: str | None = None   # Carvana: the site where the car physically sits
     flags: list[str] = field(default_factory=list)  # e.g. no_price, vin_checksum_fail
     raw: dict[str, Any] = field(default_factory=dict)
 

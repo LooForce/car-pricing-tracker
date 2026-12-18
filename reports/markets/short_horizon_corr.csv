@@ -1,0 +1,5 @@
+dealer_group,ticker,days,pairs,stock_ret_pct,same_car_index_chg_pct,rel_gap_first,rel_gap_latest,corr_stock_vs_price_index,corr_stock_vs_rel_gap,status
+KMX,KMX,5,0,,-0.42,,2.19,,,too few days (0 of 20)
+AN,AN,4,0,,-0.81,,-1.49,,,too few days (0 of 20)
+LAD,LAD,4,0,,-0.77,,-2.52,,,too few days (0 of 20)
+CVNA,CVNA,5,0,,-0.71,,0.47,,,too few days (0 of 20)

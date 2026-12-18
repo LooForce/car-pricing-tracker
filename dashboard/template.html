@@ -111,7 +111,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <label>Search<input type="search" id="f-q" placeholder="Trim, store or VIN"></label>
   <button type="button" id="reset">Reset</button>
 </form>
-<p class="note" id="cvnote" hidden>Local Carvana: only Carvana cars sitting at a Carvana site within 50 driving miles of the metro. Carvana still ships any car nationwide, so a buyer can also get the national pool, often with a shipping fee (not included here).</p>
+<p class="note" id="cvnote" style="padding:10px max(4vw,16px) 0;margin:0" hidden><b>Local Carvana (provisional):</b> only Carvana cars stored within 50 driving miles of the metro. Carvana still delivers to every metro, often for a shipping fee (not included). Carvana keeps cars at a few large hubs, so Miami, Tampa and Washington DC have little or no local stock.</p>
 
 <main class="band">
   <div class="bar">
@@ -353,6 +353,7 @@ function regress(list,base,px){
     xs.forEach((x,i)=>{x.forEach((v,j)=>mx[j]+=v/rs.length);my+=ys[i]/rs.length});
     xs.forEach((x,i)=>{X.push(x.map((v,j)=>v-mx[j]));Y.push(ys[i]-my)});rs.forEach(r=>seen.add(r.dealer));
   }
+  const miss=ds.filter(d=>!seen.has(d));if(miss.length)return regress(list.filter(r=>!miss.includes(r.dealer)),base,px); // a dealer with no usable cell would make the system singular
   const k=1+ds.length,n=Y.length;if(n<k+G+3)return {n,est:{}};
   const A=Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>X.reduce((s,x)=>s+x[i]*x[j],0)));
   const bv=Array.from({length:k},(_,i)=>X.reduce((s,x,t)=>s+x[i]*Y[t],0));

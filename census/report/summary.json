@@ -16,26 +16,26 @@
   "Nissan Altima",
   "Honda CR-V",
   "Honda Civic",
-  "Ford F150",
+  "Ford F-150",
   "Nissan Sentra",
   "Honda Accord"
  ],
  "flow_top10": [
   "Nissan Rogue",
-  "Ford F150",
+  "Ford F-150",
   "Toyota Camry",
   "Toyota Corolla",
   "Toyota RAV4",
   "Nissan Altima",
-  "Chevrolet Silverado 1500 LTD",
+  "Chevrolet Silverado 1500",
   "Honda Civic",
   "Nissan Sentra",
   "Tesla Model Y"
  ],
  "top10_share_of_inventory_pct": 17.1,
  "current10_ranks": {
-  "Ford F150": 8,
-  "Chevrolet Silverado 1500 LTD": 15,
+  "Ford F-150": 8,
+  "Chevrolet Silverado 1500": 15,
   "Toyota RAV4": 2,
   "Honda CR-V": 6,
   "Toyota Camry": 4,
@@ -45,6 +45,10 @@
   "Jeep Grand Cherokee": 14,
   "Chevrolet Equinox": 25
  },
- "carmax_reserved_total": 2,
- "carvana_pending_total": 0
+ "carvana_pending_total": 0,
+ "carvana_new_cars_dropped": 0,
+ "flow_sources": [
+  "cmx_recent",
+  "c1_recent"
+ ]
 }

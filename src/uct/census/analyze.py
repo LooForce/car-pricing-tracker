@@ -83,11 +83,16 @@ def main(argv=None):
                     cmx_recent[k] += 1
             except ValueError:
                 pass
-    cvn, cvn_pend = Counter(), Counter()
+    cvn, cvn_pend, cvn_recent, cvn_new = Counter(), Counter(), Counter(), 0
     for r in rows(d / "carvana.jsonl.gz"):
         k = r.get("key")
         if not k:
             continue
+        if r.get("offering") and r["offering"] != "Used":
+            cvn_new += 1        # new Stellantis partner cars listed on Carvana: not used
+            continue
+        if "RecentlyAdded" in (r.get("tags") or []):
+            cvn_recent[k] += 1  # first made purchasable within the last 72 hours
         names.setdefault(k, f"{r['make']} {r['model']}")
         cvn[k] += 1
         cvn_vins[r["vin"]] = k
@@ -97,6 +102,7 @@ def main(argv=None):
 
     # ---- Capital One: every dealer within 25 miles of each metro center
     c1, c1_metro = Counter(), defaultdict(Counter)
+    c1_names = defaultdict(Counter)
     p = d / "c1_makes.json"
     if p.exists():
         for mid, mk in json.loads(p.read_text())["markets"].items():
@@ -104,9 +110,11 @@ def main(argv=None):
                 for raw, v in (s.get("models_25mi") or {}).items():
                     make, model = raw.split("~", 1)
                     k = model_key(make, model)
-                    names.setdefault(k, f"{make} {model}")
+                    c1_names[k][f"{make} {model}"] += v
                     c1[k] += v
                     c1_metro[mid][k] += v
+    for k, cn in c1_names.items():
+        names[k] = cn.most_common(1)[0][0]
     c1_recent, c1_50 = Counter(), Counter()
     p = d / "c1_models.json"
     if p.exists():
@@ -149,6 +157,8 @@ def main(argv=None):
         flow_parts["cmx_recent"] = share(cmx_recent)
     if c1_recent:
         flow_parts["c1_recent"] = share(c1_recent)
+    if cvn_recent:
+        flow_parts["cvn_recent"] = share(cvn_recent)
     for src, (gone, _) in removed.items():
         flow_parts[f"{src}_removed"] = share(gone)
     flow = {k: sum(v.get(k, 0) for v in flow_parts.values()) / len(flow_parts) for k in keys} if flow_parts else {}
@@ -158,7 +168,7 @@ def main(argv=None):
     fields = ["rank", "nameplate", "key", "volume_index_pct", "carmax_share_pct", "carmax_rank",
               "carvana_share_pct", "carvana_rank", "c1_share_pct", "c1_rank", "ranks_min_max",
               "carmax_listings", "carvana_listings", "c1_listings_25mi", "c1_listings_50mi",
-              "driveway_national", "carmax_new_14d", "carmax_reserved", "carvana_pending",
+              "driveway_national", "carmax_new_14d", "carvana_new_72h", "carvana_pending",
               "c1_recent_arrivals", "flow_index_pct", "flow_rank", "carmax_removed_pct",
               "carvana_removed_pct", "iseecars_2025_rank", "in_current_list"]
     with open(out / "ranking.csv", "w", newline="") as f:
@@ -177,7 +187,7 @@ def main(argv=None):
                 "carmax_listings": cmx.get(k, 0), "carvana_listings": cvn.get(k, 0),
                 "c1_listings_25mi": c1.get(k, 0), "c1_listings_50mi": c1_50.get(k) or "",
                 "driveway_national": dw.get(k, ""), "carmax_new_14d": cmx_recent.get(k, 0),
-                "carmax_reserved": cmx_res.get(k, 0), "carvana_pending": cvn_pend.get(k, 0),
+                "carvana_new_72h": cvn_recent.get(k, 0), "carvana_pending": cvn_pend.get(k, 0),
                 "c1_recent_arrivals": c1_recent.get(k) or "",
                 "flow_index_pct": round(100 * flow.get(k, 0), 2) if flow else "", "flow_rank": frank.get(k, ""),
                 "carmax_removed_pct": round(100 * rem["carmax"], 1) if rem.get("carmax") is not None else "",
@@ -212,7 +222,8 @@ def main(argv=None):
         "flow_top10": [names.get(k, k) for k in sorted(flow, key=lambda k: -flow[k])[:10]] if flow else [],
         "top10_share_of_inventory_pct": round(100 * sum(index[k] for k in top[:10]), 1),
         "current10_ranks": {names.get(k, k): irank.get(k) for k in CURRENT_10},
-        "carmax_reserved_total": sum(cmx_res.values()), "carvana_pending_total": sum(cvn_pend.values()),
+        "carvana_pending_total": sum(cvn_pend.values()), "carvana_new_cars_dropped": cvn_new,
+        "flow_sources": list(flow_parts),
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))

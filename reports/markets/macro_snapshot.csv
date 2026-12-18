@@ -1,0 +1,12 @@
+series_id,label,group,unit,latest_date
+CUSR0000SETA02,CPI used cars and trucks,Used car prices,index 1982-84=100,
+CUSR0000SETA01,CPI new vehicles,Used car prices,index 1982-84=100,
+RIFLPBCIANM60NM,60-month new car loan rate (commercial banks),Credit,percent,
+DGS2,2-year Treasury yield,Credit,percent,
+DGS10,10-year Treasury yield,Credit,percent,
+MVLOAS,Motor vehicle loans outstanding,Credit,$bn,
+TOTALSA,Light vehicle sales (SAAR),Demand,millions,
+MRTSSM44112USN,Retail sales at used car dealers,Demand,$mn (NSA),
+UMCSENT,Consumer sentiment (U. Michigan),Demand,index,
+UNRATE,Unemployment rate,Demand,percent,
+GASREGW,Regular gasoline price,Demand,$ per gallon,

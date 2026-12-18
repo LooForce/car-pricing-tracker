@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealer stocks and the economy</title>
+<meta name="claude:search" content="A companion page to a used car pricing database that sets scraped listing prices for CarMax, AutoNation, Lithia and Carvana beside their stock prices, used car inflation, auto loan rates, consumer data and SEC filing figures. Line charts index stocks and prices to a common base, a correlation grid shows which economic factors move each stock, and tables cover fundamentals and car payment affordability. A plain, newspaper-like market overlay report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mute:light-dark(#5d5d58,#a6a6a0);--plane:light-dark(#f0f0ec,#262624);--line:light-dark(#e4e4e0,#33332f);--hi:#ffe600;--hiink:#111;
+--KMX:light-dark(#257de0,#338ced);--AN:light-dark(#f47230,#e76624);--LAD:light-dark(#00b894,#00a888);--CVNA:light-dark(#f2a600,#d28e05);--bench:light-dark(#8a8a85,#8d8d88);
+--neg:light-dark(#d23b3c,#eb6263);--pos:light-dark(#1b64be,#519ced);--mid:light-dark(#efefef,#383838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:0 0 10px;font-weight:600;max-width:24ch}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:600}
+h3{font-size:15px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 10px;max-width:72ch}
+.mute{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.4;max-width:62ch}
+.lead b{background:var(--hi);color:var(--hiink);padding:0 4px;font-weight:600}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:18px}
+.figs div{display:grid}
+.figs b{font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{color:var(--mute);font-size:13px;max-width:22ch}
+nav.scroll{display:flex;gap:4px 18px;overflow-x:auto;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);font-size:14px;white-space:nowrap}
+nav a{color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:3}}
+html{scroll-padding-top:60px}
+section{border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px 32px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 28px;margin-top:14px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:6px 9px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:2;display:none;font-variant-numeric:tabular-nums}
+.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:6px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--bench) 0 4px,transparent 4px 7px)!important}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;font-weight:600;color:var(--mute);vertical-align:bottom;white-space:normal}
+td.n,th.n{text-align:right}
+td.hl{background:var(--hi);color:var(--hiink);font-weight:600}
+.tbl{border-top:2px solid var(--ink);margin-top:12px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+.seg{display:flex;margin:8px 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:6px 14px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button+button{border-left:0}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.meter{height:12px;background:var(--line);margin:8px 0 4px;max-width:520px}
+.meter div{height:100%;background:var(--ink)}
+.bars{display:grid;gap:10px;margin-top:12px;max-width:820px}
+.br{display:grid;grid-template-columns:6em minmax(0,1fr) 9.5em;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+.br .tr{position:relative;height:24px}
+.br .tr div{position:absolute;top:0;bottom:0;left:0;border-radius:0 4px 4px 0}
+.br .tr .ext{opacity:.35}
+.sm{border-top:1px solid var(--ink);padding-top:8px}
+.sm .v{font-size:22px;font-weight:600;line-height:1.1}
+.corr td.c{text-align:center;font-weight:500}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+ul{margin:6px 0 10px;padding-left:20px;max-width:80ch}
+li{margin:3px 0}
+a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.br{grid-template-columns:4em minmax(0,1fr) 7.5em}}
+@media (prefers-reduced-motion:no-preference){.meter div{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1 id="headline">Dealer stocks and the economy, beside our scraped used car prices</h1>
+  <p class="lead" id="lead">Loading…</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#since">Since scraping began</a><a href="#five">Five-year view</a><a href="#drivers">What moves the stocks</a><a href="#economy">Economy</a><a href="#fundamentals">Fundamentals</a><a href="#payments">Payments</a><a href="#method">Method and sources</a>
+</nav>
+
+<section class="band" id="since"><div class="wrap">
+  <h2>Since scraping began: stocks against our own price signals</h2>
+  <p class="mute">Both charts start at 100 on the first scrape day. The price index follows the same cars from one scrape to the next, so a day with a partial scrape doesn't move it. It falls when a dealer cuts prices on cars it already had.</p>
+  <div id="progress"></div>
+  <div class="grid2">
+    <div><h3>Stock price, indexed to 100</h3><div class="legend" id="lg1"></div><div class="chart" id="c_stock"></div></div>
+    <div><h3>Same-car price index</h3><div class="legend" id="lg2"></div><div class="chart" id="c_index"></div></div>
+  </div>
+  <div class="scroll tbl"><table id="t_since"></table></div>
+  <p class="small" id="since_note"></p>
+</div></section>
+
+<section class="band" id="five"><div class="wrap">
+  <h2 id="five_h">Five years of dealer stocks against used car inflation</h2>
+  <p class="mute">Each line is rebased to 100 at the start of the window, so a stock and a price index can share one scale. The used car CPI line is the government's measure of what used cars cost.</p>
+  <div class="seg" role="group" aria-label="Window" id="win"></div>
+  <div class="legend" id="lg3"></div>
+  <div class="chart" id="c_five"></div>
+</div></section>
+
+<section class="band" id="drivers"><div class="wrap">
+  <h2 id="drivers_h">What moves these stocks</h2>
+  <p class="mute">Correlation of each stock's monthly return with the monthly change in each factor, over the last five years. +1 means they move together, −1 opposite, 0 no link. Beta is how much the stock moves for a 1% move in the S&amp;P 500.</p>
+  <div class="scroll tbl"><table class="corr" id="t_corr"></table></div>
+  <div class="legend" id="lg_corr"></div>
+</div></section>
+
+<section class="band" id="economy"><div class="wrap">
+  <h2>The economy behind used car demand</h2>
+  <p class="mute">Latest reading of each series from FRED, with the five-year path. Prices, credit and demand, in that order.</p>
+  <div class="grid3" id="smalls"></div>
+</div></section>
+
+<section class="band" id="fundamentals"><div class="wrap">
+  <h2>Fundamentals from SEC filings</h2>
+  <p class="mute">Latest reported quarter, from each company's XBRL filings. Inventory days compare inventory with that quarter's cost of sales. Market cap uses the latest close and the share count on the filing's cover.</p>
+  <div class="scroll tbl"><table id="t_fund"></table></div>
+  <p class="small">Calendar quarters follow SEC's frames, so CarMax's February fiscal year is shown on the nearest calendar quarter. AutoNation and Lithia also sell new cars, parts and service, so their totals are not used-car only.</p>
+</div></section>
+
+<section class="band" id="payments"><div class="wrap">
+  <h2>What a typical car costs a month at today's rates</h2>
+  <p class="mute" id="pay_note"></p>
+  <div class="bars" id="bars"></div>
+  <div class="legend" id="lg_pay"></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+  <h2>Method and sources</h2>
+  <ul>
+    <li><b>Listing prices</b>: the project's own daily scrape of public listing pages (CarMax, Carvana, Driveway, AutoNation through Capital One Auto Navigator), ten target models.</li>
+    <li><b>Same-car price index</b>: for each dealer group, the average log price change of cars seen on both of two consecutive scrape days, chained. New arrivals and sold cars don't move it.</li>
+    <li><b>Relative price gap</b>: in each national like-for-like cell (year, make, model, trim, drivetrain, mileage band) with at least two groups, the group's median price against the median across groups; the group's figure is the median over cells. Left blank on days when any group's scrape was partial.</li>
+    <li><b>Stocks</b>: daily adjusted closes from Yahoo Finance's public chart data (Stooq as fallback). Benchmarks: SPY, XLY (consumer discretionary), and ACV Auctions and OPENLANE for the wholesale side.</li>
+    <li><b>Economy</b>: FRED (Federal Reserve Bank of St. Louis): BLS CPI for used and new vehicles, Federal Reserve G.19 auto loan rate and loans outstanding, Treasury yields, BEA vehicle sales, Census retail sales at used car dealers, University of Michigan sentiment, unemployment and EIA gasoline prices.</li>
+    <li><b>Fundamentals</b>: SEC EDGAR XBRL company facts.</li>
+    <li>All sources are public. Correlations over a few days mean nothing, so the short-horizon numbers stay hidden until there are <span id="mind">20</span> paired days.</li>
+  </ul>
+  <p class="small" id="stamp"></p>
+</div></section>
+
+<script>
+{
+const D = {"generated":"2026-12-18T00:44+00:00","fetched":null,"first_scrape":"2026-12-13","min_days":20,"equities":[{"ticker":"KMX","group":"KMX","name":"CarMax"},{"ticker":"AN","group":"AN","name":"AutoNation"},{"ticker":"LAD","group":"LAD","name":"Lithia Motors"},{"ticker":"CVNA","group":"CVNA","name":"Carvana"},{"ticker":"SPY","name":"S&P 500 (SPY)","benchmark":true},{"ticker":"XLY","name":"Consumer Discretionary (XLY)","benchmark":true},{"ticker":"ACVA","name":"ACV Auctions (wholesale)","benchmark":true},{"ticker":"OPLN","name":"OPENLANE (wholesale)","benchmark":true}],"signals":[{"date":"2026-12-13","dealer_group":"KMX","listings":745,"median_price":23998,"same_car_index":100.0,"repeat_cars":0,"pct_cut":null,"pct_raised":null,"rel_gap_pct":null,"cells":300,"partial":0},{"date":"2026-12-13","dealer_group":"AN","listings":17,"median_price":26499,"same_car_index":100.0,"repeat_cars":0,"pct_cut":null,"pct_raised":null,"rel_gap_pct":null,"cells":13,"partial":1},{"date":"2026-12-13","dealer_group":"LAD","listings":508,"median_price":29971,"same_car_index":100.0,"repeat_cars":0,"pct_cut":null,"pct_raised":null,"rel_gap_pct":null,"cells":168,"partial":1},{"date":"2026-12-13","dealer_group":"CVNA","listings":3558,"median_price":23990,"same_car_index":100.0,"repeat_cars":0,"pct_cut":null,"pct_raised":null,"rel_gap_pct":null,"cells":387,"partial":0},{"date":"2026-12-14","dealer_group":"KMX","listings":773,"median_price":23998,"same_car_index":99.913,"repeat_cars":739,"pct_cut":2.44,"pct_raised":0.0,"rel_gap_pct":1.9,"cells":315,"partial":0},{"date":"2026-12-14","dealer_group":"AN","listings":418,"median_price":23024,"same_car_index":100.0,"repeat_cars":17,"pct_cut":0.0,"pct_raised":0.0,"rel_gap_pct":-1.81,"cells":252,"partial":0},{"date":"2026-12-14","dealer_group":"LAD","listings":1192,"median_price":24134,"same_car_index":99.971,"repeat_cars":500,"pct_cut":1.4,"pct_raised":0.2,"rel_gap_pct":-2.5,"cells":421,"partial":0},{"date":"2026-12-14","dealer_group":"CVNA","listings":3668,"median_price":23590,"same_car_index":99.89,"repeat_cars":3457,"pct_cut":5.26,"pct_raised":0.0,"rel_gap_pct":0.41,"cells":550,"partial":0},{"date":"2026-12-15","dealer_group":"KMX","listings":743,"median_price":23998,"same_car_index":99.913,"repeat_cars":722,"pct_cut":0.0,"pct_raised":0.0,"rel_gap_pct":null,"cells":287,"partial":0},{"date":"2026-12-15","dealer_group":"CVNA","listings":3603,"median_price":23590,"same_car_index":99.89,"repeat_cars":3498,"pct_cut":0.0,"pct_raised":0.0,"rel_gap_pct":null,"cells":287,"partial":0},{"date":"2026-12-16","dealer_group":"KMX","listings":812,"median_price":22998,"same_car_index":99.729,"repeat_cars":734,"pct_cut":4.5,"pct_raised":0.0,"rel_gap_pct":2.32,"cells":321,"partial":0},{"date":"2026-12-16","dealer_group":"AN","listings":464,"median_price":23166,"same_car_index":99.385,"repeat_cars":395,"pct_cut":22.28,"pct_raised":1.01,"rel_gap_pct":-1.73,"cells":277,"partial":0},{"date":"2026-12-16","dealer_group":"LAD","listings":1222,"median_price":23995,"same_car_index":99.37,"repeat_cars":1149,"pct_cut":23.85,"pct_raised":1.48,"rel_gap_pct":-2.63,"cells":425,"partial":0},{"date":"2026-12-16","dealer_group":"CVNA","listings":3649,"median_price":23590,"same_car_index":99.482,"repeat_cars":3346,"pct_cut":19.31,"pct_raised":0.0,"rel_gap_pct":0.46,"cells":556,"partial":0},{"date":"2026-12-17","dealer_group":"KMX","listings":790,"median_price":22998,"same_car_index":99.585,"repeat_cars":754,"pct_cut":4.24,"pct_raised":0.4,"rel_gap_pct":2.19,"cells":317,"partial":0},{"date":"2026-12-17","dealer_group":"AN","listings":446,"median_price":22992,"same_car_index":99.191,"repeat_cars":425,"pct_cut":12.0,"pct_raised":1.41,"rel_gap_pct":-1.49,"cells":264,"partial":0},{"date":"2026-12-17","dealer_group":"LAD","listings":1228,"median_price":23998,"same_car_index":99.235,"repeat_cars":1181,"pct_cut":8.72,"pct_raised":1.44,"rel_gap_pct":-2.52,"cells":421,"partial":0},{"date":"2026-12-17","dealer_group":"CVNA","listings":3509,"median_price":23590,"same_car_index":99.292,"repeat_cars":3414,"pct_cut":8.88,"pct_raised":0.0,"rel_gap_pct":0.47,"cells":544,"partial":0}],"daily_px":{},"weekly_px":{},"macro":{},"macro_labels":{"CUSR0000SETA02":["CPI used cars and trucks","index 1982-84=100","Used car prices"],"CUSR0000SETA01":["CPI new vehicles","index 1982-84=100","Used car prices"],"RIFLPBCIANM60NM":["60-month new car loan rate (commercial banks)","percent","Credit"],"DGS2":["2-year Treasury yield","percent","Credit"],"DGS10":["10-year Treasury yield","percent","Credit"],"MVLOAS":["Motor vehicle loans outstanding","$bn","Credit"],"TOTALSA":["Light vehicle sales (SAAR)","millions","Demand"],"MRTSSM44112USN":["Retail sales at used car dealers","$mn (NSA)","Demand"],"UMCSENT":["Consumer sentiment (U. Michigan)","index","Demand"],"UNRATE":["Unemployment rate","percent","Demand"],"GASREGW":["Regular gasoline price","$ per gallon","Demand"]},"corr":[{"dealer_group":"KMX","ticker":"KMX","days":5,"pairs":0,"stock_ret_pct":null,"same_car_index_chg_pct":-0.42,"rel_gap_first":null,"rel_gap_latest":2.19,"corr_stock_vs_price_index":null,"corr_stock_vs_rel_gap":null,"status":"too few days (0 of 20)"},{"dealer_group":"AN","ticker":"AN","days":4,"pairs":0,"stock_ret_pct":null,"same_car_index_chg_pct":-0.81,"rel_gap_first":null,"rel_gap_latest":-1.49,"corr_stock_vs_price_index":null,"corr_stock_vs_rel_gap":null,"status":"too few days (0 of 20)"},{"dealer_group":"LAD","ticker":"LAD","days":4,"pairs":0,"stock_ret_pct":null,"same_car_index_chg_pct":-0.77,"rel_gap_first":null,"rel_gap_latest":-2.52,"corr_stock_vs_price_index":null,"corr_stock_vs_rel_gap":null,"status":"too few days (0 of 20)"},{"dealer_group":"CVNA","ticker":"CVNA","days":5,"pairs":0,"stock_ret_pct":null,"same_car_index_chg_pct":-0.71,"rel_gap_first":null,"rel_gap_latest":0.47,"corr_stock_vs_price_index":null,"corr_stock_vs_rel_gap":null,"status":"too few days (0 of 20)"}],"sensitivity":[{"ticker":"KMX","name":"CarMax","months":0,"SPY":null,"CUSR0000SETA02":null,"DGS10":null,"RIFLPBCIANM60NM":null,"UMCSENT":null,"GASREGW":null,"beta_spy":null},{"ticker":"AN","name":"AutoNation","months":0,"SPY":null,"CUSR0000SETA02":null,"DGS10":null,"RIFLPBCIANM60NM":null,"UMCSENT":null,"GASREGW":null,"beta_spy":null},{"ticker":"LAD","name":"Lithia Motors","months":0,"SPY":null,"CUSR0000SETA02":null,"DGS10":null,"RIFLPBCIANM60NM":null,"UMCSENT":null,"GASREGW":null,"beta_spy":null},{"ticker":"CVNA","name":"Carvana","months":0,"SPY":null,"CUSR0000SETA02":null,"DGS10":null,"RIFLPBCIANM60NM":null,"UMCSENT":null,"GASREGW":null,"beta_spy":null},{"ticker":"XLY","name":"Consumer Discretionary (XLY)","months":0,"SPY":null,"CUSR0000SETA02":null,"DGS10":null,"RIFLPBCIANM60NM":null,"UMCSENT":null,"GASREGW":null,"beta_spy":null}],"factors":[["SPY","S&P 500 return"],["CUSR0000SETA02","Used car CPI, % change"],["DGS10","10-yr yield, change (pp)"],["RIFLPBCIANM60NM","Auto loan rate, change (pp)"],["UMCSENT","Consumer sentiment, change"],["GASREGW","Gasoline, % change"]],"snapshot":[{"series_id":"CUSR0000SETA02","label":"CPI used cars and trucks","group":"Used car prices","unit":"index 1982-84=100","latest_date":null},{"series_id":"CUSR0000SETA01","label":"CPI new vehicles","group":"Used car prices","unit":"index 1982-84=100","latest_date":null},{"series_id":"RIFLPBCIANM60NM","label":"60-month new car loan rate (commercial banks)","group":"Credit","unit":"percent","latest_date":null},{"series_id":"DGS2","label":"2-year Treasury yield","group":"Credit","unit":"percent","latest_date":null},{"series_id":"DGS10","label":"10-year Treasury yield","group":"Credit","unit":"percent","latest_date":null},{"series_id":"MVLOAS","label":"Motor vehicle loans outstanding","group":"Credit","unit":"$bn","latest_date":null},{"series_id":"TOTALSA","label":"Light vehicle sales (SAAR)","group":"Demand","unit":"millions","latest_date":null},{"series_id":"MRTSSM44112USN","label":"Retail sales at used car dealers","group":"Demand","unit":"$mn (NSA)","latest_date":null},{"series_id":"UMCSENT","label":"Consumer sentiment (U. Michigan)","group":"Demand","unit":"index","latest_date":null},{"series_id":"UNRATE","label":"Unemployment rate","group":"Demand","unit":"percent","latest_date":null},{"series_id":"GASREGW","label":"Regular gasoline price","group":"Demand","unit":"$ per gallon","latest_date":null}],"fundamentals":[{"ticker":"KMX"},{"ticker":"AN"},{"ticker":"LAD"},{"ticker":"CVNA"}],"affordability":[],"payment":{"term_months":60,"down_pct":10,"used_rate_spread_pct":3.0}};
+const G = ["KMX","AN","LAD","CVNA"];
+const NAME = Object.fromEntries((D.equities||[]).map(e=>[e.ticker,e.name]));
+const TICK = Object.fromEntries((D.equities||[]).filter(e=>e.group).map(e=>[e.group,e.ticker]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const fmt = (v, d=1) => v==null||v==="" ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (v, d=1) => v==null||v==="" ? "–" : (v>0?"+":v<0?"−":"") + fmt(Math.abs(v), d) + "%";
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const parseD = s => { const [y,m,d] = s.split("-").map(Number); return Date.UTC(y,m-1,d||1); };
+const dlabel = (t, long) => new Date(t).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:long?undefined:"numeric",year:long?"numeric":undefined});
+const asof = (pts, d) => { let v=null; for (const p of pts) { if (p[0] <= d) v = p[1]; else break; } return v; };
+const legend = (el, items) => { $(el).innerHTML = items.map(i=>`<span><i class="${i.dash?"dash":""}" style="background:var(${i.color})"></i>${esc(i.name)}</span>`).join(""); };
+
+// ---- line chart: series [{name,color,dash,points:[[date,value]]}], one y axis ----
+function lineChart(host, series, o={}) {
+  const el = $(host);
+  el.innerHTML = `<svg role="img" aria-label="${esc(o.label||"")}"></svg><div class="tip"></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip");
+  const draw = () => {
+    const W = svg.clientWidth || el.clientWidth || 600, H = o.h || 280, m = {t:10,r:o.labels===false?12:64,b:26,l:44};
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+    const all = series.flatMap(s => s.points);
+    if (!all.length) { svg.innerHTML = `<text x="0" y="20" fill="${css("--mute")}" font-size="13">No data yet</text>`; return; }
+    const xs = all.map(p=>parseD(p[0])), ys = all.map(p=>p[1]);
+    let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x0===x1) { x0 -= 864e5; x1 += 864e5; }
+    let y0 = Math.min(...ys, o.base ?? Infinity), y1 = Math.max(...ys, o.base ?? -Infinity);
+    const pad = (y1-y0)*0.08 || 1; y0 -= pad; y1 += pad;
+    const X = t => m.l + (t-x0)/(x1-x0)*(W-m.l-m.r), Y = v => m.t + (1-(v-y0)/(y1-y0))*(H-m.t-m.b);
+    const ink = css("--ink"), mute = css("--mute"), line = css("--line");
+    // y ticks
+    const step = niceStep((y1-y0)/4); let g = "";
+    for (let v = Math.ceil(y0/step)*step; v <= y1; v += step) {
+      g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/>` +
+           `<text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${mute}">${o.yfmt?o.yfmt(v):fmt(v, step<1?1:0)}</text>`;
+    }
+    if (o.base != null) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(o.base)}" y2="${Y(o.base)}" stroke="${mute}" stroke-width="1"/>`;
+    // x ticks
+    const nT = Math.max(2, Math.min(6, Math.floor((W-m.l-m.r)/110)));
+    const long = (x1-x0) > 200*864e5;
+    const uniq = [...new Set(xs)].sort((a,b)=>a-b);
+    const ticks = uniq.length <= nT+1 ? uniq : Array.from({length:nT+1}, (_,i)=>x0+(x1-x0)*i/nT);
+    ticks.forEach((t,i)=>{ const n = ticks.length-1; g += `<text x="${X(t)}" y="${H-6}" text-anchor="${i===0?"start":i===n&&n>0?"end":"middle"}" font-size="12" fill="${mute}">${dlabel(t,long)}</text>`; });
+    // lines
+    const ends = [];
+    for (const s of series) {
+      if (!s.points.length) continue;
+      const col = css(s.color), d = s.points.map((p,i)=>`${i?"L":"M"}${X(parseD(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+      g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="5 4"':""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (s.points.length < 12) g += s.points.map(p=>`<circle cx="${X(parseD(p[0]))}" cy="${Y(p[1])}" r="4" fill="${col}" stroke="${css("--bg")}" stroke-width="2"/>`).join("");
+      const last = s.points[s.points.length-1]; ends.push({y:Y(last[1]), x:X(parseD(last[0])), name:s.name});
+    }
+    // direct labels at line ends, nudged apart
+    if (o.labels !== false) {
+      ends.sort((a,b)=>a.y-b.y); for (let i=1;i<ends.length;i++) if (ends[i].y-ends[i-1].y<14) ends[i].y = ends[i-1].y+14;
+      g += ends.map(e=>`<text x="${W-m.r+6}" y="${e.y+4}" font-size="12" font-weight="600" fill="${ink}">${esc(e.name)}</text>`).join("");
+    }
+    g += `<line class="xh" y1="${m.t}" y2="${H-m.b}" stroke="${ink}" stroke-width="1" visibility="hidden"/><rect class="hit" x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent"/>`;
+    svg.innerHTML = g;
+    const dates = [...new Set(all.map(p=>p[0]))].sort();
+    const xh = svg.querySelector(".xh"), hit = svg.querySelector(".hit");
+    const show = ev => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+      const t = x0 + (px-m.l)/(W-m.l-m.r)*(x1-x0);
+      let best = dates[0]; for (const d of dates) if (Math.abs(parseD(d)-t) < Math.abs(parseD(best)-t)) best = d;
+      const xx = X(parseD(best)); xh.setAttribute("x1",xx); xh.setAttribute("x2",xx); xh.setAttribute("visibility","visible");
+      const rows = series.map(s=>({s, v: asof(s.points, best)})).filter(r=>r.v!=null).sort((a,b)=>b.v-a.v);
+      tip.innerHTML = `<b>${dlabel(parseD(best), false)}${long?", "+best.slice(0,4):""}</b><br>` + rows.map(r=>`<i style="background:${css(r.s.color)}"></i>${esc(r.s.name)} ${o.yfmt?o.yfmt(r.v):fmt(r.v,1)}`).join("<br>");
+      tip.style.display = "block";
+      const left = xx / W * r.width; tip.style.left = Math.min(Math.max(0, left + 12), r.width - tip.offsetWidth) + "px"; tip.style.top = "8px";
+    };
+    hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show);
+    hit.addEventListener("pointerleave", () => { tip.style.display="none"; xh.setAttribute("visibility","hidden"); });
+  };
+  const ro = new ResizeObserver(draw); ro.observe(el);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+}
+function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw||1))); const n = raw/p; return (n<1.5?1:n<3?2:n<7?5:10)*p; }
+const rebase = (pts, from) => { const f = pts.filter(p=>p[0]>=from); if (!f.length) return []; const b = f[0][1]; return f.map(p=>[p[0], 100*p[1]/b]); };
+
+// ---- header ----
+const sig = D.signals || [];
+const days = [...new Set(sig.map(s=>s.date))].sort();
+const snap = Object.fromEntries((D.snapshot||[]).map(s=>[s.series_id,s]));
+const cpi = snap.CUSR0000SETA02, rate = snap.RIFLPBCIANM60NM, ten = snap.DGS10;
+const corr = D.corr || [];
+const cheapest = [...corr].filter(c=>c.rel_gap_latest!=null).sort((a,b)=>a.rel_gap_latest-b.rel_gap_latest)[0];
+const best = [...corr].filter(c=>c.stock_ret_pct!=null).sort((a,b)=>Math.abs(b.stock_ret_pct)-Math.abs(a.stock_ret_pct))[0];
+const cut = [...corr].filter(c=>c.same_car_index_chg_pct!=null).sort((a,b)=>a.same_car_index_chg_pct-b.same_car_index_chg_pct)[0];
+const asofRet = t => { const p = (D.daily_px[t]||[]).filter(x=>x[0]>=D.first_scrape); return p.length>1 ? 100*(p[p.length-1][1]/p[0][1]-1) : null; };
+const mon = d => d ? new Date(parseD(d)).toLocaleDateString("en-US",{timeZone:"UTC",month:"long",year:"numeric"}) : "";
+let lead = [];
+if (cpi && cpi.yoy!=null) lead.push(`Used car prices nationally are <b>${pct(cpi.yoy)}</b> on a year ago (CPI, ${esc(mon(cpi.latest_date))}).`);
+if (cut) lead.push(`On our own scrape, ${esc(cut.dealer_group)} has cut prices the most on cars it already had (${pct(cut.same_car_index_chg_pct)} since ${esc(dlabel(parseD(D.first_scrape),false))}).`);
+if (best) lead.push(`Over the same days ${esc(NAME[best.ticker]||best.ticker)} stock moved the most (${pct(best.stock_ret_pct)}), against ${pct(asofRet("XLY"))} for consumer discretionary stocks.`);
+$("lead").innerHTML = lead.join(" ") || "Waiting for the first market data fetch.";
+const figs = [
+  [cpi&&cpi.yoy!=null?pct(cpi.yoy):"–", "Used car CPI, year over year"],
+  [rate&&rate.latest!=null?fmt(rate.latest,2)+"%":"–", "60-month new car loan rate"],
+  [ten&&ten.latest!=null?fmt(ten.latest,2)+"%":"–", "10-year Treasury yield"],
+  [cheapest?`${cheapest.dealer_group} ${pct(cheapest.rel_gap_latest)}`:"–", "Cheapest group vs like-for-like peers, latest day"],
+  [String(days.length), "Days of scraped prices so far"],
+];
+$("figs").innerHTML = figs.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+
+// ---- since scraping began ----
+const minD = D.min_days || 20;
+const pairs = Math.max(0, ...corr.map(c=>c.pairs||0));
+$("progress").innerHTML = `<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${minD}" aria-valuenow="${pairs}"><div style="width:${Math.min(100,100*pairs/minD)}%"></div></div><p class="small">${pairs} of ${minD} paired days collected before short-horizon correlations are shown.</p>`;
+const groupItems = G.map(g=>({name:g, color:`--${g}`}));
+const first = D.first_scrape;
+const stockSeries = G.map(g=>({name:g, color:`--${g}`, points: rebase((D.daily_px[TICK[g]]||[]), first)}))
+  .concat([{name:"XLY", color:"--bench", dash:true, points: rebase(D.daily_px.XLY||[], first)}]);
+legend("lg1", groupItems.concat([{name:"Consumer discretionary (XLY)", color:"--bench", dash:true}]));
+lineChart("c_stock", stockSeries, {base:100, label:"Stock prices indexed to 100 on the first scrape day"});
+legend("lg2", groupItems);
+lineChart("c_index", G.map(g=>({name:g, color:`--${g}`, points: sig.filter(s=>s.dealer_group===g).map(s=>[s.date, s.same_car_index])})), {base:100, label:"Same-car price index by dealer group", yfmt:v=>fmt(v,2)});
+const last = g => [...sig].reverse().find(s=>s.dealer_group===g) || {};
+$("t_since").innerHTML = `<thead><tr><th>Group</th><th class="n">Stock since first scrape</th><th class="n">Same-car price index</th><th class="n">Cars cut, latest day</th><th class="n">Price gap vs peers, latest</th><th class="n">Cars in latest day</th><th>Stock vs price moves</th></tr></thead><tbody>` +
+  corr.map(c=>{ const l = last(c.dealer_group);
+    const st = c.status === "ok" ? `r = ${fmt(c.corr_stock_vs_price_index,2)} (index), ${fmt(c.corr_stock_vs_rel_gap,2)} (gap)` : `Needs more days (${c.pairs} of ${minD})`;
+    return `<tr><td><span class="sw" style="background:var(--${c.dealer_group})"></span>${esc(c.dealer_group)}</td><td class="n">${pct(c.stock_ret_pct)}</td><td class="n">${pct(c.same_car_index_chg_pct,2)}</td><td class="n">${l.pct_cut==null?"–":fmt(l.pct_cut,1)+"%"}</td><td class="n${cheapest&&cheapest.dealer_group===c.dealer_group?" hl":""}">${pct(c.rel_gap_latest)}</td><td class="n">${fmt(l.listings,0)}</td><td>${esc(st)}</td></tr>`; }).join("") + `</tbody>`;
+$("since_note").textContent = `First scrape day ${first}. A negative price gap means the group asks less than its peers for the same car. Carvana ships nationally, so the gap is measured in national cells.`;
+
+// ---- five-year view ----
+const WINS = [["1y",1],["3y",3],["5y",5]];
+let win = 5;
+const drawFive = () => {
+  const lastD = (D.weekly_px.KMX||[]).slice(-1)[0]?.[0] || first;
+  const from = `${+lastD.slice(0,4)-win}${lastD.slice(4)}`;
+  const s = G.map(g=>({name:g, color:`--${g}`, points: rebase(D.weekly_px[TICK[g]]||[], from)}));
+  s.push({name:"Used car CPI", color:"--ink", w:3, points: rebase((D.macro.CUSR0000SETA02||[]), from)});
+  s.push({name:"XLY", color:"--bench", dash:true, points: rebase(D.weekly_px.XLY||[], from)});
+  lineChart("c_five", s, {base:100, h:320, label:"Dealer stocks and used car CPI, rebased to 100"});
+  const rets = G.map(g=>{ const p = s.find(x=>x.name===g).points; return [g, p.length? p[p.length-1][1]-100 : null]; }).filter(r=>r[1]!=null).sort((a,b)=>b[1]-a[1]);
+  const cp = s.find(x=>x.name==="Used car CPI").points;
+  if (rets.length && cp.length) $("five_h").textContent = `Over ${win} year${win>1?"s":""}, ${NAME[TICK[rets[0][0]]]||rets[0][0]} led (${pct(rets[0][1],0)}) while used car prices moved ${pct(cp[cp.length-1][1]-100,0)}`;
+};
+$("win").innerHTML = WINS.map(([l,y])=>`<button type="button" data-y="${y}" class="${y===win?"on":""}" aria-pressed="${y===win}">${l}</button>`).join("");
+$("win").addEventListener("click", e=>{ const b = e.target.closest("button"); if (!b) return; win = +b.dataset.y; for (const x of $("win").children) { x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b); } drawFive(); });
+legend("lg3", groupItems.concat([{name:"Used car CPI", color:"--ink"},{name:"Consumer discretionary (XLY)", color:"--bench", dash:true}]));
+drawFive();
+
+// ---- drivers ----
+const F = D.factors || [];
+const cellBg = v => { if (v==null) return ""; const a = Math.min(1, Math.abs(v)/0.6); const c = v>0?"--pos":"--neg"; return `background:color-mix(in srgb, var(${c}) ${Math.round(a*70)}%, var(--mid));color:${a>0.55?"#fff":"inherit"}`; };
+const sens = D.sensitivity || [];
+let top = null;
+for (const s of sens) for (const [k] of F) if (k!=="SPY" && s[k]!=null && (!top || Math.abs(s[k])>Math.abs(top.v))) top = {t:s.ticker, k, v:s[k]};
+if (top) { const lbl = F.find(f=>f[0]===top.k)[1].replace(/,.*$/,"").toLowerCase(); $("drivers_h").textContent = `Beyond the market, ${NAME[top.t]||top.t} is most tied to ${lbl} (r = ${fmt(top.v,2)})`; }
+$("t_corr").innerHTML = `<thead><tr><th>Stock</th>${F.map(f=>`<th class="n" style="text-align:center">${esc(f[1])}</th>`).join("")}<th class="n">Beta to S&amp;P 500</th><th class="n">Return over window</th><th class="n">Months</th></tr></thead><tbody>` +
+  sens.map(s=>`<tr><td>${s.ticker in TICK || G.includes(s.ticker)?`<span class="sw" style="background:var(--${s.ticker})"></span>`:""}${esc(s.name)}</td>${F.map(([k])=>`<td class="c" style="${cellBg(s[k])}">${s[k]==null?"–":fmt(s[k],2)}</td>`).join("")}<td class="n">${fmt(s.beta_spy,2)}</td><td class="n">${pct(s.return_window_pct,0)}</td><td class="n">${s.months}</td></tr>`).join("") + `</tbody>`;
+$("lg_corr").innerHTML = `<span><i style="background:var(--neg);height:10px;width:10px"></i>Moves opposite</span><span><i style="background:var(--mid);height:10px;width:10px"></i>No link</span><span><i style="background:var(--pos);height:10px;width:10px"></i>Moves together</span>`;
+
+// ---- economy small multiples ----
+const groups = ["Used car prices","Credit","Demand"];
+const snaps = (D.snapshot||[]).slice().sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group));
+$("smalls").innerHTML = snaps.map(s=>`<div class="sm"><h3>${esc(s.label)}</h3><div class="v">${s.latest==null?"–":fmt(s.latest, Math.abs(s.latest)>=100?0:2)}</div><div class="small">${esc(s.unit)} · ${esc(s.latest_date||"no data")} · ${s.yoy==null?"":(s.yoy>0?"+":s.yoy<0?"−":"")+fmt(Math.abs(s.yoy),s.yoy_unit==="pp"?2:1)+" "+esc(s.yoy_unit)+" on a year ago"}</div><div class="chart" id="sm_${esc(s.series_id)}"></div></div>`).join("");
+for (const s of snaps) lineChart(`sm_${s.series_id}`, [{name:s.label, color:"--ink", points:(D.macro[s.series_id]||[])}], {h:120, labels:false, label:s.label, yfmt:v=>fmt(v, Math.abs(v)>=100?0:1)});
+
+// ---- fundamentals ----
+const fund = D.fundamentals || [];
+const fcols = [["quarter","Quarter",v=>esc(v??"–")],["revenue_bn","Revenue, $bn",v=>fmt(v,2)],["revenue_yoy_pct","Revenue vs year ago",v=>pct(v)],["gross_margin_pct","Gross margin",v=>v==null?"–":fmt(v,1)+"%"],["inventory_bn","Inventory, $bn",v=>fmt(v,2)],["inventory_days","Inventory days",v=>fmt(v,0)],["ttm_revenue_bn","Trailing-year revenue, $bn",v=>fmt(v,1)],["market_cap_bn","Market cap, $bn",v=>fmt(v,1)],["price_to_sales","Price to sales",v=>fmt(v,2)]];
+$("t_fund").innerHTML = `<thead><tr><th>Company</th>${fcols.map(c=>`<th class="n">${c[1]}</th>`).join("")}</tr></thead><tbody>` +
+  fund.map(f=>`<tr><td><span class="sw" style="background:var(--${esc(f.ticker)})"></span>${esc(NAME[f.ticker]||f.ticker)}</td>${fcols.map(c=>`<td class="n">${c[2](f[c[0]])}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+
+// ---- payments ----
+const aff = D.affordability || [], P = D.payment || {};
+if (aff.length) {
+  const a0 = aff[0];
+  $("pay_note").textContent = `Monthly payment on each group's median asking price for the ten target models, with ${P.down_pct ?? 10}% down over ${a0.term_months} months at ${fmt(a0.apr_pct,2)}%: the Federal Reserve's 60-month new car rate (${a0.rate_date}) plus ${P.used_rate_spread_pct ?? 0} points, since used car loans cost more. The paler extension is what one more point of rates adds.`;
+  const mx = Math.max(...aff.map(a=>a.payment_plus_100bp));
+  $("bars").innerHTML = aff.map(a=>`<div class="br"><span><span class="sw" style="background:var(--${a.dealer_group})"></span>${esc(a.dealer_group)}</span><div class="tr"><div class="ext" style="width:${100*a.payment_plus_100bp/mx}%;background:var(--${a.dealer_group})"></div><div style="width:${100*a.monthly_payment/mx}%;background:var(--${a.dealer_group})"></div></div><span>$${fmt(a.monthly_payment,0)}<span class="small"> +$${a.extra_per_100bp} · $${fmt(a.median_price,0)}</span></span></div>`).join("");
+  $("lg_pay").innerHTML = `<span class="small">Right column: payment, what +1 point adds, median price.</span>`;
+} else $("pay_note").textContent = "Needs the auto loan rate series; it appears after the next market data fetch.";
+
+$("mind").textContent = minD;
+$("stamp").textContent = `Page built ${D.generated} UTC. Market data fetched ${D.fetched || "–"} UTC.`;
+
+addEventListener("claude:export", e => {
+  e.detail.setRows("#t_since", corr.map(c=>({Group:c.dealer_group, "Stock since first scrape":pct(c.stock_ret_pct), "Same-car price index":pct(c.same_car_index_chg_pct,2), "Price gap vs peers":pct(c.rel_gap_latest)})));
+});
+}
+</script>
+</body>
+</html>

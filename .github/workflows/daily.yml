@@ -110,7 +110,7 @@ jobs:
           done
           # Driving miles from each market ZIP to Carvana sites, for the local-Carvana view.
           if [[ ",$SOURCES," == *",carvana,"* ]]; then
-            timeout --kill-after=60 20m python -m uct carvana-locations \
+            timeout --kill-after=60 40m python -m uct carvana-locations \
               || echo "::warning::carvana-locations failed or timed out"
           fi
       - uses: actions/upload-artifact@v4

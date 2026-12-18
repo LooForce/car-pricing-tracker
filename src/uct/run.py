@@ -203,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     ld.add_argument("files", nargs="+")
     sub.add_parser("decode", help="decode new VINs with NHTSA vPIC")
     cl = sub.add_parser("carvana-locations", help="measure driving miles from each market to Carvana sites")
-    cl.add_argument("--pages", type=int, default=8)
+    cl.add_argument("--pages", type=int, default=25)
     rep = sub.add_parser("report", help="write comparison CSVs")
     rep.add_argument("--out", default=str(ROOT / "reports"))
     args = p.parse_args(argv)

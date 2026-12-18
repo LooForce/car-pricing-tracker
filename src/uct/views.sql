@@ -63,7 +63,7 @@ CREATE VIEW v_latest_by_market AS
 SELECT listing_id, vin, dealer_group, market_id, store_id, store_name, year, make, model,
        trim_key, drive_type, price, mileage, fees, all_in_price, mileage_band, scrape_date,
        first_seen, last_seen, sources
-FROM v_latest WHERE dealer_group IS NOT 'CVNA' AND market_id IS NOT NULL
+FROM v_latest WHERE dealer_group IS NOT 'CVNA' AND market_id IN (SELECT market_id FROM markets)
 UNION ALL
 SELECT x.listing_id, x.vin, x.dealer_group, m.market_id, x.store_id, x.store_name, x.year,
        x.make, x.model, x.trim_key, x.drive_type, x.price, x.mileage, x.fees,

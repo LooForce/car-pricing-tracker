@@ -158,6 +158,11 @@ def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
 def apply_city_markets(conn: sqlite3.Connection, cfg: dict) -> None:
     """Place Driveway dealers in markets by city ("Sanford, FL": orl in targets.yaml)."""
     mapping = cfg.get("driveway_city_markets") or {}
+    # Fill in dealers first seen before their vehicle page was looked up.
+    from .sources.driveway import DealerDirectory
+    for did, info in DealerDirectory().data.items():
+        conn.execute("UPDATE stores SET name=?, city=?, state=? WHERE store_id=?",
+                     (info["name"], info["city"], info["state"], f"driveway:{did}"))
     conn.execute("UPDATE stores SET market_id=NULL WHERE store_id LIKE 'driveway:%'")
     for place, market_id in mapping.items():
         city, state = [x.strip() for x in place.rsplit(",", 1)]

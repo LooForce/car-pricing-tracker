@@ -40,11 +40,11 @@ markets:
      c1_suburbs: [{city: st-petersburg-fl, offset_mi: 20}, {city: clearwater-fl, offset_mi: 20}, {city: brandon-fl, offset_mi: 11}, {city: wesley-chapel-fl, offset_mi: 25}]}
   - {id: las, name: Las Vegas, zip: "89101", state: NV, radius_mi: 50, c1_city: las-vegas-nv,
      c1_suburbs: [{city: henderson-nv, offset_mi: 16}]}
-  - {id: lax, name: Los Angeles, zip: "90012", state: CA, radius_mi: 50, c1_city: los-angeles-ca,
+  - {id: lax, carmax_exclude_stores: ["El Cajon", "Escondido", "Kearny Mesa", "Murrieta", "Oceanside", "Palm Desert", "Victorville", "Redlands", "Riverside", "Oxnard", "Palmdale"], name: Los Angeles, zip: "90012", state: CA, radius_mi: 50, c1_city: los-angeles-ca,
      c1_suburbs: [{city: burbank-ca, offset_mi: 12}, {city: torrance-ca, offset_mi: 18}, {city: long-beach-ca, offset_mi: 22}, {city: santa-ana-ca, offset_mi: 32}, {city: ontario-ca, offset_mi: 36}, {city: santa-clarita-ca, offset_mi: 30}]}
   - {id: sfo, name: SF Bay Area, zip: "94103", state: CA, radius_mi: 50, c1_city: san-francisco-ca,
      c1_suburbs: [{city: oakland-ca, offset_mi: 10}, {city: san-mateo-ca, offset_mi: 18}, {city: hayward-ca, offset_mi: 20}, {city: walnut-creek-ca, offset_mi: 22}, {city: fremont-ca, offset_mi: 33}, {city: san-jose-ca, offset_mi: 42}]}
-  - {id: dca, name: Washington DC, zip: "20001", state: DC, states: [DC, MD, VA], radius_mi: 50, c1_city: washington-dc,
+  - {id: dca, carmax_exclude_stores: ["Hagerstown", "Salisbury", "White Marsh"], name: Washington DC, zip: "20001", state: DC, states: [DC, MD, VA], radius_mi: 50, c1_city: washington-dc,
      c1_suburbs: [{city: arlington-va, offset_mi: 4}, {city: silver-spring-md, offset_mi: 8}, {city: fairfax-va, offset_mi: 17}, {city: rockville-md, offset_mi: 15}, {city: laurel-md, offset_mi: 20}, {city: manassas-va, offset_mi: 30}]}
 
 # How a Cars.com seller name is assigned to a public company. Matched case-insensitively
@@ -105,7 +105,27 @@ driveway_city_markets:
   "New Port Richey, FL": tpa
   "Las Vegas, NV": las
   "Henderson, NV": las
-  # (LA, SF Bay and DC cities are added after their dealers are looked up)
+  "Los Angeles, CA": lax
+  "Anaheim, CA": lax
+  "Calabasas, CA": lax
+  "Costa Mesa, CA": lax
+  "Fontana, CA": lax
+  "Garden Grove, CA": lax
+  "Huntington Beach, CA": lax
+  "Mission Hills, CA": lax
+  "Santa Monica, CA": lax
+  "Sherman Oaks, CA": lax
+  "Thousand Oaks, CA": lax
+  "Torrance, CA": lax
+  "Tustin, CA": lax
+  "Valencia, CA": lax
+  "Van Nuys, CA": lax
+  "San Francisco, CA": sfo
+  "Walnut Creek, CA": sfo
+  "Chantilly, VA": dca
+  "Springfield, VA": dca
+  "Sterling, VA": dca
 # Not mapped (over ~50 mi from every market center): Tucson; West Palm Beach; Jacksonville;
 # Reno; Austin, Round Rock, San Antonio, Corpus Christi, Odessa, Midland, Abilene, Bryan,
-# Killeen, San Angelo; Spokane, Kennewick. Lithia has no Denver-area Driveway dealer.
+# Killeen, San Angelo; Spokane, Kennewick; Oxnard, Riverside, Temecula, Mission Viejo,
+# San Diego, Sacramento area, Fresno, Redding, Monterey; Hampton Roads and Roanoke VA. Lithia has no Denver-area Driveway dealer.

@@ -1,0 +1,38 @@
+name: Popularity census (research branch)
+
+# Runs on pushes to the research branch only, so it never touches the daily scrape.
+on:
+  push:
+    branches: [claude/project-thread-tgg3o0]
+    paths: [census/RUN]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run census step
+        run: bash census/RUN
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "pricing-bot"
+          git config user.email "pricing-bot@users.noreply.github.com"
+          git add census/ || true
+          git diff --cached --quiet || git commit -m "Census results $(date -u +%FT%H%M) [skip ci]"
+          git pull --rebase -X theirs origin ${{ github.ref_name }} || true
+          git push origin HEAD:${{ github.ref_name }}

@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-18",
+ "prev": null,
+ "listings": {
+  "carmax": 29230,
+  "carvana": 0,
+  "c1_25mi": 215714,
+  "driveway_candidates": 10272
+ },
+ "nameplates": 790,
+ "top10": [
+  "Nissan Rogue",
+  "Toyota RAV4",
+  "Toyota Corolla",
+  "Toyota Camry",
+  "Nissan Altima",
+  "Honda CR-V",
+  "Honda Civic",
+  "Ford F150",
+  "Nissan Sentra",
+  "Honda Accord"
+ ],
+ "flow_top10": [
+  "Nissan Rogue",
+  "Ford F150",
+  "Toyota Camry",
+  "Toyota Corolla",
+  "Toyota RAV4",
+  "Nissan Altima",
+  "Chevrolet Silverado 1500 LTD",
+  "Honda Civic",
+  "Nissan Sentra",
+  "Tesla Model Y"
+ ],
+ "top10_share_of_inventory_pct": 17.1,
+ "current10_ranks": {
+  "Ford F150": 8,
+  "Chevrolet Silverado 1500 LTD": 15,
+  "Toyota RAV4": 2,
+  "Honda CR-V": 6,
+  "Toyota Camry": 4,
+  "Honda Civic": 7,
+  "Toyota Corolla": 3,
+  "Nissan Rogue": 1,
+  "Jeep Grand Cherokee": 14,
+  "Chevrolet Equinox": 25
+ },
+ "carmax_reserved_total": 2,
+ "carvana_pending_total": 0
+}

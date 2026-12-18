@@ -195,7 +195,9 @@ def cmd_carvana(args):
                        "key": model_key(v.get("make"), v.get("parentModel") or v.get("model")),
                        "price": price.get("total") if isinstance(price, dict) else price,
                        "miles": v.get("mileage"), "pending": v.get("isPurchasePending"),
-                       "location": v.get("locationId"), "tags": v.get("vehicleTags")}
+                       "location": v.get("locationId"), "offering": v.get("offering"),
+                       "fulfillment": v.get("fulfillmentType"),
+                       "tags": [t.get("tagKey") for t in v.get("vehicleTags") or []]}
             meta["slices"][label]["read"] = got
             if not vs or (pg.get("totalMatchedPages") and page >= pg["totalMatchedPages"]):
                 return

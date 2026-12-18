@@ -1,0 +1,201 @@
+metro,source,rank,nameplate,listings,share_pct
+atl,carmax,1,Nissan Rogue,159,4.09
+atl,carmax,2,Nissan Sentra,120,3.09
+atl,carmax,3,Jeep Wrangler,105,2.7
+atl,carmax,4,Nissan Altima,83,2.14
+atl,carmax,5,Toyota Corolla,83,2.14
+atl,carmax,6,Nissan Kicks,82,2.11
+atl,carmax,7,Volkswagen Tiguan,79,2.03
+atl,carmax,8,Hyundai Tucson,74,1.9
+atl,carmax,9,Hyundai Elantra,67,1.72
+atl,carmax,10,Toyota RAV4,65,1.67
+dca,carmax,1,Nissan Rogue,207,4.65
+dca,carmax,2,Jeep Grand Cherokee,151,3.39
+dca,carmax,3,Nissan Altima,109,2.45
+dca,carmax,4,Jeep Wrangler,106,2.38
+dca,carmax,5,Nissan Sentra,99,2.23
+dca,carmax,6,Honda Civic,96,2.16
+dca,carmax,7,Honda Accord,91,2.05
+dca,carmax,8,Toyota Corolla,87,1.96
+dca,carmax,9,Honda CR-V,84,1.89
+dca,carmax,10,Hyundai Elantra,82,1.84
+dfw,carmax,1,Hyundai Elantra,112,3.3
+dfw,carmax,2,Nissan Rogue,85,2.5
+dfw,carmax,3,Nissan Altima,69,2.03
+dfw,carmax,4,Toyota RAV4,64,1.88
+dfw,carmax,5,Tesla Model Y,60,1.77
+dfw,carmax,6,Honda Accord,55,1.62
+dfw,carmax,7,Jeep Grand Cherokee,54,1.59
+dfw,carmax,8,Toyota Corolla,49,1.44
+dfw,carmax,9,Mazda CX-5,47,1.38
+dfw,carmax,10,Chevrolet Silverado 1500 LTD,47,1.38
+hou,carmax,1,Nissan Rogue,95,2.7
+hou,carmax,2,Hyundai Elantra,92,2.62
+hou,carmax,3,Toyota RAV4,88,2.5
+hou,carmax,4,Nissan Altima,84,2.39
+hou,carmax,5,Nissan Sentra,76,2.16
+hou,carmax,6,Toyota Camry,76,2.16
+hou,carmax,7,GMC Terrain,72,2.05
+hou,carmax,8,Toyota Corolla,71,2.02
+hou,carmax,9,Hyundai Tucson,62,1.76
+hou,carmax,10,Chevrolet Equinox,61,1.73
+las,carmax,1,Nissan Rogue,59,3.25
+las,carmax,2,Toyota Tacoma,47,2.59
+las,carmax,3,Honda Civic,44,2.42
+las,carmax,4,Chrysler Pacifica,42,2.31
+las,carmax,5,Nissan Altima,39,2.15
+las,carmax,6,Nissan Sentra,38,2.09
+las,carmax,7,Hyundai Tucson,38,2.09
+las,carmax,8,Tesla Model 3,36,1.98
+las,carmax,9,Toyota Camry,35,1.93
+las,carmax,10,Toyota RAV4,35,1.93
+lax,carmax,1,Nissan Rogue,244,3.36
+lax,carmax,2,Tesla Model Y,176,2.42
+lax,carmax,3,Tesla Model 3,169,2.32
+lax,carmax,4,Honda Civic,145,1.99
+lax,carmax,5,Nissan Altima,130,1.79
+lax,carmax,6,Nissan Sentra,128,1.76
+lax,carmax,7,Toyota RAV4,119,1.64
+lax,carmax,8,Jeep Wrangler,119,1.64
+lax,carmax,9,Honda CR-V,111,1.53
+lax,carmax,10,Honda Accord,107,1.47
+mia,carmax,1,Honda CR-V,24,2.99
+mia,carmax,2,Toyota Corolla,22,2.74
+mia,carmax,3,Nissan Rogue,20,2.49
+mia,carmax,4,Tesla Model Y,20,2.49
+mia,carmax,5,Toyota RAV4,18,2.24
+mia,carmax,6,Tesla Model 3,17,2.12
+mia,carmax,7,Hyundai Tucson,16,2.0
+mia,carmax,8,Kia Sportage,15,1.87
+mia,carmax,9,Honda HR-V,14,1.75
+mia,carmax,10,Lexus RX 350,14,1.75
+phx,carmax,1,Nissan Altima,42,3.06
+phx,carmax,2,Nissan Rogue,33,2.41
+phx,carmax,3,Chrysler Pacifica,32,2.33
+phx,carmax,4,Jeep Compass,31,2.26
+phx,carmax,5,Chevrolet Trax,29,2.12
+phx,carmax,6,Tesla Model Y,28,2.04
+phx,carmax,7,Hyundai Tucson,25,1.82
+phx,carmax,8,Kia Sportage,25,1.82
+phx,carmax,9,Toyota RAV4,23,1.68
+phx,carmax,10,Hyundai Elantra,19,1.39
+sfo,carmax,1,Volkswagen ID.4 EV,65,3.75
+sfo,carmax,2,Tesla Model Y,63,3.63
+sfo,carmax,3,Honda Accord,49,2.83
+sfo,carmax,4,Toyota RAV4,42,2.42
+sfo,carmax,5,Nissan Rogue,38,2.19
+sfo,carmax,6,Tesla Model 3,37,2.13
+sfo,carmax,7,Honda Civic,35,2.02
+sfo,carmax,8,Audi Q5,31,1.79
+sfo,carmax,9,Nissan Sentra,28,1.61
+sfo,carmax,10,Buick Enclave,28,1.61
+tpa,carmax,1,Nissan Rogue,48,4.84
+tpa,carmax,2,Nissan Altima,30,3.03
+tpa,carmax,3,Honda CR-V,25,2.52
+tpa,carmax,4,Toyota RAV4,25,2.52
+tpa,carmax,5,Nissan Sentra,23,2.32
+tpa,carmax,6,Hyundai Elantra,22,2.22
+tpa,carmax,7,Hyundai Tucson,20,2.02
+tpa,carmax,8,Toyota Corolla,20,2.02
+tpa,carmax,9,Jeep Compass,20,2.02
+tpa,carmax,10,Chevrolet Equinox,17,1.72
+atl,capitalone_all_dealers_25mi,1,Nissan Rogue,596,2.27
+atl,capitalone_all_dealers_25mi,2,Ford F150,586,2.23
+atl,capitalone_all_dealers_25mi,3,Toyota RAV4,475,1.81
+atl,capitalone_all_dealers_25mi,4,Toyota Corolla,474,1.8
+atl,capitalone_all_dealers_25mi,5,Toyota Camry,418,1.59
+atl,capitalone_all_dealers_25mi,6,Chevrolet Silverado 1500 LTD,412,1.57
+atl,capitalone_all_dealers_25mi,7,Honda CR-V,411,1.56
+atl,capitalone_all_dealers_25mi,8,BMW X3,399,1.52
+atl,capitalone_all_dealers_25mi,9,Ram 1500 Classic,353,1.34
+atl,capitalone_all_dealers_25mi,10,Nissan Altima,350,1.33
+dca,capitalone_all_dealers_25mi,1,Toyota RAV4,547,2.22
+dca,capitalone_all_dealers_25mi,2,Toyota Corolla,523,2.12
+dca,capitalone_all_dealers_25mi,3,Honda CR-V,471,1.91
+dca,capitalone_all_dealers_25mi,4,Jeep Grand Cherokee,467,1.9
+dca,capitalone_all_dealers_25mi,5,Ford F150,463,1.88
+dca,capitalone_all_dealers_25mi,6,Toyota Camry,461,1.87
+dca,capitalone_all_dealers_25mi,7,Nissan Rogue,432,1.76
+dca,capitalone_all_dealers_25mi,8,Honda Civic,412,1.67
+dca,capitalone_all_dealers_25mi,9,Honda Accord,400,1.63
+dca,capitalone_all_dealers_25mi,10,BMW X3,349,1.42
+dfw,capitalone_all_dealers_25mi,1,Ford F150,998,3.03
+dfw,capitalone_all_dealers_25mi,2,Chevrolet Silverado 1500 LTD,775,2.35
+dfw,capitalone_all_dealers_25mi,3,Ram 1500 Classic,613,1.86
+dfw,capitalone_all_dealers_25mi,4,GMC Sierra 1500,530,1.61
+dfw,capitalone_all_dealers_25mi,5,Toyota Camry,498,1.51
+dfw,capitalone_all_dealers_25mi,6,Toyota RAV4,474,1.44
+dfw,capitalone_all_dealers_25mi,7,Jeep Grand Cherokee,472,1.43
+dfw,capitalone_all_dealers_25mi,8,BMW X3,463,1.41
+dfw,capitalone_all_dealers_25mi,9,Lexus RX,413,1.25
+dfw,capitalone_all_dealers_25mi,10,Honda CR-V,380,1.15
+hou,capitalone_all_dealers_25mi,1,Ford F150,1025,3.2
+hou,capitalone_all_dealers_25mi,2,Chevrolet Silverado 1500 LTD,803,2.5
+hou,capitalone_all_dealers_25mi,3,Toyota Camry,689,2.15
+hou,capitalone_all_dealers_25mi,4,Toyota RAV4,637,1.99
+hou,capitalone_all_dealers_25mi,5,Ram 1500 Classic,597,1.86
+hou,capitalone_all_dealers_25mi,6,Toyota Corolla,548,1.71
+hou,capitalone_all_dealers_25mi,7,GMC Sierra 1500,477,1.49
+hou,capitalone_all_dealers_25mi,8,Nissan Rogue,459,1.43
+hou,capitalone_all_dealers_25mi,9,Nissan Sentra,442,1.38
+hou,capitalone_all_dealers_25mi,10,Jeep Grand Cherokee,440,1.37
+las,capitalone_all_dealers_25mi,1,Jeep Wrangler,240,2.45
+las,capitalone_all_dealers_25mi,2,Ram 1500 Classic,206,2.1
+las,capitalone_all_dealers_25mi,3,Toyota RAV4,199,2.03
+las,capitalone_all_dealers_25mi,4,Toyota Camry,193,1.97
+las,capitalone_all_dealers_25mi,5,Nissan Rogue,190,1.94
+las,capitalone_all_dealers_25mi,6,Honda CR-V,185,1.89
+las,capitalone_all_dealers_25mi,7,Honda Civic,185,1.89
+las,capitalone_all_dealers_25mi,8,Ford F150,179,1.82
+las,capitalone_all_dealers_25mi,9,Nissan Sentra,170,1.73
+las,capitalone_all_dealers_25mi,10,Jeep Grand Cherokee,140,1.43
+lax,capitalone_all_dealers_25mi,1,Honda Civic,771,2.87
+lax,capitalone_all_dealers_25mi,2,Toyota RAV4,663,2.47
+lax,capitalone_all_dealers_25mi,3,Honda Accord,624,2.32
+lax,capitalone_all_dealers_25mi,4,Honda CR-V,623,2.32
+lax,capitalone_all_dealers_25mi,5,Toyota Camry,596,2.22
+lax,capitalone_all_dealers_25mi,6,Toyota Corolla,517,1.92
+lax,capitalone_all_dealers_25mi,7,Chevrolet Silverado 1500 LTD,447,1.66
+lax,capitalone_all_dealers_25mi,8,Ford F150,418,1.55
+lax,capitalone_all_dealers_25mi,9,Toyota Tacoma,392,1.46
+lax,capitalone_all_dealers_25mi,10,Tesla Model Y,390,1.45
+mia,capitalone_all_dealers_25mi,1,Chevrolet Silverado 1500 LTD,549,3.02
+mia,capitalone_all_dealers_25mi,2,Toyota Corolla,445,2.45
+mia,capitalone_all_dealers_25mi,3,Toyota RAV4,439,2.41
+mia,capitalone_all_dealers_25mi,4,Jeep Wrangler,374,2.06
+mia,capitalone_all_dealers_25mi,5,Toyota Camry,373,2.05
+mia,capitalone_all_dealers_25mi,6,Honda CR-V,371,2.04
+mia,capitalone_all_dealers_25mi,7,Honda Civic,341,1.87
+mia,capitalone_all_dealers_25mi,8,Chevrolet Equinox,312,1.71
+mia,capitalone_all_dealers_25mi,9,Ram 1500 Classic,308,1.69
+mia,capitalone_all_dealers_25mi,10,Honda Accord,302,1.66
+phx,capitalone_all_dealers_25mi,1,Ford F150,506,2.46
+phx,capitalone_all_dealers_25mi,2,Chevrolet Silverado 1500 LTD,451,2.2
+phx,capitalone_all_dealers_25mi,3,Ram 1500 Classic,400,1.95
+phx,capitalone_all_dealers_25mi,4,Toyota Camry,399,1.94
+phx,capitalone_all_dealers_25mi,5,Toyota RAV4,372,1.81
+phx,capitalone_all_dealers_25mi,6,Jeep Grand Cherokee,303,1.47
+phx,capitalone_all_dealers_25mi,7,Honda Civic,300,1.46
+phx,capitalone_all_dealers_25mi,8,GMC Sierra 1500,298,1.45
+phx,capitalone_all_dealers_25mi,9,BMW X3,296,1.44
+phx,capitalone_all_dealers_25mi,10,Honda CR-V,283,1.38
+sfo,capitalone_all_dealers_25mi,1,Toyota RAV4,316,4.03
+sfo,capitalone_all_dealers_25mi,2,Honda CR-V,215,2.74
+sfo,capitalone_all_dealers_25mi,3,Honda Civic,182,2.32
+sfo,capitalone_all_dealers_25mi,4,Tesla Model Y,166,2.12
+sfo,capitalone_all_dealers_25mi,5,Toyota Camry,165,2.11
+sfo,capitalone_all_dealers_25mi,6,Toyota Corolla,154,1.97
+sfo,capitalone_all_dealers_25mi,7,Honda Accord,150,1.91
+sfo,capitalone_all_dealers_25mi,8,Tesla Model 3,139,1.77
+sfo,capitalone_all_dealers_25mi,9,Ford F150,133,1.7
+sfo,capitalone_all_dealers_25mi,10,Toyota Prius,111,1.42
+tpa,capitalone_all_dealers_25mi,1,Ford F150,488,2.95
+tpa,capitalone_all_dealers_25mi,2,Toyota RAV4,459,2.78
+tpa,capitalone_all_dealers_25mi,3,Chevrolet Silverado 1500 LTD,429,2.6
+tpa,capitalone_all_dealers_25mi,4,Toyota Camry,379,2.29
+tpa,capitalone_all_dealers_25mi,5,Ram 1500 Classic,354,2.14
+tpa,capitalone_all_dealers_25mi,6,Toyota Corolla,328,1.98
+tpa,capitalone_all_dealers_25mi,7,Jeep Grand Cherokee,321,1.94
+tpa,capitalone_all_dealers_25mi,8,Honda CR-V,277,1.68
+tpa,capitalone_all_dealers_25mi,9,Nissan Rogue,230,1.39
+tpa,capitalone_all_dealers_25mi,10,GMC Sierra 1500,218,1.32

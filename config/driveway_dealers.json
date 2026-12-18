@@ -39,6 +39,21 @@
   "name": "Seattle BMW",
   "state": "WA"
  },
+ "101520": {
+  "city": "Fresno",
+  "name": "Fresno Ford Lincoln",
+  "state": "CA"
+ },
+ "101533": {
+  "city": "Redding",
+  "name": "Redding Chevrolet",
+  "state": "CA"
+ },
+ "101534": {
+  "city": "Redding",
+  "name": "Redding Toyota",
+  "state": "CA"
+ },
  "101608": {
   "city": "Odessa",
   "name": "All American CJDR of Odessa",
@@ -94,35 +109,145 @@
   "name": "Bryan CJD Fiat Alfa Romeo",
   "state": "TX"
  },
+ "102067": {
+  "city": "Seaside",
+  "name": "Monterey BMW",
+  "state": "CA"
+ },
+ "102414": {
+  "city": "Los Angeles",
+  "name": "Nissan Infiniti of Downtown L.A",
+  "state": "CA"
+ },
  "104032": {
   "city": "Killeen",
   "name": "Killeen Chevrolet",
   "state": "TX"
+ },
+ "105337": {
+  "city": "Fresno",
+  "name": "Subaru of Fresno",
+  "state": "CA"
  },
  "105556": {
   "city": "Spokane",
   "name": "Spokane Subaru",
   "state": "WA"
  },
+ "106282": {
+  "city": "Fresno",
+  "name": "Lithia Fresno Hyundai",
+  "state": "CA"
+ },
+ "106671": {
+  "city": "Walnut Creek",
+  "name": "Diablo Subaru of Walnut Creek",
+  "state": "CA"
+ },
  "106775": {
   "city": "Corpus Christi",
   "name": "Access Ford of Corpus Christi",
   "state": "TX"
+ },
+ "106944": {
+  "city": "Clovis",
+  "name": "Lithia Nissan of Clovis",
+  "state": "CA"
  },
  "107296": {
   "city": "Spokane",
   "name": "Lithia CDJR of Spokane",
   "state": "WA"
  },
+ "107713": {
+  "city": "Calabasas",
+  "name": "DCH Audi Calabasas",
+  "state": "CA"
+ },
  "108019": {
   "city": "Corpus Christi",
   "name": "Lithia CDJR of Calallen",
   "state": "TX"
  },
+ "108047": {
+  "city": "Oxnard",
+  "name": "DCH Toyota of Oxnard",
+  "state": "CA"
+ },
+ "108050": {
+  "city": "Oxnard",
+  "name": "DCH Honda of Oxnard",
+  "state": "CA"
+ },
+ "108051": {
+  "city": "Oxnard",
+  "name": "Audi Oxnard",
+  "state": "CA"
+ },
+ "108052": {
+  "city": "Thousand Oaks",
+  "name": "DCH Ford of Thousand Oaks",
+  "state": "CA"
+ },
+ "108056": {
+  "city": "Torrance",
+  "name": "DCH Toyota of Torrance",
+  "state": "CA"
+ },
+ "108057": {
+  "city": "Riverside",
+  "name": "DCH Subaru of Riverside",
+  "state": "CA"
+ },
+ "108058": {
+  "city": "Tustin",
+  "name": "DCH Tustin Acura",
+  "state": "CA"
+ },
+ "108060": {
+  "city": "Temecula",
+  "name": "DCH Honda of Temecula",
+  "state": "CA"
+ },
+ "108061": {
+  "city": "Temecula",
+  "name": "DCH Kia of Temecula",
+  "state": "CA"
+ },
+ "108062": {
+  "city": "Temecula",
+  "name": "DCH CDJR Fiat of Temecula",
+  "state": "CA"
+ },
+ "108063": {
+  "city": "San Diego",
+  "name": "DCH Honda of Mission Valley",
+  "state": "CA"
+ },
+ "108064": {
+  "city": "Los Angeles",
+  "name": "Mercedes-Benz of Los Angeles",
+  "state": "CA"
+ },
+ "108067": {
+  "city": "Los Angeles",
+  "name": "Downtown LA Motors Porsche",
+  "state": "CA"
+ },
+ "108068": {
+  "city": "Los Angeles",
+  "name": "Downtown LA Motors Toyota",
+  "state": "CA"
+ },
  "108210": {
   "city": "Bellevue",
   "name": "Michaels Toyota of Bellevue",
   "state": "WA"
+ },
+ "108422": {
+  "city": "Mission Viejo",
+  "name": "Land Rover Mission Viejo",
+  "state": "CA"
  },
  "108534": {
   "city": "Tampa",
@@ -138,6 +263,26 @@
   "city": "Wesley Chapel",
   "name": "Wesley Chapel Toyota",
   "state": "FL"
+ },
+ "108618": {
+  "city": "ROSEVILLE",
+  "name": "Lexus of Roseville",
+  "state": "CA"
+ },
+ "108619": {
+  "city": "SACRAMENTO",
+  "name": "Lexus of Sacramento",
+  "state": "CA"
+ },
+ "108741": {
+  "city": "Thousand Oaks",
+  "name": "DCH Subaru of Thousand Oaks",
+  "state": "CA"
+ },
+ "108742": {
+  "city": "San Francisco",
+  "name": "BMW Mini of San Francisco",
+  "state": "CA"
  },
  "108766": {
   "city": "Dallas",
@@ -189,10 +334,45 @@
   "name": "John Eagle Acura",
   "state": "TX"
  },
+ "108839": {
+  "city": "Van Nuys",
+  "name": "Keyes Toyota",
+  "state": "CA"
+ },
+ "108840": {
+  "city": "Sherman Oaks",
+  "name": "Audi Van Nuys",
+  "state": "CA"
+ },
+ "108841": {
+  "city": "Van Nuys",
+  "name": "Keyes Lexus",
+  "state": "CA"
+ },
+ "108843": {
+  "city": "Sherman Oaks",
+  "name": "Keyes Hyundai of Van Nuys",
+  "state": "CA"
+ },
+ "108844": {
+  "city": "Mission Hills",
+  "name": "Keyes Hyundai of Mission Hills",
+  "state": "CA"
+ },
+ "108845": {
+  "city": "Valencia",
+  "name": "Keyes Lexus of Valencia",
+  "state": "CA"
+ },
  "108847": {
   "city": "Phoenix",
   "name": "Bell Road Toyota",
   "state": "AZ"
+ },
+ "108861": {
+  "city": "Sterling",
+  "name": "BMW MINI of Sterling",
+  "state": "VA"
  },
  "108894": {
   "city": "Sanford",
@@ -264,10 +444,30 @@
   "name": "Grapevine Honda",
   "state": "TX"
  },
+ "109019": {
+  "city": "FONTANA",
+  "name": "Rock Honda",
+  "state": "CA"
+ },
+ "109020": {
+  "city": "Costa Mesa",
+  "name": "Orange Coast CDJR Fiat",
+  "state": "CA"
+ },
  "109021": {
   "city": "Chamblee",
   "name": "Curry Honda",
   "state": "GA"
+ },
+ "109035": {
+  "city": "Sherman Oaks",
+  "name": "BMW of Sherman Oaks",
+  "state": "CA"
+ },
+ "109036": {
+  "city": "Sherman Oaks",
+  "name": "Acura of Sherman Oaks",
+  "state": "CA"
  },
  "109048": {
   "city": "Dallas",
@@ -299,6 +499,11 @@
   "name": "Kia of Round Rock",
   "state": "TX"
  },
+ "109086": {
+  "city": "Los Angeles",
+  "name": "Ford of Downtown LA",
+  "state": "CA"
+ },
  "109178": {
   "city": "Fort Lauderdale",
   "name": "Audi Fort Lauderdale",
@@ -308,6 +513,16 @@
   "city": "Coral Springs",
   "name": "Audi Coral Springs",
   "state": "FL"
+ },
+ "109362": {
+  "city": "Roseville",
+  "name": "Roseville Toyota",
+  "state": "CA"
+ },
+ "109364": {
+  "city": "Yuba City",
+  "name": "Chrysler Dodge Jeep Ram of Yuba City",
+  "state": "CA"
  },
  "109465": {
   "city": "Las Vegas",
@@ -329,6 +544,11 @@
   "name": "Largo Honda",
   "state": "FL"
  },
+ "109571": {
+  "city": "Elk Grove",
+  "name": "Elk Grove Ford",
+  "state": "CA"
+ },
  "109573": {
   "city": "Henderson",
   "name": "Henderson Hyundai Superstore",
@@ -338,6 +558,61 @@
   "city": "Fort Worth",
   "name": "Meador Chrysler Dodge Jeep Ram",
   "state": "TX"
+ },
+ "110104": {
+  "city": "Chesapeake",
+  "name": "Priority Toyota Chesapeake",
+  "state": "VA"
+ },
+ "110105": {
+  "city": "Norfolk",
+  "name": "Priority Ford Norfolk",
+  "state": "VA"
+ },
+ "110106": {
+  "city": "Chesapeake",
+  "name": "Priority Acura",
+  "state": "VA"
+ },
+ "110108": {
+  "city": "Chesapeake",
+  "name": "Priority Infiniti",
+  "state": "VA"
+ },
+ "110109": {
+  "city": "Chesapeake",
+  "name": "Priority Hyundai",
+  "state": "VA"
+ },
+ "110110": {
+  "city": "Chesapeake",
+  "name": "Priority Chevrolet Greenbrier",
+  "state": "VA"
+ },
+ "110111": {
+  "city": "Chesapeake",
+  "name": "Priority Honda Chesapeake",
+  "state": "VA"
+ },
+ "110112": {
+  "city": "Hampton",
+  "name": "Priority Honda Hampton",
+  "state": "VA"
+ },
+ "110114": {
+  "city": "Chantilly",
+  "name": "Priority Nissan Chantilly",
+  "state": "VA"
+ },
+ "110117": {
+  "city": "Springfield",
+  "name": "Priority Toyota Springfield",
+  "state": "VA"
+ },
+ "110118": {
+  "city": "Roanoke",
+  "name": "Priority Honda Roanoke",
+  "state": "VA"
  },
  "110155": {
   "city": "Smyrna",
@@ -364,6 +639,16 @@
   "name": "Subaru of Gainesville",
   "state": "FL"
  },
+ "110749": {
+  "city": "Sterling",
+  "name": "Subaru of Sterling",
+  "state": "VA"
+ },
+ "110787": {
+  "city": "Elk Grove",
+  "name": "Elk Grove Subaru",
+  "state": "CA"
+ },
  "111003": {
   "city": "West Palm Beach",
   "name": "West Palm Beach Hyundai Genesis",
@@ -378,6 +663,31 @@
   "city": "Decatur",
   "name": "Subaru of Decatur",
   "state": "GA"
+ },
+ "111067": {
+  "city": "Huntington Beach",
+  "name": "Huntington Beach Hyundai",
+  "state": "CA"
+ },
+ "111068": {
+  "city": "Garden Grove",
+  "name": "Garden Grove Hyundai",
+  "state": "CA"
+ },
+ "111069": {
+  "city": "Anaheim",
+  "name": "Anaheim Hyundai",
+  "state": "CA"
+ },
+ "111076": {
+  "city": "Los Angeles",
+  "name": "Porsche Beverly Hills",
+  "state": "CA"
+ },
+ "111077": {
+  "city": "Santa Monica",
+  "name": "Audi Santa Monica",
+  "state": "CA"
  },
  "111373": {
   "city": "Doral",

@@ -136,6 +136,10 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 
 def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
+    # Markets dropped from the config leave this table (their listings and snapshots stay,
+    # with their market_id, as history); otherwise Carvana would still be spread into them.
+    ids = [m["id"] for m in cfg["markets"]]
+    conn.execute(f"DELETE FROM markets WHERE market_id NOT IN ({','.join('?' * len(ids))})", ids)
     for m in cfg["markets"]:
         conn.execute(
             "INSERT OR REPLACE INTO markets (market_id, name, zip, radius_mi, state) VALUES (?,?,?,?,?)",
@@ -154,6 +158,11 @@ def seed_targets(conn: sqlite3.Connection, cfg: dict) -> None:
 def apply_city_markets(conn: sqlite3.Connection, cfg: dict) -> None:
     """Place Driveway dealers in markets by city ("Sanford, FL": orl in targets.yaml)."""
     mapping = cfg.get("driveway_city_markets") or {}
+    # Fill in dealers first seen before their vehicle page was looked up.
+    from .sources.driveway import DealerDirectory
+    for did, info in DealerDirectory().data.items():
+        conn.execute("UPDATE stores SET name=?, city=?, state=? WHERE store_id=?",
+                     (info["name"], info["city"], info["state"], f"driveway:{did}"))
     conn.execute("UPDATE stores SET market_id=NULL WHERE store_id LIKE 'driveway:%'")
     for place, market_id in mapping.items():
         city, state = [x.strip() for x in place.rsplit(",", 1)]

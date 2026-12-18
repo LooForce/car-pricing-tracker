@@ -1,0 +1,222 @@
+"""Rank used nameplates by scraped volume and pick representative model years.
+
+    python -m uct.census.analyze --date 2026-12-18 [--prev 2026-12-15]
+
+Reads census/data/<date>/ and writes census/report/:
+  ranking.csv        one row per nameplate: each source's share and rank, the composite
+                     volume index, flow signals, and the published (iSeeCars 2025) rank
+  model_years.csv    top-10 nameplates x model year: pooled share of listings
+  metro_ranks.csv    the top 10 inside each metro (CarMax + Capital One)
+  summary.json       numbers quoted in the write-up
+
+Volume index: each source's share of its own inventory, averaged with equal weight across
+the sources that measure the whole market (CarMax 10 metros, Carvana national, Capital One
+all dealers in the 10 metros). Equal weights keep one big source from deciding the ranking.
+Driveway counts only the candidate models, so it is shown beside the index, not in it.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import json
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .collect import PUBLISHED, ROOT
+from .normalize import model_key
+
+ISEECARS_2025 = {model_key(*p.split("|")): i + 1 for i, p in enumerate(PUBLISHED)}
+CURRENT_10 = [model_key(*p.split("|")) for p in [
+    "Ford|F-150", "Chevrolet|Silverado 1500", "Toyota|RAV4", "Honda|CR-V", "Toyota|Camry",
+    "Honda|Civic", "Toyota|Corolla", "Nissan|Rogue", "Jeep|Grand Cherokee", "Chevrolet|Equinox"]]
+
+
+def rows(path: Path):
+    if path.exists():
+        with gzip.open(path, "rt") as f:
+            for line in f:
+                yield json.loads(line)
+
+
+def share(c: Counter) -> dict:
+    t = sum(c.values()) or 1
+    return {k: v / t for k, v in c.items()}
+
+
+def rank(d: dict) -> dict:
+    return {k: i + 1 for i, (k, _) in enumerate(sorted(d.items(), key=lambda kv: -kv[1]))}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--prev", help="earlier census date, for listings removed since then")
+    ap.add_argument("--recent-days", type=int, default=14)
+    a = ap.parse_args(argv)
+    d = ROOT / "census" / "data" / a.date
+    out = ROOT / "census" / "report"
+    out.mkdir(parents=True, exist_ok=True)
+    asof = datetime.fromisoformat(a.date).replace(tzinfo=timezone.utc)
+    names: dict[str, str] = {}
+
+    # ---- CarMax (10 metros) and Carvana (national): VIN-level
+    cmx, cmx_recent, cmx_res, cmx_metro = Counter(), Counter(), Counter(), defaultdict(Counter)
+    years = defaultdict(Counter)            # key -> year -> listings (all sources pooled)
+    cmx_vins, cvn_vins = {}, {}
+    for r in rows(d / "carmax.jsonl.gz"):
+        k = r.get("key")
+        if not k:
+            continue
+        names.setdefault(k, f"{r['make']} {r['model']}")
+        cmx[k] += 1
+        cmx_metro[r["market"]][k] += 1
+        cmx_vins[r["vin"]] = k
+        years[k][r.get("year")] += 1
+        if r.get("reserved"):
+            cmx_res[k] += 1
+        if r.get("listed"):
+            try:
+                age = (asof - datetime.fromisoformat(r["listed"].replace("Z", "+00:00"))).days
+                if age <= a.recent_days:
+                    cmx_recent[k] += 1
+            except ValueError:
+                pass
+    cvn, cvn_pend = Counter(), Counter()
+    for r in rows(d / "carvana.jsonl.gz"):
+        k = r.get("key")
+        if not k:
+            continue
+        names.setdefault(k, f"{r['make']} {r['model']}")
+        cvn[k] += 1
+        cvn_vins[r["vin"]] = k
+        years[k][r.get("year")] += 1
+        if r.get("pending"):
+            cvn_pend[k] += 1
+
+    # ---- Capital One: every dealer within 25 miles of each metro center
+    c1, c1_metro = Counter(), defaultdict(Counter)
+    p = d / "c1_makes.json"
+    if p.exists():
+        for mid, mk in json.loads(p.read_text())["markets"].items():
+            for s in (mk.get("makes") or {}).values():
+                for raw, v in (s.get("models_25mi") or {}).items():
+                    make, model = raw.split("~", 1)
+                    k = model_key(make, model)
+                    names.setdefault(k, f"{make} {model}")
+                    c1[k] += v
+                    c1_metro[mid][k] += v
+    c1_recent, c1_50 = Counter(), Counter()
+    p = d / "c1_models.json"
+    if p.exists():
+        for mid, models in json.loads(p.read_text())["markets"].items():
+            for k, s in models.items():
+                c1_recent[k] += s.get("recent_arrivals_25mi") or 0
+                c1_50[k] += (s.get("radius") or {}).get("50") or 0
+                for y, v in (s.get("years_25mi") or {}).items():
+                    try:
+                        years[k][int(y)] += v or 0
+                    except ValueError:
+                        pass
+    dw = {}
+    p = d / "driveway_models.json"
+    if p.exists():
+        dw = {k: v.get("national_used") or 0 for k, v in json.loads(p.read_text())["models"].items()}
+
+    # ---- removals since the previous census (VINs gone = sold or wholesaled)
+    removed = {}
+    if a.prev:
+        pd_ = ROOT / "census" / "data" / a.prev
+        for src, now in (("carmax", cmx_vins), ("carvana", cvn_vins)):
+            before = {r["vin"]: r.get("key") for r in rows(pd_ / f"{src}.jsonl.gz") if r.get("key")}
+            gone, base = Counter(), Counter()
+            for vin, k in before.items():
+                base[k] += 1
+                if vin not in now:
+                    gone[k] += 1
+            removed[src] = (gone, base)
+
+    # ---- composite volume index
+    sh = {"carmax": share(cmx), "carvana": share(cvn), "c1": share(c1)}
+    sh = {s: v for s, v in sh.items() if v}
+    rk = {s: rank(v) for s, v in sh.items()}
+    keys = set().union(*[set(v) for v in sh.values()])
+    index = {k: sum(v.get(k, 0) for v in sh.values()) / len(sh) for k in keys}
+    irank = rank(index)
+    flow_parts = {}
+    if cmx_recent:
+        flow_parts["cmx_recent"] = share(cmx_recent)
+    if c1_recent:
+        flow_parts["c1_recent"] = share(c1_recent)
+    for src, (gone, _) in removed.items():
+        flow_parts[f"{src}_removed"] = share(gone)
+    flow = {k: sum(v.get(k, 0) for v in flow_parts.values()) / len(flow_parts) for k in keys} if flow_parts else {}
+    frank = rank(flow) if flow else {}
+
+    top = sorted(keys, key=lambda k: -index[k])
+    fields = ["rank", "nameplate", "key", "volume_index_pct", "carmax_share_pct", "carmax_rank",
+              "carvana_share_pct", "carvana_rank", "c1_share_pct", "c1_rank", "ranks_min_max",
+              "carmax_listings", "carvana_listings", "c1_listings_25mi", "c1_listings_50mi",
+              "driveway_national", "carmax_new_14d", "carmax_reserved", "carvana_pending",
+              "c1_recent_arrivals", "flow_index_pct", "flow_rank", "carmax_removed_pct",
+              "carvana_removed_pct", "iseecars_2025_rank", "in_current_list"]
+    with open(out / "ranking.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        for k in top[:60]:
+            rs = [rk[s].get(k) for s in rk if rk[s].get(k)]
+            rem = {src: (g[k] / b[k] if b.get(k) else None) for src, (g, b) in removed.items()}
+            w.writerow({
+                "rank": irank[k], "nameplate": names.get(k, k), "key": k,
+                "volume_index_pct": round(100 * index[k], 2),
+                "carmax_share_pct": round(100 * sh.get("carmax", {}).get(k, 0), 2), "carmax_rank": rk.get("carmax", {}).get(k),
+                "carvana_share_pct": round(100 * sh.get("carvana", {}).get(k, 0), 2), "carvana_rank": rk.get("carvana", {}).get(k),
+                "c1_share_pct": round(100 * sh.get("c1", {}).get(k, 0), 2), "c1_rank": rk.get("c1", {}).get(k),
+                "ranks_min_max": f"{min(rs)}-{max(rs)}" if rs else "",
+                "carmax_listings": cmx.get(k, 0), "carvana_listings": cvn.get(k, 0),
+                "c1_listings_25mi": c1.get(k, 0), "c1_listings_50mi": c1_50.get(k) or "",
+                "driveway_national": dw.get(k, ""), "carmax_new_14d": cmx_recent.get(k, 0),
+                "carmax_reserved": cmx_res.get(k, 0), "carvana_pending": cvn_pend.get(k, 0),
+                "c1_recent_arrivals": c1_recent.get(k) or "",
+                "flow_index_pct": round(100 * flow.get(k, 0), 2) if flow else "", "flow_rank": frank.get(k, ""),
+                "carmax_removed_pct": round(100 * rem["carmax"], 1) if rem.get("carmax") is not None else "",
+                "carvana_removed_pct": round(100 * rem["carvana"], 1) if rem.get("carvana") is not None else "",
+                "iseecars_2025_rank": ISEECARS_2025.get(k, ""), "in_current_list": "yes" if k in CURRENT_10 else "",
+            })
+
+    # ---- model years for the top 10
+    with open(out / "model_years.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        yrs = list(range(2015, 2027))
+        w.writerow(["nameplate"] + yrs)
+        for k in top[:10]:
+            tot = sum(v for y, v in years[k].items() if y in yrs) or 1
+            w.writerow([names.get(k, k)] + [round(100 * years[k].get(y, 0) / tot, 1) for y in yrs])
+
+    # ---- per-metro top 10
+    with open(out / "metro_ranks.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["metro", "source", "rank", "nameplate", "listings", "share_pct"])
+        for label, data in (("carmax", cmx_metro), ("capitalone_all_dealers_25mi", c1_metro)):
+            for mid, cnt in sorted(data.items()):
+                tot = sum(cnt.values()) or 1
+                for i, (k, v) in enumerate(cnt.most_common(10), 1):
+                    w.writerow([mid, label, i, names.get(k, k), v, round(100 * v / tot, 2)])
+
+    summary = {
+        "date": a.date, "prev": a.prev,
+        "listings": {"carmax": sum(cmx.values()), "carvana": sum(cvn.values()), "c1_25mi": sum(c1.values()),
+                     "driveway_candidates": sum(dw.values())},
+        "nameplates": len(keys), "top10": [names.get(k, k) for k in top[:10]],
+        "flow_top10": [names.get(k, k) for k in sorted(flow, key=lambda k: -flow[k])[:10]] if flow else [],
+        "top10_share_of_inventory_pct": round(100 * sum(index[k] for k in top[:10]), 1),
+        "current10_ranks": {names.get(k, k): irank.get(k) for k in CURRENT_10},
+        "carmax_reserved_total": sum(cmx_res.values()), "carvana_pending_total": sum(cvn_pend.values()),
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

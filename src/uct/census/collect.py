@@ -140,39 +140,54 @@ def cmd_carmax(args):
 
 
 # ---------------------------------------------------------------- Carvana
+CARVANA_MAKES = [
+    "Acura", "Alfa Romeo", "Audi", "BMW", "Buick", "Cadillac", "Chevrolet", "Chrysler", "Dodge",
+    "FIAT", "Fisker", "Ford", "Genesis", "GMC", "Honda", "Hyundai", "INFINITI", "Jaguar", "Jeep",
+    "Kia", "Land Rover", "Lexus", "Lincoln", "Lucid", "MAZDA", "Maserati", "MINI", "Mercedes-Benz",
+    "Mitsubishi", "Nissan", "Polestar", "Porsche", "Ram", "Rivian", "smart", "Subaru", "Tesla",
+    "Toyota", "Volkswagen", "Volvo", "Scion", "Saturn", "Pontiac", "Mercury", "Hummer", "Suzuki",
+    "Bentley", "Lamborghini", "Ferrari", "Aston Martin", "Rolls-Royce", "McLaren", "VinFast",
+]
+CARVANA_WINDOW = 9000   # the search API refuses pages past ~10,000 results
+
+
 def cmd_carvana(args):
+    """Carvana's search refuses pages past ~10,000 results, so the national inventory is read
+    in slices: one per make, and one per make and model year when a make is bigger than that.
+    The sum of slice totals is checked against the unfiltered national total."""
     from ..sources.carvana import API, HEADERS, build_payload
     out = outdir(args.date)
     client = PoliteClient(THROTTLE)
     cookie, session = str(uuid.uuid4()), str(uuid.uuid4())
-    meta = {"total": None, "pages": 0, "dupes": 0}
+    meta = {"national_total": None, "slices": {}, "dupes": 0}
     seen = set()
 
-    def gen():
-        page = 1
+    def fetch(filters, page):
+        body = build_payload("75201", page, filters, cookie, session)
+        body["pagination"]["pageSize"] = 100
+        resp = client.post(API, json=body, headers=HEADERS)
+        if resp.status_code != 200:
+            return None, None
+        d = resp.json()
+        inv = (d.get("data") or d).get("inventory") or {}
+        return inv.get("vehicles") or [], inv.get("pagination") or {}
+
+    def slice_rows(label, filters):
+        page, got = 1, 0
         while True:
-            body = build_payload("75201", page, {}, cookie, session)
-            body["pagination"]["pageSize"] = 100
-            try:
-                resp = client.post(API, json=body, headers=HEADERS)
-            except Blocked as e:
-                meta["error"] = str(e)
+            vs, pg = fetch(filters, page)
+            if vs is None:
+                meta["slices"][label] = {**meta["slices"].get(label, {}), "stopped_at_page": page}
                 return
-            if resp.status_code != 200:
-                meta["stopped"] = f"HTTP {resp.status_code} at page {page}"
-                return
-            d = resp.json()
-            inv = (d.get("data") or d).get("inventory") or {}
-            pg = inv.get("pagination") or {}
-            meta["total"] = meta["total"] or pg.get("totalMatchedInventory")
-            vs = inv.get("vehicles") or []
-            meta["pages"] = page
+            if page == 1:
+                meta["slices"][label] = {"total": pg.get("totalMatchedInventory")}
             for v in vs:
                 vin = v.get("vin")
                 if not vin or vin in seen:
                     meta["dupes"] += 1
                     continue
                 seen.add(vin)
+                got += 1
                 price = v.get("price")
                 yield {"src": "carvana", "market": "national", "vin": vin, "year": v.get("year"),
                        "make": v.get("make"), "model": v.get("parentModel") or v.get("model"),
@@ -181,16 +196,43 @@ def cmd_carvana(args):
                        "price": price.get("total") if isinstance(price, dict) else price,
                        "miles": v.get("mileage"), "pending": v.get("isPurchasePending"),
                        "location": v.get("locationId"), "tags": v.get("vehicleTags")}
-            if page % 50 == 0:
-                log.info("carvana page %d/%s, %d cars", page, pg.get("totalMatchedPages"), len(seen))
+            meta["slices"][label]["read"] = got
             if not vs or (pg.get("totalMatchedPages") and page >= pg["totalMatchedPages"]):
                 return
             page += 1
 
+    def gen():
+        try:
+            _, pg = fetch({}, 1)
+            meta["national_total"] = (pg or {}).get("totalMatchedInventory")
+            for make in CARVANA_MAKES:
+                total = 0
+                for name in dict.fromkeys([make, make.title(), make.upper()]):
+                    f = {"makes": [{"name": name}]}
+                    vs, pg = fetch(f, 1)
+                    total = (pg or {}).get("totalMatchedInventory") or 0
+                    # an unknown make name could be ignored and widen the search: check it
+                    if total and vs and any((v.get("make") or "").lower() != make.lower() for v in vs):
+                        log.warning("carvana: filter %s returned other makes; skipped", name)
+                        total = 0
+                        continue
+                    if total:
+                        break
+                if not total:
+                    continue
+                if total <= CARVANA_WINDOW:
+                    yield from slice_rows(make, f)
+                else:
+                    for y in range(2000, 2028):
+                        yield from slice_rows(f"{make} {y}", {**f, "year": {"min": y, "max": y}})
+                log.info("carvana %s: %d listed, %d read so far", make, total, len(seen))
+        except Blocked as e:
+            meta["error"] = str(e)
+
     n = write_jsonl(out / "carvana.jsonl.gz", gen())
     meta.update({"finished": stamp(), "rows": n})
     (out / "carvana_meta.json").write_text(json.dumps(meta, indent=1))
-    log.info("carvana: %d rows of %s", n, meta["total"])
+    log.info("carvana: %d rows of %s national", n, meta["national_total"])
 
 
 # ---------------------------------------------------------------- Capital One

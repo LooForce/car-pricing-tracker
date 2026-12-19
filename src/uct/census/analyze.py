@@ -137,7 +137,8 @@ def main(argv=None):
     if a.prev:
         pd_ = ROOT / "census" / "data" / a.prev
         for src, now in (("carmax", cmx_vins), ("carvana", cvn_vins)):
-            before = {r["vin"]: r.get("key") for r in rows(pd_ / f"{src}.jsonl.gz") if r.get("key")}
+            before = {r["vin"]: r.get("key") for r in rows(pd_ / f"{src}.jsonl.gz")
+                      if r.get("key") and r.get("offering", "Used") == "Used"}
             gone, base = Counter(), Counter()
             for vin, k in before.items():
                 base[k] += 1

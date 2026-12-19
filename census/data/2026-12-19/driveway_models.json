@@ -1,0 +1,275 @@
+{
+ "finished": "2026-12-19T14:07:13+00:00",
+ "models": {
+  "nissan|rogue": {
+   "make": "Nissan",
+   "model": "Rogue",
+   "national_used": 275,
+   "sample_models": {
+    "Rogue": 22
+   }
+  },
+  "jeep|grandcherokee": {
+   "make": "Jeep",
+   "model": "Grand Cherokee",
+   "national_used": 352,
+   "sample_models": {
+    "Grand Cherokee": 22
+   }
+  },
+  "jeep|wrangler": {
+   "make": "Jeep",
+   "model": "Wrangler",
+   "national_used": 548,
+   "sample_models": {
+    "Wrangler": 22
+   }
+  },
+  "ram|1500": {
+   "make": "Ram",
+   "model": "1500",
+   "national_used": 503,
+   "sample_models": {
+    "1500": 22
+   }
+  },
+  "toyota|rav4": {
+   "make": "Toyota",
+   "model": "RAV4",
+   "national_used": 757,
+   "sample_models": {
+    "RAV4": 22
+   }
+  },
+  "jeep|compass": {
+   "make": "Jeep",
+   "model": "Compass",
+   "national_used": 251,
+   "sample_models": {
+    "Compass": 22
+   }
+  },
+  "nissan|altima": {
+   "make": "Nissan",
+   "model": "Altima",
+   "national_used": 217,
+   "sample_models": {
+    "Altima": 22
+   }
+  },
+  "honda|civic": {
+   "make": "Honda",
+   "model": "Civic",
+   "national_used": 752,
+   "sample_models": {
+    "Civic": 22
+   }
+  },
+  "honda|crv": {
+   "make": "Honda",
+   "model": "CR-V",
+   "national_used": 923,
+   "sample_models": {
+    "CR-V": 22
+   }
+  },
+  "hyundai|tucson": {
+   "make": "Hyundai",
+   "model": "Tucson",
+   "national_used": 297,
+   "sample_models": {
+    "Tucson": 22
+   }
+  },
+  "tesla|modely": {
+   "make": "Tesla",
+   "model": "Model Y",
+   "national_used": 134,
+   "sample_models": {
+    "Model Y": 22
+   }
+  },
+  "hyundai|elantra": {
+   "make": "Hyundai",
+   "model": "Elantra",
+   "national_used": 264,
+   "sample_models": {
+    "Elantra": 22
+   }
+  },
+  "tesla|model3": {
+   "make": "Tesla",
+   "model": "Model 3",
+   "national_used": 113,
+   "sample_models": {
+    "Model 3": 22
+   }
+  },
+  "nissan|sentra": {
+   "make": "Nissan",
+   "model": "Sentra",
+   "national_used": 191,
+   "sample_models": {
+    "Sentra": 22
+   }
+  },
+  "toyota|corolla": {
+   "make": "Toyota",
+   "model": "Corolla",
+   "national_used": 442,
+   "sample_models": {
+    "Corolla": 22
+   }
+  },
+  "honda|accord": {
+   "make": "Honda",
+   "model": "Accord",
+   "national_used": 661,
+   "sample_models": {
+    "Accord": 22
+   }
+  },
+  "toyota|camry": {
+   "make": "Toyota",
+   "model": "Camry",
+   "national_used": 524,
+   "sample_models": {
+    "Camry": 22
+   }
+  },
+  "volkswagen|tiguan": {
+   "make": "Volkswagen",
+   "model": "Tiguan",
+   "national_used": 172,
+   "sample_models": {
+    "Tiguan": 22
+   }
+  },
+  "ford|f150": {
+   "make": "Ford",
+   "model": "F-150",
+   "national_used": 665,
+   "sample_models": {
+    "F-150": 22
+   }
+  },
+  "chevrolet|silverado1500": {
+   "make": "Chevrolet",
+   "model": "Silverado 1500",
+   "national_used": 391,
+   "sample_models": {
+    "Silverado 1500": 22
+   }
+  },
+  "chevrolet|equinox": {
+   "make": "Chevrolet",
+   "model": "Equinox",
+   "national_used": 286,
+   "sample_models": {
+    "Equinox": 22
+   }
+  },
+  "chevrolet|trax": {
+   "make": "Chevrolet",
+   "model": "Trax",
+   "national_used": 110,
+   "sample_models": {
+    "Trax": 22
+   }
+  },
+  "chrysler|pacifica": {
+   "make": "Chrysler",
+   "model": "Pacifica",
+   "national_used": 254,
+   "sample_models": {
+    "Pacifica": 22
+   }
+  },
+  "mazda|cx5": {
+   "make": "Mazda",
+   "model": "CX-5",
+   "national_used": 257,
+   "sample_models": {
+    "CX-5": 22
+   }
+  },
+  "kia|sportage": {
+   "make": "Kia",
+   "model": "Sportage",
+   "national_used": 156,
+   "sample_models": {
+    "Sportage": 22
+   }
+  },
+  "toyota|tacoma": {
+   "make": "Toyota",
+   "model": "Tacoma",
+   "national_used": 424,
+   "sample_models": {
+    "Tacoma": 22
+   }
+  },
+  "hyundai|santafe": {
+   "make": "Hyundai",
+   "model": "Santa Fe",
+   "national_used": 226,
+   "sample_models": {
+    "Santa Fe": 22
+   }
+  },
+  "ford|explorer": {
+   "make": "Ford",
+   "model": "Explorer",
+   "national_used": 314,
+   "sample_models": {
+    "Explorer": 22
+   }
+  },
+  "ford|escape": {
+   "make": "Ford",
+   "model": "Escape",
+   "national_used": 296,
+   "sample_models": {
+    "Escape": 22
+   }
+  },
+  "nissan|kicks": {
+   "make": "Nissan",
+   "model": "Kicks",
+   "national_used": 55,
+   "sample_models": {
+    "Kicks": 22
+   }
+  },
+  "chevrolet|malibu": {
+   "make": "Chevrolet",
+   "model": "Malibu Limited",
+   "national_used": null,
+   "sample_models": {}
+  },
+  "gmc|sierra1500": {
+   "make": "GMC",
+   "model": "Sierra 1500",
+   "national_used": 240,
+   "sample_models": {
+    "Sierra 1500": 22
+   }
+  },
+  "ford|edge": {
+   "make": "Ford",
+   "model": "Edge",
+   "national_used": 126,
+   "sample_models": {
+    "Edge": 22
+   }
+  },
+  "toyota|highlander": {
+   "make": "Toyota",
+   "model": "Highlander",
+   "national_used": 288,
+   "sample_models": {
+    "Highlander": 22
+   }
+  }
+ }
+}

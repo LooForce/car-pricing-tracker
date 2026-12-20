@@ -1,0 +1,370 @@
+{
+ "finished": "2026-12-20T10:00:14+00:00",
+ "probes": [
+  [
+   2023,
+   "toyota",
+   "camry"
+  ],
+  [
+   2023,
+   "toyota",
+   "rav4"
+  ],
+  [
+   2023,
+   "honda",
+   "cr-v"
+  ],
+  [
+   2023,
+   "ford",
+   "f-150"
+  ],
+  [
+   2023,
+   "chevrolet",
+   "silverado-1500"
+  ],
+  [
+   2023,
+   "nissan",
+   "rogue"
+  ]
+ ],
+ "metros": {
+  "nyc": {
+   "name": "New York",
+   "zip": "10001",
+   "c1_city": "new-york-ny",
+   "carmax_50mi": 819,
+   "all_dealers_25mi": 39907,
+   "all_dealers_50mi": 65803,
+   "probe_cars": 440,
+   "an_cars": 0,
+   "lad_cars": 0,
+   "an_dealers": [],
+   "lad_dealers": []
+  },
+  "lax": {
+   "name": "Los Angeles",
+   "zip": "90012",
+   "c1_city": "los-angeles-ca",
+   "carmax_50mi": 7518,
+   "all_dealers_25mi": 29406,
+   "all_dealers_50mi": 54275,
+   "probe_cars": 374,
+   "an_cars": 2,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION FORD TORRANCE",
+    "AutoNation Toyota Buena Park"
+   ],
+   "lad_dealers": []
+  },
+  "chi": {
+   "name": "Chicago",
+   "zip": "60601",
+   "c1_city": "chicago-il",
+   "carmax_50mi": 4591,
+   "all_dealers_25mi": 28658,
+   "all_dealers_50mi": 58951,
+   "probe_cars": 334,
+   "an_cars": 1,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AutoNation Honda Ohare"
+   ],
+   "lad_dealers": []
+  },
+  "dfw": {
+   "name": "Dallas-Fort Worth",
+   "zip": "75201",
+   "c1_city": "dallas-tx",
+   "carmax_50mi": 3501,
+   "all_dealers_25mi": 37264,
+   "all_dealers_50mi": 48740,
+   "probe_cars": 422,
+   "an_cars": 15,
+   "lad_cars": 0,
+   "an_dealers": [
+    "Autonation Cdjr N Richland Hills",
+    "Autonation Chevrolet North Richland Hills",
+    "Autonation Ford Arlington",
+    "Autonation Ford Fort Worth",
+    "Autonation Ford Frisco",
+    "Autonation Honda Lewisville",
+    "Autonation Usa Plano"
+   ],
+   "lad_dealers": []
+  },
+  "hou": {
+   "name": "Houston",
+   "zip": "77002",
+   "c1_city": "houston-tx",
+   "carmax_50mi": 3573,
+   "all_dealers_25mi": 35478,
+   "all_dealers_50mi": 40348,
+   "probe_cars": 450,
+   "an_cars": 5,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION FORD KATY",
+    "AUTONATION USA KATY",
+    "AutoNation Chrysler Dodge Jeep Ram Spring"
+   ],
+   "lad_dealers": []
+  },
+  "phl": {
+   "name": "Philadelphia",
+   "zip": "19103",
+   "c1_city": "philadelphia-pa",
+   "carmax_50mi": 1612,
+   "all_dealers_25mi": 24621,
+   "all_dealers_50mi": 43488,
+   "probe_cars": 341,
+   "an_cars": 0,
+   "lad_cars": 0,
+   "an_dealers": [],
+   "lad_dealers": []
+  },
+  "atl": {
+   "name": "Atlanta",
+   "zip": "30303",
+   "c1_city": "atlanta-ga",
+   "carmax_50mi": 3905,
+   "all_dealers_25mi": 29729,
+   "all_dealers_50mi": 43715,
+   "probe_cars": 398,
+   "an_cars": 2,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AutoNation Toyota Thornton Road"
+   ],
+   "lad_dealers": []
+  },
+  "dca": {
+   "name": "Washington DC",
+   "zip": "20001",
+   "c1_city": "washington-dc",
+   "carmax_50mi": 4576,
+   "all_dealers_25mi": 27796,
+   "all_dealers_50mi": 45504,
+   "probe_cars": 336,
+   "an_cars": 3,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AutoNation Honda Dulles"
+   ],
+   "lad_dealers": []
+  },
+  "mia": {
+   "name": "Miami",
+   "zip": "33131",
+   "c1_city": "miami-fl",
+   "carmax_50mi": 817,
+   "all_dealers_25mi": 20370,
+   "all_dealers_50mi": 28970,
+   "probe_cars": 319,
+   "an_cars": 13,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AutoNation Chevrolet Coral Gables",
+    "AutoNation Chevrolet Doral",
+    "AutoNation Chevrolet Pembroke Pines",
+    "AutoNation Honda Hollywood",
+    "AutoNation Honda Miami Lakes",
+    "AutoNation Nissan Miami",
+    "AutoNation Toyota Weston"
+   ],
+   "lad_dealers": []
+  },
+  "sfo": {
+   "name": "SF Bay Area",
+   "zip": "94103",
+   "c1_city": "san-francisco-ca",
+   "carmax_50mi": 1805,
+   "all_dealers_25mi": 8776,
+   "all_dealers_50mi": 20709,
+   "probe_cars": 145,
+   "an_cars": 1,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION TOYOTA HAYWARD"
+   ],
+   "lad_dealers": []
+  },
+  "bos": {
+   "name": "Boston",
+   "zip": "02108",
+   "c1_city": "boston-ma",
+   "carmax_50mi": 1187,
+   "all_dealers_25mi": 16085,
+   "all_dealers_50mi": 35515,
+   "probe_cars": 371,
+   "an_cars": 0,
+   "lad_cars": 0,
+   "an_dealers": [],
+   "lad_dealers": []
+  },
+  "phx": {
+   "name": "Phoenix",
+   "zip": "85004",
+   "c1_city": "phoenix-az",
+   "carmax_50mi": 1367,
+   "all_dealers_25mi": 23052,
+   "all_dealers_50mi": 23966,
+   "probe_cars": 302,
+   "an_cars": 22,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION FORD SCOTTSDALE",
+    "AUTONATION USA PHOENIX",
+    "AutoNation Chevrolet Arrowhead",
+    "AutoNation Chevrolet Gilbert",
+    "AutoNation Chevrolet Mesa",
+    "AutoNation Honda Chandler",
+    "AutoNation Nissan Chandler",
+    "AutoNation Nissan Tempe",
+    "AutoNation Subaru Scottsdale"
+   ],
+   "lad_dealers": []
+  },
+  "sea": {
+   "name": "Seattle",
+   "zip": "98101",
+   "c1_city": "seattle-wa",
+   "carmax_50mi": 1351,
+   "all_dealers_25mi": 11786,
+   "all_dealers_50mi": 19922,
+   "probe_cars": 165,
+   "an_cars": 2,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION FORD BELLEVUE"
+   ],
+   "lad_dealers": []
+  },
+  "den": {
+   "name": "Denver",
+   "zip": "80202",
+   "c1_city": "denver-co",
+   "carmax_50mi": 7964,
+   "all_dealers_25mi": 16822,
+   "all_dealers_50mi": 19889,
+   "probe_cars": 241,
+   "an_cars": 17,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION BUICK GMC PARK MEADOWS",
+    "AUTONATION BUICK GMC WEST",
+    "AUTONATION CHEVROLET NORTH",
+    "AUTONATION CHRYSLER JEEP DODGE RAM SOUTHWEST",
+    "AUTONATION CHRYSLER JEEP WEST",
+    "AUTONATION SUBARU ARAPAHOE",
+    "AUTONATION SUBARU WEST",
+    "AutoNation Chrysler Jeep Broadway",
+    "AutoNation Ford Arapahoe",
+    "AutoNation Toyota Arapahoe",
+    "AutoNation USA Denver 104"
+   ],
+   "lad_dealers": []
+  },
+  "tpa": {
+   "name": "Tampa",
+   "zip": "33602",
+   "c1_city": "tampa-fl",
+   "carmax_50mi": 1028,
+   "all_dealers_25mi": 18307,
+   "all_dealers_50mi": 26768,
+   "probe_cars": 346,
+   "an_cars": 15,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AutoNation Chevrolet South Clearwater",
+    "AutoNation Ford St Petersburg",
+    "AutoNation Honda Clearwater",
+    "AutoNation Toyota Pinellas Park",
+    "AutoNation USA Wesley Chapel"
+   ],
+   "lad_dealers": []
+  },
+  "orl": {
+   "name": "Orlando",
+   "zip": "32801",
+   "c1_city": "orlando-fl",
+   "carmax_50mi": 1530,
+   "all_dealers_25mi": 15755,
+   "all_dealers_50mi": 23585,
+   "probe_cars": 303,
+   "an_cars": 14,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AutoNation Chevrolet Airport",
+    "AutoNation Chevrolet West Colonial",
+    "AutoNation Ford Sanford",
+    "AutoNation Honda Sanford",
+    "AutoNation Toyota Winter Park",
+    "AutoNation USA Sanford"
+   ],
+   "lad_dealers": []
+  },
+  "las": {
+   "name": "Las Vegas",
+   "zip": "89101",
+   "c1_city": "las-vegas-nv",
+   "carmax_50mi": 1811,
+   "all_dealers_25mi": 11166,
+   "all_dealers_50mi": 11395,
+   "probe_cars": 131,
+   "an_cars": 6,
+   "lad_cars": 0,
+   "an_dealers": [
+    "AUTONATION HONDA EAST LAS VEGAS",
+    "AUTONATION USA HENDERSON",
+    "AutoNation Buick GMC Henderson",
+    "AutoNation Toyota Las Vegas"
+   ],
+   "lad_dealers": []
+  },
+  "san": {
+   "name": "San Diego",
+   "zip": "92101",
+   "c1_city": "san-diego-ca",
+   "carmax_50mi": 6766,
+   "all_dealers_25mi": 7747,
+   "all_dealers_50mi": 11619,
+   "probe_cars": 120,
+   "an_cars": 0,
+   "lad_cars": 0,
+   "an_dealers": [],
+   "lad_dealers": []
+  },
+  "msp": {
+   "name": "Minneapolis",
+   "zip": "55401",
+   "c1_city": "minneapolis-mn",
+   "carmax_50mi": 343,
+   "all_dealers_25mi": 17690,
+   "all_dealers_50mi": 20839,
+   "probe_cars": 321,
+   "an_cars": 0,
+   "lad_cars": 0,
+   "an_dealers": [],
+   "lad_dealers": []
+  },
+  "det": {
+   "name": "Detroit",
+   "zip": "48226",
+   "c1_city": "detroit-mi",
+   "carmax_50mi": 279,
+   "all_dealers_25mi": 17661,
+   "all_dealers_50mi": 25405,
+   "probe_cars": 211,
+   "an_cars": 0,
+   "lad_cars": 0,
+   "an_dealers": [],
+   "lad_dealers": []
+  }
+ }
+}

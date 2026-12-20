@@ -71,5 +71,11 @@ Outputs in `reports/`:
 - `config/targets.yaml` starts with a placeholder top-10 model list and candidate markets. Replace them with cited sources before the final run.
 - AutoNation comes through an aggregator (Capital One Auto Navigator), so its prices are the ones the dealer syndicates. Its 50-mile reach is built from overlapping 25-mile city pages, using approximate suburb distances, so coverage near the edge of the circle is approximate.
 - Driveway search gives only the store's state; each new dealer's city is read once from one of its vehicle pages (config/driveway_dealers.json) and mapped to a market with `driveway_city_markets`.
-- Markets (Dec 18): Dallas, Houston, Atlanta, Phoenix, Miami, Tampa, Las Vegas, Los Angeles, SF Bay Area, Washington DC (DC/MD/VA). Denver, Orlando and Seattle were dropped (no or thin Lithia/AutoNation overlap); their rows stay in the database as history.
+- Markets (Dec 18): Dallas, Houston, Atlanta, Phoenix, Miami, Tampa, Las Vegas, Los Angeles, Orlando, Washington DC (DC/MD/VA). Denver and Seattle were dropped (Dec 18), and SF Bay Area was tried and dropped the same day (no or thin Lithia/AutoNation overlap); their rows stay in the database as history.
 - The response fields were taken from public documentation of these endpoints and are covered by offline tests. The first live run confirms them, and a parser fix can be replayed against the saved raw JSON.
+
+## Dashboard
+
+`python dashboard/build.py` writes `reports/dashboard.html`, one self-contained page built from the database. Open it in a browser to filter listings by dealer, market, model, year and mileage, compare like-for-like median prices across dealers, and download either view as CSV.
+
+The workflow `.github/workflows/pages.yml` rebuilds the page after every successful daily scrape and serves it on GitHub Pages at https://looforce.github.io/car-pricing-tracker/ (the repo must be public, with Settings > Pages > Source set to "GitHub Actions").

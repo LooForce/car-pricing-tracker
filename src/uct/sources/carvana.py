@@ -79,6 +79,8 @@ def parse_vehicle(v: dict) -> Listing | None:
         source_listing_id=str(vid) if vid else None,
         url=f"https://www.carvana.com/vehicle/{vid}" if vid else None,
         fees=_fee(v),
+        distance_mi=v.get("drivingMiles"),  # from the search ZIP
+        location_id=str(v["locationId"]) if v.get("locationId") is not None else None,
         raw=v,
     )
     return lst.finalize()
@@ -87,6 +89,29 @@ def parse_vehicle(v: dict) -> Listing | None:
 def unwrap(payload: dict) -> dict:
     inv = (payload.get("data") or payload).get("inventory") or {}
     return inv
+
+
+def location_miles(client: PoliteClient, zip5: str, pages: int = 8) -> dict[str, int]:
+    """Driving miles from zip5 to each Carvana site seen in an unfiltered search from it.
+
+    Every car carries locationId (the site where it sits) and drivingMiles from the search
+    ZIP, so a few pages of all inventory from one metro place many sites relative to it.
+    """
+    cookie_id, session_id = str(uuid.uuid4()), str(uuid.uuid4())
+    out: dict[str, int] = {}
+    for page in range(1, pages + 1):
+        resp = client.post(API, json=build_payload(zip5, page, {}, cookie_id, session_id), headers=HEADERS)
+        if resp.status_code != 200:
+            break
+        vehicles = unwrap(resp.json()).get("vehicles") or []
+        for v in vehicles:
+            loc, miles = v.get("locationId"), to_int(v.get("drivingMiles"))
+            if loc is not None and miles is not None:
+                key = str(loc)
+                out[key] = min(out.get(key, miles), miles)
+        if not vehicles:
+            break
+    return out
 
 
 class CarvanaSource(Source):

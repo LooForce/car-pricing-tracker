@@ -27,6 +27,8 @@ SELECT
       WHEN (COALESCE(v.model, v.listed_model) LIKE 'F150%' OR COALESCE(v.model, v.listed_model) LIKE 'F-150%')
        AND COALESCE(v.model, v.listed_model) NOT LIKE '%Lightning%' THEN 'F-150'
       WHEN COALESCE(v.model, v.listed_model) IN ('Civic Si', 'Civic Type R', 'Civic Hatchback') THEN 'Civic'
+      WHEN COALESCE(v.make, v.listed_make) LIKE 'Ram%'
+       AND COALESCE(v.model, v.listed_model) IN ('1500', 'Ram 1500', '1500 Crew Cab', '1500 Quad Cab') THEN 'Ram 1500'
       ELSE COALESCE(v.model, v.listed_model) END AS model,
     COALESCE(v.model, v.listed_model)           AS raw_model,
     COALESCE(NULLIF(v.trim_key, ''), LOWER(TRIM(COALESCE(v.trim, ''))))  AS trim_key,
@@ -39,7 +41,7 @@ SELECT
          WHEN r.mileage < 60000 THEN '30-60k'
          WHEN r.mileage < 90000 THEN '60-90k'
          ELSE '90k+' END                        AS mileage_band,
-    r.scrape_date, l.first_seen, l.last_seen, l.sources
+    r.scrape_date, l.first_seen, l.last_seen, l.sources, r.location_id
 FROM ranked r
 JOIN listings l ON l.listing_id = r.listing_id
 JOIN vehicles v ON v.vin = l.vin
@@ -49,11 +51,12 @@ WHERE r.rn = 1
 
 -- v_latest: only the 10 target models. Left out (still in v_latest_all and the raw tables):
 -- Grand Cherokee L (only Carvana returns it), hybrids and plug-ins (RAV4 Hybrid, RAV4 Prime,
--- Corolla Hybrid, Grand Cherokee 4xe) and stray models (Tahoe, Accord...).
+-- Corolla Hybrid, Grand Cherokee 4xe), Ram 1500 Classic (older generation) and stray models.
 CREATE VIEW v_latest AS
 SELECT * FROM v_latest_all
 WHERE model IN ('F-150', 'Silverado', 'RAV4', 'CR-V', 'Camry', 'Civic', 'Corolla', 'Rogue',
-                'Grand Cherokee', 'Equinox');
+                'Grand Cherokee', 'Ram 1500')
+  AND year IN (SELECT DISTINCT year FROM target_models);
 
 -- Carvana ships anywhere, so each Carvana car sits in every market. Driveway (Lithia) cars
 -- get a market from their dealer's city (driveway_city_markets in targets.yaml); the rest
@@ -63,7 +66,7 @@ CREATE VIEW v_latest_by_market AS
 SELECT listing_id, vin, dealer_group, market_id, store_id, store_name, year, make, model,
        trim_key, drive_type, price, mileage, fees, all_in_price, mileage_band, scrape_date,
        first_seen, last_seen, sources
-FROM v_latest WHERE dealer_group IS NOT 'CVNA' AND market_id IS NOT NULL
+FROM v_latest WHERE dealer_group IS NOT 'CVNA' AND market_id IN (SELECT market_id FROM markets)
 UNION ALL
 SELECT x.listing_id, x.vin, x.dealer_group, m.market_id, x.store_id, x.store_name, x.year,
        x.make, x.model, x.trim_key, x.drive_type, x.price, x.mileage, x.fees,
@@ -111,3 +114,14 @@ SELECT l.dealer_group, l.market_id, s.listing_id, l.vin,
        JULIANDAY(MAX(s.scrape_date)) - JULIANDAY(MIN(s.scrape_date)) AS days_listed
 FROM seq s JOIN listings l USING (listing_id)
 GROUP BY l.dealer_group, l.market_id, s.listing_id, l.vin;
+
+-- Carvana cars physically at a Carvana site within a market's radius (driving miles from the
+-- market ZIP, measured by `uct carvana-locations`). The national pool stays in
+-- v_latest_by_market; this is the local subset, one row per car per market it is near.
+DROP VIEW IF EXISTS v_carvana_local;
+CREATE VIEW v_carvana_local AS
+SELECT x.*, m.market_id AS local_market_id, cl.driving_miles
+FROM v_latest x
+JOIN carvana_locations cl ON cl.location_id = x.location_id
+JOIN markets m ON m.market_id = cl.market_id AND cl.driving_miles <= m.radius_mi
+WHERE x.dealer_group = 'CVNA';

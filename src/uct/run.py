@@ -202,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
     ld = sub.add_parser("load", help="load listing files from parallel jobs into the database")
     ld.add_argument("files", nargs="+")
     sub.add_parser("decode", help="decode new VINs with NHTSA vPIC")
+    cl = sub.add_parser("carvana-locations", help="measure driving miles from each market to Carvana sites")
+    cl.add_argument("--pages", type=int, default=25)
     rep = sub.add_parser("report", help="write comparison CSVs")
     rep.add_argument("--out", default=str(ROOT / "reports"))
     args = p.parse_args(argv)
@@ -216,6 +218,19 @@ def main(argv: list[str] | None = None) -> int:
         load(args.files, conn)
     elif args.cmd == "decode":
         vin.decode_pending(conn)
+    elif args.cmd == "carvana-locations":
+        from .http import PoliteClient
+        from .sources.carvana import location_miles
+        db.seed_targets(conn, cfg)
+        client = PoliteClient(cfg.get("throttle_seconds", 4))
+        try:
+            for m in cfg["markets"]:
+                miles = location_miles(client, m["zip"], args.pages)
+                db.save_carvana_locations(conn, m["id"], miles, utcnow())
+                near = sorted(k for k, v in miles.items() if v <= m["radius_mi"])
+                log.info("carvana sites from %s: %d seen, within %s mi: %s", m["id"], len(miles), m["radius_mi"], near)
+        finally:
+            client.close()
     elif args.cmd == "report":
         db.seed_targets(conn, cfg)  # also re-applies driveway_city_markets
         for path in report.write_reports(conn, Path(args.out)):

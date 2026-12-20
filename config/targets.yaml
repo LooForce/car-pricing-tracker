@@ -1,11 +1,11 @@
 # What the collector searches for. Edit this file to change scope; no code changes needed.
 #
-# Models: 10 high-volume used nameplates. Years: three points on the depreciation curve
-# (about 2, 4 and 6 years old). Replace with a sourced top-10 list before the final run
-# and note the source in `popularity_source`.
-popularity_source: "Placeholder starting list; replace with a cited 2025-2026 used-sales ranking"
+# Models: the top 10 used nameplates from our own scraped-inventory analysis (Dec 18), with
+# published 2025 used-sales rankings (iSeeCars) as a cross-check. Years: three points on the
+# depreciation curve, about 1, 3 and 5 years old.
+popularity_source: "Top-10 used-inventory analysis, Dec 18 2026 (https://claude.ai/artifact/U9XaogKj5JzkwygegB9gS7); cross-checked with iSeeCars 2025 best-selling used vehicles"
 
-years: [2019, 2021, 2023]
+years: [2021, 2023, 2025]
 
 models:
   - {make: Ford,      model: F-150,          carmax: {make: ford, model: f150},          carvana: {make: Ford, model: F-150},           carscom: {make: ford, model: ford-f_150}}
@@ -17,7 +17,7 @@ models:
   - {make: Toyota,    model: Corolla,        carmax: {make: toyota, model: corolla},     carvana: {make: Toyota, model: Corolla},      carscom: {make: toyota, model: toyota-corolla}}
   - {make: Nissan,    model: Rogue,          carmax: {make: nissan, model: rogue},       carvana: {make: Nissan, model: Rogue},        carscom: {make: nissan, model: nissan-rogue}}
   - {make: Jeep,      model: Grand Cherokee, carmax: {make: jeep, model: grand-cherokee}, carvana: {make: Jeep, model: Grand Cherokee}, carscom: {make: jeep, model: jeep-grand_cherokee}}
-  - {make: Chevrolet, model: Equinox,        carmax: {make: chevrolet, model: equinox},  carvana: {make: Chevrolet, model: Equinox},     carscom: {make: chevrolet, model: chevrolet-equinox}}
+  - {make: Ram,       model: "1500",         carmax: {make: ram, model: "1500"},          carvana: {make: Ram, model: "1500"},          carscom: {make: ram, model: ram-1500}}
 
 # Metros where CarMax, AutoNation and Lithia/Driveway all have stores and Carvana delivers.
 # Starting candidates: confirm each against the store locators before the final run.
@@ -40,11 +40,11 @@ markets:
      c1_suburbs: [{city: st-petersburg-fl, offset_mi: 20}, {city: clearwater-fl, offset_mi: 20}, {city: brandon-fl, offset_mi: 11}, {city: wesley-chapel-fl, offset_mi: 25}]}
   - {id: las, name: Las Vegas, zip: "89101", state: NV, radius_mi: 50, c1_city: las-vegas-nv,
      c1_suburbs: [{city: henderson-nv, offset_mi: 16}]}
-  - {id: lax, name: Los Angeles, zip: "90012", state: CA, radius_mi: 50, c1_city: los-angeles-ca,
+  - {id: lax, carmax_exclude_stores: ["El Cajon", "Escondido", "Kearny Mesa", "Murrieta", "Oceanside", "Palm Desert", "Victorville", "Redlands", "Riverside", "Oxnard", "Palmdale"], name: Los Angeles, zip: "90012", state: CA, radius_mi: 50, c1_city: los-angeles-ca,
      c1_suburbs: [{city: burbank-ca, offset_mi: 12}, {city: torrance-ca, offset_mi: 18}, {city: long-beach-ca, offset_mi: 22}, {city: santa-ana-ca, offset_mi: 32}, {city: ontario-ca, offset_mi: 36}, {city: santa-clarita-ca, offset_mi: 30}]}
-  - {id: sfo, name: SF Bay Area, zip: "94103", state: CA, radius_mi: 50, c1_city: san-francisco-ca,
-     c1_suburbs: [{city: oakland-ca, offset_mi: 10}, {city: san-mateo-ca, offset_mi: 18}, {city: hayward-ca, offset_mi: 20}, {city: walnut-creek-ca, offset_mi: 22}, {city: fremont-ca, offset_mi: 33}, {city: san-jose-ca, offset_mi: 42}]}
-  - {id: dca, name: Washington DC, zip: "20001", state: DC, states: [DC, MD, VA], radius_mi: 50, c1_city: washington-dc,
+  - {id: orl, carmax_exclude_stores: ["Melbourne", "Daytona", "Lakeland"], name: Orlando, zip: "32801", state: FL, radius_mi: 50, c1_city: orlando-fl,
+     c1_suburbs: [{city: sanford-fl, offset_mi: 22}, {city: kissimmee-fl, offset_mi: 18}, {city: clermont-fl, offset_mi: 25}]}
+  - {id: dca, carmax_exclude_stores: ["Hagerstown", "Salisbury", "White Marsh"], name: Washington DC, zip: "20001", state: DC, states: [DC, MD, VA], radius_mi: 50, c1_city: washington-dc,
      c1_suburbs: [{city: arlington-va, offset_mi: 4}, {city: silver-spring-md, offset_mi: 8}, {city: fairfax-va, offset_mi: 17}, {city: rockville-md, offset_mi: 15}, {city: laurel-md, offset_mi: 20}, {city: manassas-va, offset_mi: 30}]}
 
 # How a Cars.com seller name is assigned to a public company. Matched case-insensitively
@@ -100,12 +100,32 @@ driveway_city_markets:
   "Florida City, FL": mia
   "Fort Lauderdale, FL": mia
   "Coral Springs, FL": mia
+  "Orlando, FL": orl
+  "Sanford, FL": orl
   "Tampa, FL": tpa
   "Wesley Chapel, FL": tpa
   "New Port Richey, FL": tpa
   "Las Vegas, NV": las
   "Henderson, NV": las
-  # (LA, SF Bay and DC cities are added after their dealers are looked up)
+  "Los Angeles, CA": lax
+  "Anaheim, CA": lax
+  "Calabasas, CA": lax
+  "Costa Mesa, CA": lax
+  "Fontana, CA": lax
+  "Garden Grove, CA": lax
+  "Huntington Beach, CA": lax
+  "Mission Hills, CA": lax
+  "Santa Monica, CA": lax
+  "Sherman Oaks, CA": lax
+  "Thousand Oaks, CA": lax
+  "Torrance, CA": lax
+  "Tustin, CA": lax
+  "Valencia, CA": lax
+  "Van Nuys, CA": lax
+  "Chantilly, VA": dca
+  "Springfield, VA": dca
+  "Sterling, VA": dca
 # Not mapped (over ~50 mi from every market center): Tucson; West Palm Beach; Jacksonville;
 # Reno; Austin, Round Rock, San Antonio, Corpus Christi, Odessa, Midland, Abilene, Bryan,
-# Killeen, San Angelo; Spokane, Kennewick. Lithia has no Denver-area Driveway dealer.
+# Killeen, San Angelo; Spokane, Kennewick; Oxnard, Riverside, Temecula, Mission Viejo,
+# San Diego, Sacramento area, Fresno, Redding, Monterey; Hampton Roads and Roanoke VA. Lithia has no Denver-area Driveway dealer.

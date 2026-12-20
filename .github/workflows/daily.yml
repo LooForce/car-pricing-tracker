@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        market: [dfw, hou, atl, phx, mia, tpa, las, lax, sfo, dca]   # keep in step with config/targets.yaml
+        market: [dfw, hou, atl, phx, mia, tpa, las, lax, orl, dca]   # keep in step with config/targets.yaml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -108,6 +108,11 @@ jobs:
               || echo "::warning::$SRC failed or timed out (exit $?)"
             echo "::endgroup::"
           done
+          # Driving miles from each market ZIP to Carvana sites, for the local-Carvana view.
+          if [[ ",$SOURCES," == *",carvana,"* ]]; then
+            timeout --kill-after=60 40m python -m uct carvana-locations \
+              || echo "::warning::carvana-locations failed or timed out"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

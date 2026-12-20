@@ -1,0 +1,203 @@
+{
+ "built": "2026-12-20T10:35:03+00:00",
+ "models": [
+  {
+   "key": "nissan|rogue",
+   "make": "Nissan",
+   "model": "Rogue",
+   "c1": "nissan-rogue"
+  },
+  {
+   "key": "jeep|grandcherokee",
+   "make": "Jeep",
+   "model": "Grand Cherokee",
+   "c1": "jeep-grand-cherokee"
+  },
+  {
+   "key": "jeep|wrangler",
+   "make": "Jeep",
+   "model": "Wrangler",
+   "c1": "jeep-wrangler"
+  },
+  {
+   "key": "toyota|rav4",
+   "make": "Toyota",
+   "model": "RAV4",
+   "c1": "toyota-rav4"
+  },
+  {
+   "key": "ram|1500",
+   "make": "Ram",
+   "model": "1500",
+   "c1": "ram-1500"
+  },
+  {
+   "key": "ford|f150",
+   "make": "Ford",
+   "model": "F-150",
+   "c1": "ford-f-150"
+  },
+  {
+   "key": "honda|civic",
+   "make": "Honda",
+   "model": "Civic",
+   "c1": "honda-civic"
+  },
+  {
+   "key": "honda|crv",
+   "make": "Honda",
+   "model": "CR-V",
+   "c1": "honda-cr-v"
+  },
+  {
+   "key": "toyota|corolla",
+   "make": "Toyota",
+   "model": "Corolla",
+   "c1": "toyota-corolla"
+  },
+  {
+   "key": "chevrolet|silverado1500",
+   "make": "Chevrolet",
+   "model": "Silverado 1500",
+   "c1": "chevrolet-silverado-1500"
+  },
+  {
+   "key": "nissan|altima",
+   "make": "Nissan",
+   "model": "Altima",
+   "c1": "nissan-altima"
+  },
+  {
+   "key": "toyota|camry",
+   "make": "Toyota",
+   "model": "Camry",
+   "c1": "toyota-camry"
+  },
+  {
+   "key": "hyundai|tucson",
+   "make": "Hyundai",
+   "model": "Tucson",
+   "c1": "hyundai-tucson"
+  },
+  {
+   "key": "hyundai|elantra",
+   "make": "Hyundai",
+   "model": "Elantra",
+   "c1": "hyundai-elantra"
+  },
+  {
+   "key": "jeep|compass",
+   "make": "Jeep",
+   "model": "Compass",
+   "c1": "jeep-compass"
+  },
+  {
+   "key": "nissan|sentra",
+   "make": "Nissan",
+   "model": "Sentra",
+   "c1": "nissan-sentra"
+  },
+  {
+   "key": "honda|accord",
+   "make": "Honda",
+   "model": "Accord",
+   "c1": "honda-accord"
+  },
+  {
+   "key": "tesla|modely",
+   "make": "Tesla",
+   "model": "Model Y",
+   "c1": "tesla-model-y"
+  },
+  {
+   "key": "tesla|model3",
+   "make": "Tesla",
+   "model": "Model 3",
+   "c1": "tesla-model-3"
+  },
+  {
+   "key": "volkswagen|tiguan",
+   "make": "Volkswagen",
+   "model": "Tiguan",
+   "c1": "volkswagen-tiguan"
+  },
+  {
+   "key": "chevrolet|equinox",
+   "make": "Chevrolet",
+   "model": "Equinox",
+   "c1": "chevrolet-equinox"
+  },
+  {
+   "key": "toyota|tacoma",
+   "make": "Toyota",
+   "model": "Tacoma",
+   "c1": "toyota-tacoma"
+  },
+  {
+   "key": "mazda|cx5",
+   "make": "Mazda",
+   "model": "CX-5",
+   "c1": "mazda-cx-5"
+  },
+  {
+   "key": "chevrolet|trax",
+   "make": "Chevrolet",
+   "model": "Trax",
+   "c1": "chevrolet-trax"
+  },
+  {
+   "key": "ford|explorer",
+   "make": "Ford",
+   "model": "Explorer",
+   "c1": "ford-explorer"
+  },
+  {
+   "key": "kia|sportage",
+   "make": "Kia",
+   "model": "Sportage",
+   "c1": "kia-sportage"
+  },
+  {
+   "key": "gmc|sierra1500",
+   "make": "GMC",
+   "model": "Sierra 1500",
+   "c1": "gmc-sierra-1500"
+  },
+  {
+   "key": "hyundai|santafe",
+   "make": "Hyundai",
+   "model": "Santa Fe",
+   "c1": "hyundai-santa-fe"
+  },
+  {
+   "key": "bmw|x3",
+   "make": "BMW",
+   "model": "X3",
+   "c1": "bmw-x3"
+  },
+  {
+   "key": "ford|escape",
+   "make": "Ford",
+   "model": "Escape",
+   "c1": "ford-escape"
+  },
+  {
+   "key": "chevrolet|malibu",
+   "make": "Chevrolet",
+   "model": "Malibu Limited",
+   "c1": "chevrolet-malibu"
+  },
+  {
+   "key": "ford|edge",
+   "make": "Ford",
+   "model": "Edge",
+   "c1": "ford-edge"
+  },
+  {
+   "key": "toyota|highlander",
+   "make": "Toyota",
+   "model": "Highlander",
+   "c1": "toyota-highlander"
+  }
+ ]
+}

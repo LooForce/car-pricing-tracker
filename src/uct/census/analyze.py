@@ -173,12 +173,27 @@ def main(argv=None):
     final = {k: (index[k] + flow.get(k, 0)) / 2 for k in keys} if flow else dict(index)
     frank_final = rank(final)
     top = sorted(keys, key=lambda k: -final[k])
+
+    # Robustness: the top 10 under 8 scorings; a model is recommended if it makes 5 or more.
+    def top10(score):
+        return [k for k, _ in sorted(score.items(), key=lambda kv: -kv[1])[:10]]
+    rem_parts = [share(g) for g, _ in removed.values()]
+    scorings = {
+        "main": final, "stock": index, "movement": flow or index,
+        "removals": {k: sum(p.get(k, 0) for p in rem_parts) for k in keys} if rem_parts else index,
+        "all_dealers": sh.get("c1", index),
+    }
+    for left_out in sh:
+        rest = [v for s_, v in sh.items() if s_ != left_out]
+        scorings[f"no_{left_out}"] = {k: sum(v.get(k, 0) for v in rest) for k in keys}
+    top10_count = Counter(k for sc in scorings.values() for k in top10(sc))
+    recommended = [k for k in top if top10_count[k] >= 5]
     fields = ["rank", "nameplate", "key", "score_pct", "volume_rank", "volume_index_pct", "carmax_share_pct", "carmax_rank",
               "carvana_share_pct", "carvana_rank", "c1_share_pct", "c1_rank", "ranks_min_max",
               "carmax_listings", "carvana_listings", "c1_listings_25mi", "c1_listings_50mi",
               "driveway_national", "carmax_new_14d", "carvana_new_72h", "carvana_pending", "carvana_pending_rate_pct",
               "c1_recent_arrivals", "flow_index_pct", "flow_rank", "carmax_removed_pct",
-              "carvana_removed_pct", "iseecars_2025_rank", "in_current_list"]
+              "carvana_removed_pct", "iseecars_2025_rank", "in_current_list", "top10_in_n_of_8"]
     with open(out / "ranking.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
@@ -203,6 +218,7 @@ def main(argv=None):
                 "carmax_removed_pct": round(100 * rem["carmax"], 1) if rem.get("carmax") is not None else "",
                 "carvana_removed_pct": round(100 * rem["carvana"], 1) if rem.get("carvana") is not None else "",
                 "iseecars_2025_rank": ISEECARS_2025.get(k, ""), "in_current_list": "yes" if k in CURRENT_10 else "",
+                "top10_in_n_of_8": top10_count.get(k, 0),
             })
 
     # ---- model years for the top 10
@@ -233,11 +249,31 @@ def main(argv=None):
         for k in top[:20] + [x for x in CURRENT_10 if x not in top[:20]]:
             w.writerow([names.get(k, k)] + [mranks[m].get(k, "") for m in mids])
 
+    # Model years: three years two apart (about 1, 3 and 5 years old, or older), chosen to hold
+    # the most listings of the recommended models, provided every model has 100+ cars each year.
+    year_options = []
+    for y0 in range(2015, 2022):
+        trio = (y0, y0 + 2, y0 + 4)
+        total = sum(years[k].get(y, 0) for k in recommended for y in trio)
+        fewest = min(years[k].get(y, 0) for k in recommended for y in trio) if recommended else 0
+        year_options.append({"years": trio, "listings": total, "fewest_for_one_model": fewest})
+    ok = [o for o in year_options if o["fewest_for_one_model"] >= 100]
+    year_pick = max(ok, key=lambda o: o["listings"]) if ok else None
+    with open(out / "model_year_options.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["years", "listings", "fewest_for_one_model", "chosen"])
+        for o in year_options:
+            w.writerow(["/".join(map(str, o["years"])), o["listings"], o["fewest_for_one_model"], "yes" if o is year_pick else ""])
+
     summary = {
         "date": a.date, "prev": a.prev,
         "listings": {"carmax": sum(cmx.values()), "carvana": sum(cvn.values()), "c1_25mi": sum(c1.values()),
                      "driveway_candidates": sum(dw.values())},
         "nameplates": len(keys), "top10": [names.get(k, k) for k in top[:10]],
+        "recommended_5_of_8": [names.get(k, k) for k in recommended],
+        "top10_count": {names.get(k, k): top10_count[k] for k in top[:16]},
+        "scorings": list(scorings),
+        "model_years": year_pick,
         "flow_top10": [names.get(k, k) for k in sorted(flow, key=lambda k: -flow[k])[:10]] if flow else [],
         "top10_share_of_inventory_pct": round(100 * sum(index[k] for k in top[:10]), 1),
         "current10_ranks": {names.get(k, k): frank_final.get(k) for k in CURRENT_10},

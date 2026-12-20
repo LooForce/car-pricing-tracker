@@ -20,6 +20,55 @@
   "Ram 1500",
   "Toyota Corolla"
  ],
+ "recommended_5_of_8": [
+  "Nissan Rogue",
+  "Toyota RAV4",
+  "Ford F-150",
+  "Honda Civic",
+  "Toyota Camry",
+  "Jeep Grand Cherokee",
+  "Jeep Wrangler",
+  "Chevrolet Silverado 1500",
+  "Ram 1500",
+  "Honda CR-V"
+ ],
+ "top10_count": {
+  "Nissan Rogue": 8,
+  "Toyota RAV4": 8,
+  "Ford F-150": 6,
+  "Honda Civic": 8,
+  "Toyota Camry": 7,
+  "Jeep Grand Cherokee": 6,
+  "Jeep Wrangler": 5,
+  "Chevrolet Silverado 1500": 5,
+  "Ram 1500": 6,
+  "Toyota Corolla": 4,
+  "Nissan Altima": 3,
+  "Honda CR-V": 6,
+  "Tesla Model Y": 3,
+  "Hyundai Tucson": 2,
+  "Honda Accord": 0,
+  "Nissan Sentra": 1
+ },
+ "scorings": [
+  "main",
+  "stock",
+  "movement",
+  "removals",
+  "all_dealers",
+  "no_carmax",
+  "no_carvana",
+  "no_c1"
+ ],
+ "model_years": {
+  "years": [
+   2021,
+   2023,
+   2025
+  ],
+  "listings": 19047,
+  "fewest_for_one_model": 210
+ },
  "flow_top10": [
   "Nissan Rogue",
   "Ford F-150",

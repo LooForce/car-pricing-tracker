@@ -80,6 +80,72 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+  # CarMax runs on its own runner and writes a file the finish job loads. CarMax sometimes
+  # refuses a runner outright (403 even on robots.txt, Dec 19 and 20). The scraper stops at
+  # the first refusal; if it got nothing, one more attempt is made 30 minutes later on a
+  # fresh runner. No further retries, and nothing else changes in how requests are made.
+  carmax:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true' && contains(inputs.sources || 'carmax', 'carmax')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      rows: ${{ steps.run.outputs.rows }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - id: run
+        run: |
+          ARGS=""
+          [ -n "${{ inputs.markets }}" ] && ARGS="$ARGS --markets ${{ inputs.markets }}"
+          [ -n "${{ inputs.models }}" ] && ARGS="$ARGS --models ${{ inputs.models }}"
+          mkdir -p parts
+          timeout --kill-after=60 80m python -m uct --db /tmp/scratch.db run --sources carmax \
+            --no-raw --skip-decode --out-jsonl parts/carmax_1.jsonl $ARGS \
+            || echo "::warning::carmax failed or timed out (exit $?)"
+          ROWS=$(cat parts/carmax_1.jsonl 2>/dev/null | wc -l)
+          echo "rows=$ROWS" >> "$GITHUB_OUTPUT"
+          [ "$ROWS" -gt 0 ] || echo "::warning::CarMax returned no cars (refused?); a retry will run in 30 minutes"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-carmax-1
+          path: parts/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  carmax_retry:
+    needs: carmax
+    if: needs.carmax.result == 'success' && needs.carmax.outputs.rows == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - run: sleep 1800
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          ARGS=""
+          [ -n "${{ inputs.markets }}" ] && ARGS="$ARGS --markets ${{ inputs.markets }}"
+          [ -n "${{ inputs.models }}" ] && ARGS="$ARGS --models ${{ inputs.models }}"
+          mkdir -p parts
+          timeout --kill-after=60 80m python -m uct --db /tmp/scratch.db run --sources carmax \
+            --no-raw --skip-decode --out-jsonl parts/carmax_2.jsonl $ARGS \
+            || echo "::warning::carmax retry failed or timed out (exit $?)"
+          [ -s parts/carmax_2.jsonl ] || echo "::warning::CarMax refused again; no CarMax data today"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-carmax-2
+          path: parts/
+          retention-days: 3
+          if-no-files-found: ignore
+
   scrape:
     needs: guard
     if: needs.guard.outputs.skip != 'true'
@@ -94,7 +160,7 @@ jobs:
       - run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Scrape CarMax, Carvana, Driveway
+      - name: Scrape Carvana, Driveway
         run: |
           ARGS=""
           [ -n "${{ inputs.markets }}" ] && ARGS="$ARGS --markets ${{ inputs.markets }}"
@@ -103,6 +169,7 @@ jobs:
           # can't stall the others (on 2026-12-15 Driveway hung and the job hit its limit).
           for SRC in ${SOURCES//,/ }; do
             [ "$SRC" = "capitalone" ] && continue
+            [ "$SRC" = "carmax" ] && continue   # own job above
             echo "::group::$SRC"
             timeout --kill-after=60 80m python -m uct run --sources "$SRC" --skip-decode $ARGS \
               || echo "::warning::$SRC failed or timed out (exit $?)"
@@ -134,7 +201,7 @@ jobs:
           if-no-files-found: ignore
 
   finish:
-    needs: [guard, autonation, scrape]
+    needs: [guard, autonation, carmax, carmax_retry, scrape]
     if: always() && needs.guard.outputs.skip != 'true' && needs.scrape.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -161,7 +228,7 @@ jobs:
           merge-multiple: true
       - name: Load AutoNation, decode VINs, build reports
         run: |
-          ls parts/*.jsonl >/dev/null 2>&1 && python -m uct load parts/*.jsonl || echo "no Capital One parts"
+          ls parts/*.jsonl >/dev/null 2>&1 && python -m uct load parts/*.jsonl || echo "no CarMax or Capital One parts"
           python -m uct decode
           python -m uct report
           python - <<'PY'

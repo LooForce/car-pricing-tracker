@@ -137,8 +137,10 @@ def main(argv=None):
     if a.prev:
         pd_ = ROOT / "census" / "data" / a.prev
         for src, now in (("carmax", cmx_vins), ("carvana", cvn_vins)):
+            now_markets = {r["market"] for r in rows(d / f"{src}.jsonl.gz")}
             before = {r["vin"]: r.get("key") for r in rows(pd_ / f"{src}.jsonl.gz")
-                      if r.get("key") and r.get("offering", "Used") == "Used"}
+                      if r.get("key") and r.get("offering", "Used") == "Used"
+                      and r.get("market") in now_markets}  # a metro dropped from scope is not a removal
             gone, base = Counter(), Counter()
             for vin, k in before.items():
                 base[k] += 1

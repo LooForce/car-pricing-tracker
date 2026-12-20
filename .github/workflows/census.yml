@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        step: [carmax, carvana, c1makes]
+        step: [carmax, carvana, c1makes, screen]
     steps:
       - uses: actions/checkout@v4
       - name: Selected?
@@ -39,7 +39,7 @@ jobs:
       - if: steps.sel.outputs.run == '1'
         run: |
           pip install -r requirements.txt
-          [ "${{ matrix.step }}" = "c1makes" ] && python -m playwright install --with-deps chromium || true
+          [ "${{ matrix.step }}" = "c1makes" -o "${{ matrix.step }}" = "screen" ] && python -m playwright install --with-deps chromium || true
       - if: steps.sel.outputs.run == '1'
         run: timeout 225m python -m uct.census.collect ${{ matrix.step }} || echo "::warning::${{ matrix.step }} failed"
       - uses: actions/upload-artifact@v4

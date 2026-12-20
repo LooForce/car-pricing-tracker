@@ -370,6 +370,82 @@ def cmd_driveway(args):
     (out / "driveway_models.json").write_text(json.dumps({"finished": stamp(), "models": res}, indent=1))
 
 
+
+# ---------------------------------------------------------------- market screen
+# Candidate metros: the largest US auto markets, before any overlap filter.
+SCREEN_METROS = [
+    ("nyc", "New York", "10001", "new-york-ny"), ("lax", "Los Angeles", "90012", "los-angeles-ca"),
+    ("chi", "Chicago", "60601", "chicago-il"), ("dfw", "Dallas-Fort Worth", "75201", "dallas-tx"),
+    ("hou", "Houston", "77002", "houston-tx"), ("phl", "Philadelphia", "19103", "philadelphia-pa"),
+    ("atl", "Atlanta", "30303", "atlanta-ga"), ("dca", "Washington DC", "20001", "washington-dc"),
+    ("mia", "Miami", "33131", "miami-fl"), ("sfo", "SF Bay Area", "94103", "san-francisco-ca"),
+    ("bos", "Boston", "02108", "boston-ma"), ("phx", "Phoenix", "85004", "phoenix-az"),
+    ("sea", "Seattle", "98101", "seattle-wa"), ("den", "Denver", "80202", "denver-co"),
+    ("tpa", "Tampa", "33602", "tampa-fl"), ("orl", "Orlando", "32801", "orlando-fl"),
+    ("las", "Las Vegas", "89101", "las-vegas-nv"), ("san", "San Diego", "92101", "san-diego-ca"),
+    ("msp", "Minneapolis", "55401", "minneapolis-mn"), ("det", "Detroit", "48226", "detroit-mi"),
+]
+# Probe models for dealer-group presence: high-volume 2023 models every franchise group stocks.
+SCREEN_PROBES = [(2023, "toyota", "camry"), (2023, "toyota", "rav4"), (2023, "honda", "cr-v"),
+                 (2023, "ford", "f-150"), (2023, "chevrolet", "silverado-1500"), (2023, "nissan", "rogue")]
+
+
+def cmd_screen(args):
+    """Market screen: for each candidate metro, the size of the used market (every dealer
+    within 25 mi, Capital One), CarMax's stock, and how many AutoNation and Lithia cars show up
+    on Capital One pages for six high-volume 2023 models (25 mi)."""
+    from ..groups import GroupMatcher
+    from ..sources.browser import BrowserSession
+    from ..sources.capitalone import extract_listings, landing_url
+    out = outdir(args.date)
+    stores_path = ROOT / "config" / "stores.yaml"
+    matcher = GroupMatcher(CFG["dealer_groups"], yaml.safe_load(stores_path.read_text()) if stores_path.exists() else {})
+    client = PoliteClient(THROTTLE)
+    session = BrowserSession(THROTTLE)
+    res = {}
+    try:
+        for mid, name, zip5, city in SCREEN_METROS:
+            r = {"name": name, "zip": zip5, "c1_city": city}
+            try:
+                params = {"uri": "/cars", "zipCode": zip5, "radius": "radius-50", "shipping": 0,
+                          "sort": "price-asc", "skip": 0, "take": 1}
+                resp = client.get(CMX + "?" + urlencode(params, safe="/"),
+                                  headers={"Referer": "https://www.carmax.com/cars"})
+                r["carmax_50mi"] = resp.json().get("totalCount") if "json" in resp.headers.get("content-type", "") else None
+            except Exception as e:  # noqa: BLE001
+                r["carmax_error"] = str(e)
+            p = c1_props(session, f"{C1}/used/in-{city}")
+            if p:
+                s_ = c1_summary(p)
+                r["all_dealers_25mi"] = s_["count_25mi"]
+                r["all_dealers_50mi"] = (s_["radius"] or {}).get("50")
+            groups, dealers, probe_cars = Counter(), {"AN": set(), "LAD": set()}, 0
+            for year, make, model in SCREEN_PROBES:
+                for page_no in range(1, args.screen_pages + 1):
+                    page, _ = session.open(landing_url(year, make, model, city, page_no),
+                                           wait_selector="astro-island, [data-testid='vehicle-image']")
+                    try:
+                        items, total = extract_listings(page.content())
+                    finally:
+                        page.close()
+                    for it in items:
+                        probe_cars += 1
+                        g = matcher.match(it.get("dealershipName"))
+                        if g in ("AN", "LAD"):
+                            groups[g] += 1
+                            dealers[g].add(it.get("dealershipName"))
+                    if not items or (total and page_no * 21 >= total):
+                        break
+            r.update({"probe_cars": probe_cars, "an_cars": groups["AN"], "lad_cars": groups["LAD"],
+                      "an_dealers": sorted(d for d in dealers["AN"] if d), "lad_dealers": sorted(d for d in dealers["LAD"] if d)})
+            res[mid] = r
+            log.info("screen %s: %s", mid, {k: v for k, v in r.items() if not k.endswith("dealers")})
+            (out / "market_screen.json").write_text(json.dumps({"finished": None, "metros": res}, indent=1))
+    finally:
+        session.close()
+    (out / "market_screen.json").write_text(json.dumps({"finished": stamp(), "probes": SCREEN_PROBES, "metros": res}, indent=1))
+
+
 # ---------------------------------------------------------------- candidates
 def read_jsonl(path: Path):
     if not path.exists():
@@ -451,14 +527,15 @@ PUBLISHED = [
 def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser(prog="uct.census.collect")
-    ap.add_argument("step", choices=["carmax", "carvana", "c1makes", "c1models", "driveway", "candidates"])
+    ap.add_argument("step", choices=["carmax", "carvana", "c1makes", "c1models", "driveway", "candidates", "screen"])
+    ap.add_argument("--screen-pages", type=int, default=4)
     ap.add_argument("--date", help="output folder date (default: today UTC)")
     ap.add_argument("--markets", type=lambda s: [x for x in s.split(",") if x], default=None)
     ap.add_argument("--top-makes", type=int, default=20)
     ap.add_argument("--top", type=int, default=30)
     args = ap.parse_args(argv)
     {"carmax": cmd_carmax, "carvana": cmd_carvana, "c1makes": cmd_c1makes, "c1models": cmd_c1models,
-     "driveway": cmd_driveway, "candidates": cmd_candidates}[args.step](args)
+     "driveway": cmd_driveway, "candidates": cmd_candidates, "screen": cmd_screen}[args.step](args)
     return 0
 
 

@@ -1,34 +1,35 @@
 {
- "date": "2026-12-19",
- "prev": "2026-12-18",
+ "date": "2026-12-20",
+ "prev": "2026-12-19",
  "listings": {
-  "carmax": 28885,
-  "carvana": 94714,
-  "c1_25mi": 215714,
-  "driveway_candidates": 11464
+  "carmax": 24655,
+  "carvana": 93864,
+  "c1_25mi": 213996,
+  "driveway_candidates": 11442
  },
- "nameplates": 877,
+ "nameplates": 855,
  "top10": [
   "Nissan Rogue",
   "Toyota RAV4",
   "Ford F-150",
-  "Honda Civic",
-  "Toyota Camry",
   "Jeep Grand Cherokee",
-  "Jeep Wrangler",
+  "Toyota Corolla",
+  "Toyota Camry",
+  "Honda Civic",
   "Chevrolet Silverado 1500",
-  "Ram 1500",
-  "Toyota Corolla"
+  "Nissan Altima",
+  "Ram 1500"
  ],
  "recommended_5_of_8": [
   "Nissan Rogue",
   "Toyota RAV4",
   "Ford F-150",
-  "Honda Civic",
-  "Toyota Camry",
   "Jeep Grand Cherokee",
-  "Jeep Wrangler",
+  "Toyota Corolla",
+  "Toyota Camry",
+  "Honda Civic",
   "Chevrolet Silverado 1500",
+  "Nissan Altima",
   "Ram 1500",
   "Honda CR-V"
  ],
@@ -36,19 +37,19 @@
   "Nissan Rogue": 8,
   "Toyota RAV4": 8,
   "Ford F-150": 6,
+  "Jeep Grand Cherokee": 7,
+  "Toyota Corolla": 6,
+  "Toyota Camry": 5,
   "Honda Civic": 8,
-  "Toyota Camry": 7,
-  "Jeep Grand Cherokee": 6,
-  "Jeep Wrangler": 5,
   "Chevrolet Silverado 1500": 5,
-  "Ram 1500": 6,
-  "Toyota Corolla": 4,
-  "Nissan Altima": 3,
+  "Nissan Altima": 5,
+  "Ram 1500": 5,
+  "Jeep Wrangler": 4,
   "Honda CR-V": 6,
-  "Tesla Model Y": 3,
   "Hyundai Tucson": 2,
-  "Honda Accord": 0,
-  "Nissan Sentra": 1
+  "Nissan Sentra": 1,
+  "Hyundai Elantra": 3,
+  "Tesla Model Y": 0
  },
  "scorings": [
   "main",
@@ -60,26 +61,124 @@
   "no_carvana",
   "no_c1"
  ],
+ "top10_by_scoring": {
+  "main": [
+   "Nissan Rogue",
+   "Toyota RAV4",
+   "Ford F-150",
+   "Jeep Grand Cherokee",
+   "Toyota Corolla",
+   "Toyota Camry",
+   "Honda Civic",
+   "Chevrolet Silverado 1500",
+   "Nissan Altima",
+   "Ram 1500"
+  ],
+  "stock": [
+   "Nissan Rogue",
+   "Toyota RAV4",
+   "Jeep Grand Cherokee",
+   "Jeep Wrangler",
+   "Ford F-150",
+   "Honda Civic",
+   "Honda CR-V",
+   "Ram 1500",
+   "Toyota Corolla",
+   "Chevrolet Silverado 1500"
+  ],
+  "movement": [
+   "Nissan Rogue",
+   "Ford F-150",
+   "Toyota Corolla",
+   "Toyota RAV4",
+   "Toyota Camry",
+   "Chevrolet Silverado 1500",
+   "Nissan Altima",
+   "Honda Civic",
+   "Jeep Grand Cherokee",
+   "Ram 1500"
+  ],
+  "removals": [
+   "Nissan Rogue",
+   "Jeep Grand Cherokee",
+   "Jeep Wrangler",
+   "Toyota Corolla",
+   "Toyota RAV4",
+   "Nissan Altima",
+   "Honda CR-V",
+   "Hyundai Elantra",
+   "Honda Civic",
+   "Hyundai Tucson"
+  ],
+  "all_dealers": [
+   "Ford F-150",
+   "Toyota RAV4",
+   "Chevrolet Silverado 1500",
+   "Toyota Camry",
+   "Toyota Corolla",
+   "Ram 1500",
+   "Honda CR-V",
+   "Honda Civic",
+   "Nissan Rogue",
+   "Jeep Grand Cherokee"
+  ],
+  "no_carmax": [
+   "Ford F-150",
+   "Ram 1500",
+   "Jeep Grand Cherokee",
+   "Chevrolet Silverado 1500",
+   "Toyota RAV4",
+   "Jeep Wrangler",
+   "Nissan Rogue",
+   "Honda Civic",
+   "Honda CR-V",
+   "Toyota Camry"
+  ],
+  "no_carvana": [
+   "Nissan Rogue",
+   "Toyota RAV4",
+   "Toyota Corolla",
+   "Toyota Camry",
+   "Nissan Altima",
+   "Ford F-150",
+   "Nissan Sentra",
+   "Honda Civic",
+   "Honda CR-V",
+   "Hyundai Elantra"
+  ],
+  "no_c1": [
+   "Nissan Rogue",
+   "Jeep Grand Cherokee",
+   "Jeep Wrangler",
+   "Toyota RAV4",
+   "Nissan Altima",
+   "Honda Civic",
+   "Jeep Compass",
+   "Honda CR-V",
+   "Hyundai Tucson",
+   "Hyundai Elantra"
+  ]
+ },
  "model_years": {
   "years": [
    2021,
    2023,
    2025
   ],
-  "listings": 19047,
-  "fewest_for_one_model": 210
+  "listings": 21727,
+  "fewest_for_one_model": 183
  },
  "flow_top10": [
   "Nissan Rogue",
   "Ford F-150",
+  "Toyota Corolla",
   "Toyota RAV4",
   "Toyota Camry",
-  "Honda Civic",
   "Chevrolet Silverado 1500",
-  "Toyota Corolla",
-  "Ram 1500",
   "Nissan Altima",
-  "Tesla Model Y"
+  "Honda Civic",
+  "Jeep Grand Cherokee",
+  "Ram 1500"
  ],
  "top10_share_of_inventory_pct": 16.6,
  "current10_ranks": {
@@ -87,12 +186,12 @@
   "Chevrolet Silverado 1500": 8,
   "Toyota RAV4": 2,
   "Honda CR-V": 12,
-  "Toyota Camry": 5,
-  "Honda Civic": 4,
-  "Toyota Corolla": 10,
+  "Toyota Camry": 6,
+  "Honda Civic": 7,
+  "Toyota Corolla": 5,
   "Nissan Rogue": 1,
-  "Jeep Grand Cherokee": 6,
-  "Chevrolet Equinox": 23
+  "Jeep Grand Cherokee": 4,
+  "Chevrolet Equinox": 21
  },
  "volume_top10": [
   "Nissan Rogue",
@@ -103,11 +202,11 @@
   "Honda Civic",
   "Honda CR-V",
   "Ram 1500",
-  "Chevrolet Silverado 1500",
-  "Toyota Camry"
+  "Toyota Corolla",
+  "Chevrolet Silverado 1500"
  ],
- "carvana_pending_total": 17431,
- "carvana_new_cars_dropped": 5173,
+ "carvana_pending_total": 16286,
+ "carvana_new_cars_dropped": 5102,
  "flow_sources": [
   "cmx_recent",
   "c1_recent",

@@ -137,10 +137,12 @@ def main(argv=None):
     if a.prev:
         pd_ = ROOT / "census" / "data" / a.prev
         for src, now in (("carmax", cmx_vins), ("carvana", cvn_vins)):
-            now_markets = {r["market"] for r in rows(d / f"{src}.jsonl.gz")}
+            # A car counts only if its metro and store are still in scope: a metro or store
+            # dropped from the scope between snapshots is not a removal.
+            now_scope = {(r["market"], r.get("store")) for r in rows(d / f"{src}.jsonl.gz")}
             before = {r["vin"]: r.get("key") for r in rows(pd_ / f"{src}.jsonl.gz")
                       if r.get("key") and r.get("offering", "Used") == "Used"
-                      and r.get("market") in now_markets}  # a metro dropped from scope is not a removal
+                      and (r.get("market"), r.get("store")) in now_scope}
             gone, base = Counter(), Counter()
             for vin, k in before.items():
                 base[k] += 1
@@ -273,6 +275,7 @@ def main(argv=None):
         "recommended_5_of_8": [names.get(k, k) for k in recommended],
         "top10_count": {names.get(k, k): top10_count[k] for k in top[:16]},
         "scorings": list(scorings),
+        "top10_by_scoring": {n: [names.get(k, k) for k in top10(sc)] for n, sc in scorings.items()},
         "model_years": year_pick,
         "flow_top10": [names.get(k, k) for k in sorted(flow, key=lambda k: -flow[k])[:10]] if flow else [],
         "top10_share_of_inventory_pct": round(100 * sum(index[k] for k in top[:10]), 1),

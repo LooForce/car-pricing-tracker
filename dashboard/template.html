@@ -161,6 +161,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     </div>
     <p class="lead" id="v-lead"></p>
     <section><h2>By dealer</h2><p>Added: cars seen for the first time. Removed: cars listed in one run and gone in the next, most likely sold (a few are pulled or drop out of search results). Removal rate is removed cars as a share of the starting inventory, a rough read on how fast each dealer turns its lot.</p><div class="scroll"><table id="v-dl"></table></div></section>
+    <section><h2>Current inventory by model</h2><p>Cars listed in the latest run, for each model and dealer. Uses the filters above; the Period picker does not apply.</p><div class="scroll"><table id="v-md"></table></div></section>
     <section><h2>By market</h2><p>All dealers in the filters, combined. Carvana ships nationally, so it has its own row. Lithia cars are placed by their dealer's city.</p><div class="scroll"><table id="v-mk"></table></div></section>
     <section><h2>Run by run</h2><p>Net change (added minus removed) per dealer at each scrape.</p><div class="scroll"><table class="hm" id="v-day"></table></div></section>
     <section><h2>Inventory over time</h2><p>Cars listed on each scrape day. Index shows each line relative to its first day (100), so dealers and markets of different sizes can be compared on one scale.</p>
@@ -515,6 +516,7 @@ function renderInv(){
   const fl=(D.flow||[]).map(([dealer,mk,carModel,year,f,l])=>({dealer,mk,carModel,year,f,l}))
     .filter(x=>(!F0.dealer||x.dealer===F0.dealer)&&(!F0.market||x.mk.includes(F0.market)||(x.dealer==="CVNA"))&&(!F0.model||x.carModel===F0.model)&&(!F0.year||String(x.year)===F0.year));
   renderTS(fl);
+  renderModels(fl,L);
   if(L<1){$("v-lead").textContent="Only one scrape so far, so nothing has been added or removed yet.";for(const id of ["v-dl","v-mk","v-day"])$(id).innerHTML="";invRows=[];$("count").textContent="";return}
   // run days in the period (day 0 is the baseline: everything is "new" then, so it never counts)
   const runs=[];for(let i=1;i<=L;i++)if(!win||DN[i]>DN[L]-win)runs.push(i);
@@ -540,7 +542,17 @@ function renderInv(){
     have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${runs.map(i=>{const xs=fl.filter(x=>x.dealer===d),a=xs.filter(x=>x.f===i).length,r=xs.filter(x=>x.l===i-1).length,n=a-r,base=xs.filter(x=>x.f<=i-1&&x.l>=i-1).length||1;
       return `<td class="h" style="${color("pct",n/base*100)}">${n>=0?"+":"−"}${num(Math.abs(n))}<small>+${num(a)} / −${num(r)}</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
 }
-function invCsv(){return csv(["by","name","current","added","removed","net","removal_rate_pct"],invRows.map(([t,n,x])=>[t,n,x.now,x.add,x.rem,x.net,x.rate==null?"":x.rate.toFixed(2)]))+"\n\n"+csv(["by","name",...D.dates],tsRows.map(([t,n,v])=>[t,n,...v]))}
+let modRows=[];
+function renderModels(fl,L){
+  const cur=fl.filter(x=>x.l===L),ds=DEALERS.filter(d=>fl.some(x=>x.dealer===d)),ms=[...new Set(fl.map(x=>x.carModel))].sort();
+  const c=(m,d)=>cur.filter(x=>(!m||x.carModel===m)&&(!d||x.dealer===d)).length;
+  modRows=ms.map(m=>[m,...ds.map(d=>c(m,d)),c(m)]).sort((a,b)=>b.at(-1)-a.at(-1));
+  modRows.push(["All models",...ds.map(d=>c(null,d)),cur.length]);modRows.dealers=ds;
+  const td=v=>`<td class="n">${num(v)}</td>`;
+  $("v-md").innerHTML=`<thead><tr><th>Model</th>${ds.map(d=>`<th class="n">${esc(NAMES[d])}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>`+
+    modRows.map((r,i)=>`<tr${i===modRows.length-1?' style="font-weight:600"':""}><td>${esc(r[0])}</td>${r.slice(1).map(td).join("")}</tr>`).join("")+"</tbody>";
+}
+function invCsv(){return csv(["by","name","current","added","removed","net","removal_rate_pct"],invRows.map(([t,n,x])=>[t,n,x.now,x.add,x.rem,x.net,x.rate==null?"":x.rate.toFixed(2)]))+"\n\n"+csv(["model",...(modRows.dealers||[]).map(d=>NAMES[d]+"_current"),"total_current"],modRows)+"\n\n"+csv(["by","name",...D.dates],tsRows.map(([t,n,v])=>[t,n,...v]))}
 
 // map
 let mapCache=null,mapTimer=null;

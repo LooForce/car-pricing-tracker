@@ -152,7 +152,7 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <p class="lead" id="m-lead"></p>
     <div id="mapw"></div>
     <div class="keys" id="m-keys"></div>
-    <p class="note">Bubble size: cars listed that day by CarMax, AutoNation and Lithia in the metro (Carvana ships everywhere, so it isn't counted in size). Colour: the cheapest dealer in that metro that day, by mileage-adjusted price on like-for-like cars, Carvana included. The label shows how far it sits below CarMax (or the next cheapest, if CarMax is cheapest). Grey: too few overlapping cars. Follows the Model, Year and Mileage filters.</p>
+    <p class="note">Bubble size: cars listed that day by CarMax, AutoNation and Lithia in the metro (Carvana ships everywhere, so it isn't counted in size). Color: the cheapest dealer in that metro that day, comparing all four dealers, Carvana included, on like-for-like cars after adjusting for mileage. Grey: too few overlapping cars. Follows the Model, Year and Mileage filters. The table below counts cars per metro and dealer; Carvana's national inventory is listed once at the bottom.</p>
     <div class="scroll"><table id="m-t"></table></div>
   </div>
   <div id="inv" hidden>
@@ -563,7 +563,8 @@ function mapData(){
       const R=regress(sub,"KMX","price").est,pr={};if(sub.some(x=>x.dealer==="KMX"))pr.KMX=0;
       for(const d in R)pr[d]=R[d].pct;const ds=Object.keys(pr).sort((a,b)=>pr[a]-pr[b]);
       const best=ds.length>1?ds[0]:null,gap=best?(best==="KMX"?pr[ds[1]]:pr[best]):null;
-      return {m,inv,pr,best,gap}})});
+      const cnt=Object.fromEntries(DEALERS.map(d=>[d,sub.filter(x=>x.dealer===d).length]));
+      return {m,inv,cnt,pr,best,gap}})});
 }
 function renderMap(){
   const M=D.map;if(!M){$("mapw").textContent="Map data missing.";return}
@@ -577,16 +578,19 @@ function drawMap(i){
   const b=day.slice().sort((a,b)=>b.inv-a.inv).map(x=>{const [cx,cy]=M.metros[x.m],r=6+28*Math.sqrt(x.inv/mx),c=x.best?DC[x.best]:"#9a9a94";
     return `<circle class="bb" cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${c}"><title>${esc(D.markets[x.m])}: ${num(x.inv)} local cars${x.best?`; cheapest ${NAMES[x.best]}`:""}</title></circle>`}).join("");
   const lab=day.map(x=>{const [cx,cy]=M.metros[x.m],[dx,dy]=off[x.m]||[0,0],r=6+28*Math.sqrt(x.inv/mx),anchor=dx<0?"end":"start",tx=cx+(dx<0?-r-4:r+4)+(dx||0)*0,ty=cy+dy;
-    return `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(D.markets[x.m])}</text><text class="s" x="${tx}" y="${ty+15}" text-anchor="${anchor}">${x.best?esc(NAMES[x.best]+" "+fPct(x.best==="KMX"?-x.gap:x.gap)):"n/a"}</text>`}).join("");
+    return `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(D.markets[x.m])}</text><text class="s" x="${tx}" y="${ty+15}" text-anchor="${anchor}">${x.best?esc(NAMES[x.best]):"n/a"}</text>`}).join("");
   $("mapw").innerHTML=`<svg viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="US map of the 10 metros">${M.states.map(st=>`<path class="st" d="${st.d}"/>`).join("")}${b}${lab}</svg>`;
   const wins={};day.forEach(x=>{if(x.best)wins[x.best]=(wins[x.best]||0)+1});
   $("m-lead").innerHTML=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]).map(d=>`${esc(NAMES[d])} is cheapest in <b>${wins[d]}</b> of ${day.length} metros`).join(", ")+` on ${esc(fmtD(i))}.`;
-  const present2=DEALERS.filter(d=>d!=="KMX"&&mapCache.flat().some(x=>x.pr[d]!=null));
-  $("m-keys").innerHTML=["KMX",...present2].map(d=>`<span><i style="background:${DC[d]}"></i>${esc(NAMES[d])}</span>`).join("")+`<span><i style="background:#9a9a94"></i>Too few cars</span>`;
-  $("m-t").innerHTML=`<thead><tr><th>Metro</th><th class="n">Local cars</th>${present2.map(d=>`<th class="n">${esc(NAMES[d])} vs CarMax</th>`).join("")}<th>Cheapest</th></tr></thead><tbody>`+
-    day.slice().sort((a,b)=>b.inv-a.inv).map(x=>`<tr><td>${esc(D.markets[x.m])}</td><td class="n">${num(x.inv)}</td>${present2.map(d=>x.pr[d]==null?"<td></td>":`<td class="n">${esc(fPct(x.pr[d]))}</td>`).join("")}<td>${x.best?esc(NAMES[x.best]):""}</td></tr>`).join("")+"</tbody>";
+  const present=DEALERS.filter(d=>mapCache.flat().some(x=>x.pr[d]!=null));
+  $("m-keys").innerHTML=present.map(d=>`<span><i style="background:${DC[d]}"></i>${esc(NAMES[d])}</span>`).join("")+`<span><i style="background:#9a9a94"></i>Too few cars</span>`;
+  const LOC=DEALERS.filter(d=>d!=="CVNA"),cv=day.length?day[0].cnt.CVNA:0;
+  $("m-t").innerHTML=`<thead><tr><th>Metro</th>${LOC.map(d=>`<th class="n">${esc(NAMES[d])}</th>`).join("")}<th class="n">Total</th><th>Cheapest</th></tr></thead><tbody>`+
+    day.slice().sort((a,b)=>b.inv-a.inv).map(x=>`<tr><td>${esc(D.markets[x.m])}</td>${LOC.map(d=>`<td class="n">${num(x.cnt[d])}</td>`).join("")}<td class="n">${num(x.inv)}</td><td>${x.best?esc(NAMES[x.best]):""}</td></tr>`).join("")+
+    `<tr style="font-weight:600"><td>All 10 metros</td>${LOC.map(d=>`<td class="n">${num(day.reduce((t,x)=>t+x.cnt[d],0))}</td>`).join("")}<td class="n">${num(day.reduce((t,x)=>t+x.inv,0))}</td><td></td></tr>`+
+    `<tr><td>Carvana (national, ships to every metro)</td>${LOC.map(()=>"<td></td>").join("")}<td class="n">${num(cv)}</td><td></td></tr></tbody>`;
 }
-function mapCsv(){return csv(["date","metro","local_cars",...DEALERS.map(d=>d+"_vs_KMX_pct"),"cheapest"],mapCache.flatMap((day,i)=>day.map(x=>[D.dates[i],D.markets[x.m],x.inv,...DEALERS.map(d=>x.pr[d]==null?"":x.pr[d].toFixed(2)),x.best||""])))}
+function mapCsv(){return csv(["date","metro",...DEALERS.map(d=>NAMES[d]+"_cars"),"local_cars","cheapest"],mapCache.flatMap((day,i)=>day.map(x=>[D.dates[i],D.markets[x.m],...DEALERS.map(d=>x.cnt[d]),x.inv,x.best||""])))}
 
 // price ladder
 const LS=["model","year","trim","drive","band"];

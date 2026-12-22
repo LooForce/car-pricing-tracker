@@ -78,19 +78,11 @@ def load(db_path: Path) -> dict:
         markets = dict(conn.execute("SELECT market_id, name FROM markets ORDER BY name"))
         years = {y for (y,) in conn.execute("SELECT DISTINCT year FROM target_models")}
         updated = conn.execute("SELECT MAX(scraped_at) FROM price_snapshots").fetchone()[0]
-        # Daily price history for current listings seen on 2+ days. Days are US Pacific dates,
-        # because one evening run crosses midnight UTC and scrape_date (UTC) would split or merge runs.: {id: [[date_index, price], ...]}
-        ids = {r[0] for r in rows}
+        # Scrape days are US Pacific dates, because one evening run crosses midnight UTC and
+        # scrape_date (UTC) would split or merge runs.
         dates = [d for (d,) in conn.execute(
             "SELECT DISTINCT DATE(scraped_at, '-8 hours') FROM price_snapshots ORDER BY 1")]
         di = {d: i for i, d in enumerate(dates)}
-        hist: dict[int, list] = {}
-        for lid, d, price in conn.execute("""
-                SELECT listing_id, DATE(scraped_at, '-8 hours'), MIN(price) FROM price_snapshots
-                WHERE price IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"""):
-            if lid in ids:
-                hist.setdefault(lid, []).append([di[d], price])
-        hist = {k: v for k, v in hist.items() if len(v) > 1}
         # Inventory flow: every listing ever seen (sold ones too), with its first and last
         # scrape day. Carvana is national, so it gets no market; cars of other dealers outside the
         # 10 markets are left out.
@@ -129,7 +121,7 @@ def load(db_path: Path) -> dict:
             if (ms or dealer == "CVNA") and lid in allp and (make, model) in MODELS and year in years:
                 ts.append([dealer, "" if dealer == "CVNA" else ms, year, make, model, trim, drive, miles, allp[lid]])
         conn.close()
-    return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "hist": hist, "flow": flow,
+    return {"ts": ts, "cols": COLS, "rows": rows, "mk": pairs, "markets": markets, "dates": dates, "flow": flow,
             "updated": updated, "built": datetime.now(timezone.utc).isoformat(timespec="minutes")}
 
 

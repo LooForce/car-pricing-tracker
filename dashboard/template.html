@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used car pricing database</title>
-<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; an inventory tab counts cars added and removed (likely sold) by dealer and market, and current stock by model for each dealer; a price ladder plots every listing of one car by dealer; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; an inventory tab counts cars added and removed (likely sold) by dealer and market, and current stock by model for each dealer; a price ladder plots every listing of one car by dealer. The index uses mileage-adjusted prices on like-for-like cars. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ a{color:inherit}
 #idx h2{font-size:20px;margin:0 0 4px;font-weight:600}
 #idx h2+p{margin:0 0 12px;color:var(--mute);max-width:75ch}
 .lead{font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:0;max-width:60ch}
-#chg .lead,#inv .lead{margin-top:28px}
+#inv .lead{margin-top:28px}
 .lead b{background:var(--hi);color:var(--hiink);padding:0 4px}
 .opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
 .bars{display:grid;gap:10px;max-width:900px}
@@ -110,7 +110,6 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
   <div class="bar">
     <div class="seg" role="tablist">
       <button type="button" id="v-idx" class="on">Price index</button>
-      <button type="button" id="v-chg">Price changes</button>
       <button type="button" id="v-inv">Inventory</button>
       <button type="button" id="v-list">Listings</button>
       <button type="button" id="v-cmp">Compare dealers</button>
@@ -128,19 +127,6 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     </div>
   </div>
   <p id="count"></p>
-  <div id="chg" hidden>
-    <div class="opts">
-      <label>Rows<select id="c-rows"><option value="mkt">Market</option><option value="carModel">Model</option><option value="year">Model year</option><option value="band">Mileage band</option></select></label>
-      <label>Period<select id="c-win"><option value="0">Since first seen</option><option value="1">Past day</option><option value="7">Past week</option><option value="30">Past month</option><option value="365">Past year</option></select></label>
-      <label>Measure<select id="c-met"><option value="pct">Average price change (%)</option><option value="cut">Share of cars with a price cut</option><option value="usd">Average price change ($)</option></select></label>
-      <div class="legend"><span>Cut</span><i></i><span>Raised</span></div>
-    </div>
-    <p class="lead" id="c-lead"></p>
-    <section><h2 id="c-h">Change since first seen, by dealer</h2><p>For every car still listed, its latest price against the earliest price we recorded in the chosen period. Red means prices were cut; green means they went up. Grey cells have fewer than 5 cars seen on two or more days.</p><div class="scroll"><table class="hm" id="c-hm"></table></div></section>
-    <section><h2>Same-car price index</h2><p>For each dealer, the average day-over-day price change on cars listed on both days, chained into an index (first day = 100). Because it follows the same cars, it shows true repricing, not shifts in inventory mix. Uses the filters above; the Period picker does not apply.</p><svg class="lc" id="c-ts" role="img" aria-label="Same-car price index by dealer"></svg>
-      <h3 class="ch">Share of cars with a price cut each day</h3><svg class="lc" id="c-cut" role="img" aria-label="Share of cars cut each day by dealer"></svg></section>
-    <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of red columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
-  </div>
   <div id="inv" hidden>
     <div class="opts">
       <label>Period<select id="v-win"><option value="1">Latest run</option><option value="7">Past week</option><option value="30">Past month</option><option value="365">Past year</option><option value="0">Since tracking began</option></select></label>
@@ -252,10 +238,8 @@ let current=[];
 function render(){
   $("ladw").hidden=st.view!=="cmp";
   const nv=st.view==="inv";$("inv").hidden=!nv;$("v-inv").classList.toggle("on",nv);
-  if(nv){for(const id of ["idx","chg","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-chg","v-list","v-cmp"])$(id).classList.remove("on");renderInv();return}
+  if(nv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderInv();return}
   for(const e of document.querySelectorAll(".md"))e.textContent=matchDesc();
-  const cv=st.view==="chg";$("chg").hidden=!cv;$("v-chg").classList.toggle("on",cv);
-  if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote","mtw","inv"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
   $("inv").hidden=true;const iv=st.view==="idx";$("idx").hidden=!iv;$("tw").hidden=iv;$("pgw").hidden=iv;$("v-idx").classList.toggle("on",iv);
   if(iv){$("only2wrap").hidden=true;$("mtw").hidden=true;$("cmpnote").hidden=true;$("v-list").classList.remove("on");$("v-cmp").classList.remove("on");renderIdx();return}
   const list=filtered(),cmp=st.view==="cmp";
@@ -369,71 +353,12 @@ function idxCsv0(){const o=idxRows.others;return csv(["slice","name","listings",
   idxRows.map(([t,n,c,e])=>[t,n,c,...o.flatMap(d=>e[d]?[e[d].pct.toFixed(2),e[d].lo.toFixed(2),e[d].hi.toFixed(2)]:["","",""])]))}
 
 // price changes
-const H=D.hist||{};
 const dn=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
 const fmtD=i=>{const [y,m,d]=D.dates[i].split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric"})};
-function agg(ch){if(!ch.length)return null;const n=ch.length;
-  return {n,pct:ch.reduce((s,c)=>s+c.p,0)/n*100,usd:ch.reduce((s,c)=>s+c.d,0)/n,cut:ch.filter(c=>c.d<0).length/n*100}}
 function color(met,v){if(v==null)return "";const span=met==="usd"?1500:met==="cut"?50:4;
   let t=Math.max(-1,Math.min(1,v/span));if(met==="cut")t=-Math.abs(t);
   const [r,g,b]=t<0?[192,57,43]:[26,127,75],a=Math.abs(t);
   return `background:rgb(${Math.round(242+(r-242)*a)},${Math.round(242+(g-242)*a)},${Math.round(238+(b-238)*a)});color:${a>.55?"#fff":"#111"}`}
-const fmtM=(met,v)=>met==="usd"?(v<0?"−$":v>0?"+$":"$")+Math.abs(Math.round(v)).toLocaleString("en-US"):met==="cut"?v.toFixed(0)+"%":pct(v);
-let chgRows=[];
-function renderChg(){
-  renderCTS();
-  const list=filtered(),met=$("c-met").value,by=$("c-rows").value;
-  const win=+$("c-win").value,DN=D.dates.map(dn),last=DN[DN.length-1],cut=win?last-win:-Infinity;
-  const winLab={0:"since first seen",1:"over the past day",7:"over the past week",30:"over the past month",365:"over the past year"}[win];
-  const inWin=r=>(H[r.id]||[]).filter(x=>DN[x[0]]>=cut);
-  const tracked=list.filter(r=>inWin(r).length>1);
-  const ch=r=>{const h=inWin(r),a=h[0][1],b=h[h.length-1][1];return {p:b/a-1,d:b-a}};
-  $("c-h").textContent=`Change ${winLab}, by dealer`;
-  const have=DEALERS.filter(d=>list.some(r=>r.dealer===d));
-  if(D.dates.length<2||!tracked.length){if(D.dates.length>=2&&win){$("c-lead").textContent=`No car has two prices ${winLab} yet. Try a longer period.`;$("c-hm").innerHTML="";$("c-day").innerHTML="";chgRows=[];$("count").textContent=`${num(list.length)} listings in view`;return}
-    $("c-lead").textContent="No price history yet. Every car so far has been seen in only one scrape. This fills in after the next daily run, and becomes meaningful after about a week.";
-    $("c-hm").innerHTML="";$("c-day").innerHTML="";$("count").textContent=`${num(list.length)} listings in view`;chgRows=[];return}
-  $("count").textContent=`${num(tracked.length)} of ${num(list.length)} listings in view have two or more prices ${winLab}`;
-  const all=have.map(d=>[d,agg(tracked.filter(r=>r.dealer===d).map(ch))]);
-  $("c-lead").innerHTML=all.filter(x=>x[1]).map(([d,a])=>`${esc(NAMES[d])} <b>${esc(fmtM(met,a[met]))}</b>`).join(", ")+(met==="cut"?` of cars cut ${winLab}.`:` average change ${winLab}.`);
-  const keys=by==="mkt"?Object.keys(D.markets):[...new Set(list.map(r=>r[by]))].sort();
-  const lab=k=>by==="mkt"?D.markets[k]:k;
-  const inRow=(r,k)=>by==="mkt"?r.mk.includes(k):r[by]===k;
-  chgRows=[];
-  const body=[...keys,"__all"].map(k=>{const cells=have.map(d=>{const a=agg(tracked.filter(r=>r.dealer===d&&(k==="__all"||inRow(r,k))).map(ch));
-      chgRows.push([k==="__all"?"All":lab(k),d,a?.n??0,a?a[met]:""]);
-      if(!a||a.n<5)return `<td class="h"${a?"":""}>${a?`<small>${a.n} cars</small>`:""}</td>`;
-      return `<td class="h" style="${color(met,a[met])}">${esc(fmtM(met,a[met]))}<small>${num(a.n)} cars</small></td>`}).join("");
-    return `<tr><td>${k==="__all"?"<b>All</b>":esc(lab(k))}</td>${cells}</tr>`}).join("");
-  $("c-hm").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th style="text-align:center">${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>${body}</tbody>`;
-  // day by day: change vs the listing's previous observation
-  // periods: scrape days in the window, or weeks for windows over a month. Each period's change is a car's
-  // last price in the period against its last price before the period.
-  const first=Math.max(win?cut:DN[0],DN[0]),step=last-first>31?7:1;
-  $("c-dh").textContent=step>1?"Week by week":"Day by day";
-  const ends=[];for(let e=last;e>first;e-=step)ends.unshift(e);
-  const days=step===1?ends.filter(e=>DN.includes(e)):ends;
-  const at=(h,t)=>{let v=null;for(const x of h)if(DN[x[0]]<=t)v=x[1];return v};
-  const dayCh=(d,e)=>agg(tracked.filter(r=>r.dealer===d).flatMap(r=>{const h=H[r.id],b=at(h,e),a=at(h,e-step);
-    return a!=null&&b!=null&&h.some(x=>DN[x[0]]>e-step&&DN[x[0]]<=e)?[{p:b/a-1,d:b-a}]:[]}));
-  const fmtN=e=>{const t=new Date(e*864e5);return (step>1?"Wk to ":"")+t.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})};
-  $("c-day").innerHTML=`<thead><tr><th></th>${days.map(e=>`<th style="text-align:center">${esc(fmtN(e))}</th>`).join("")}</tr></thead><tbody>`+
-    have.map(d=>`<tr><td>${esc(NAMES[d])}</td>${days.map(e=>{const a=dayCh(d,e);return !a||a.n<5?`<td class="h">${a?`<small>${a.n} cars</small>`:""}</td>`:`<td class="h" style="${color(met,a[met])}">${esc(fmtM(met,a[met]))}<small>${num(a.n)} cars</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
-}
-let ctsRows=[];
-function renderCTS(){
-  const tl=tsFiltered(true),n=D.dates.length,dl=DEALERS.filter(d=>tl.some(x=>x.dealer===d));
-  const S=dl.map(d=>{const xs=tl.filter(x=>x.dealer===d);let ix=100;const idx=[100],cut=[null];
-    for(let i=1;i<n;i++){const ch=xs.filter(x=>x.P.has(i)&&x.P.has(i-1)).map(x=>x.P.get(i)/x.P.get(i-1)-1);
-      if(!ch.length){idx.push(null);cut.push(null);continue}
-      ix*=1+ch.reduce((a,b)=>a+b,0)/ch.length;idx.push(ix);cut.push(ch.filter(c=>c<0).length/ch.length*100)}
-    return {d,idx,cut}});
-  lineChart($("c-ts"),S.map(x=>({lab:NAMES[x.d],c:DC[x.d],v:x.idx})),{ref:100,fmt:(v,t)=>t?v.toFixed(1):v.toFixed(2),end:v=>fPct(v-100)});
-  lineChart($("c-cut"),S.map(x=>({lab:NAMES[x.d],c:DC[x.d],v:x.cut})),{floor0:true,fmt:v=>v.toFixed(1)+"%"});
-  ctsRows=S;
-}
-function chgCsv(){return chgCsv0()+"\n\n"+csv(["date",...ctsRows.flatMap(x=>[x.d+"_same_car_index",x.d+"_share_cut_pct"])],D.dates.map((dt,i)=>[dt,...ctsRows.flatMap(x=>[x.idx[i]==null?"":x.idx[i].toFixed(3),x.cut[i]==null?"":x.cut[i].toFixed(2)])]))}
-function chgCsv0(){const w=$("c-win").selectedOptions[0].textContent;return csv(["period","row","dealer","cars_tracked",$("c-met").value],chgRows.map(r=>[w,r[0],r[1],r[2],typeof r[3]==="number"?r[3].toFixed(2):""]))}
 
 
 // inventory flow
@@ -551,7 +476,6 @@ $("reset").addEventListener("click",()=>{$("f").reset();st.page=0;render()});
 $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
 $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
-$("v-chg").addEventListener("click",()=>{st.view="chg";render()});
 $("v-inv").addEventListener("click",()=>{st.view="inv";render()});
 for(const k of LS)$("l-"+k).addEventListener("change",()=>{if(k==="model")for(const k2 of LS.slice(1))$("l-"+k2).value="";renderLadder()});
 $("t").tBodies[0].addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr||st.view!=="cmp")return;const x=current[st.page*PER+[...tr.parentNode.children].indexOf(tr)];if(!x)return;
@@ -559,15 +483,14 @@ $("t").tBodies[0].addEventListener("click",e=>{const tr=e.target.closest("tr");i
   for(const k of LS.slice(1)){const v=String(x[k]??"");$("l-"+k).innerHTML=`<option value="${esc(v)}">${esc(v)}</option>`;$("l-"+k).value=v}
   renderLadder();$("ladw").scrollIntoView({behavior:"smooth",block:"start"})});
 $("v-win").addEventListener("change",render);$("t-mode").addEventListener("change",render);
-let lastW=0;const roTS=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==lastW){const first=!lastW;lastW=w;if(!first&&["inv","idx","chg","cmp"].includes(st.view))render()}});roTS.observe(document.querySelector("main"));$("f-new").addEventListener("change",()=>{st.page=0;render()});
-for(const id of ["c-rows","c-met","c-win"])$(id).addEventListener("change",render);
+let lastW=0;const roTS=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==lastW){const first=!lastW;lastW=w;if(!first&&["inv","idx","cmp"].includes(st.view))render()}});roTS.observe(document.querySelector("main"));$("f-new").addEventListener("change",()=>{st.page=0;render()});
 for(const id of ["i-base","i-px"])$(id).addEventListener("change",render);
 $("prev").addEventListener("click",()=>{st.page--;render()});
 $("next").addEventListener("click",()=>{st.page++;render()});
 const sortBy=th=>{if(!th)return;const k=th.dataset.k,s=st.sort[st.view];st.sort[st.view]=[k,s[0]===k?-s[1]:1];render()};
 $("t").tHead.addEventListener("click",e=>sortBy(e.target.closest("th")));
 $("t").tHead.addEventListener("keydown",e=>{if(e.key==="Enter")sortBy(e.target.closest("th"))});
-$("dl").addEventListener("click",()=>st.view==="inv"?save(`inventory_flow_${stamp()}.csv`,invCsv()):st.view==="chg"?save(`price_changes_${stamp()}.csv`,chgCsv()):st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
+$("dl").addEventListener("click",()=>st.view==="inv"?save(`inventory_flow_${stamp()}.csv`,invCsv()):st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
 $("dlall").addEventListener("click",()=>save(`all_listings_${stamp()}.csv`,listCsv(rows)));
 render();
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used car pricing database</title>
-<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; an inventory tab counts cars added and removed (likely sold) by dealer and market; a map tab animates the cheapest dealer in each metro by day; a price ladder plots every listing of one car by dealer; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; an inventory tab counts cars added and removed (likely sold) by dealer and market, and current stock by model for each dealer; a price ladder plots every listing of one car by dealer; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -74,11 +74,6 @@ a{color:inherit}
 .lc .lb{fill:var(--ink);font-weight:600}
 .lc .gr{stroke:var(--line)}
 h3.ch{font-size:16px;margin:18px 0 6px;font-weight:600}h3.ch small{font-weight:400;color:var(--mute)}
-#mapw svg{width:100%;height:auto;display:block}
-#mapw .st{fill:var(--plane);stroke:var(--bg);stroke-width:1}
-#mapw .bb{stroke:var(--bg);stroke-width:2;fill-opacity:.9}
-#mapw text{font:600 13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
-#mapw text.s{font-weight:400;fill:var(--mute)}
 .play{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .play input[type=range]{width:min(360px,100%);accent-color:var(--ink)}
 .play b{font-size:20px;min-width:5em}
@@ -117,7 +112,6 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
       <button type="button" id="v-idx" class="on">Price index</button>
       <button type="button" id="v-chg">Price changes</button>
       <button type="button" id="v-inv">Inventory</button>
-      <button type="button" id="v-map">Map</button>
       <button type="button" id="v-list">Listings</button>
       <button type="button" id="v-cmp">Compare dealers</button>
     </div>
@@ -146,14 +140,6 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <section><h2>Same-car price index</h2><p>For each dealer, the average day-over-day price change on cars listed on both days, chained into an index (first day = 100). Because it follows the same cars, it shows true repricing, not shifts in inventory mix. Uses the filters above; the Period picker does not apply.</p><svg class="lc" id="c-ts" role="img" aria-label="Same-car price index by dealer"></svg>
       <h3 class="ch">Share of cars with a price cut each day</h3><svg class="lc" id="c-cut" role="img" aria-label="Share of cars cut each day by dealer"></svg></section>
     <section><h2 id="c-dh">Day by day</h2><p>The same measure for each day in the period (each week, for the past year), for cars also listed in the period before. A run of red columns is a discounting wave.</p><div class="scroll"><table class="hm" id="c-day"></table></div></section>
-  </div>
-  <div id="map" hidden>
-    <div class="play"><button type="button" id="m-play">Play</button><input type="range" id="m-day" min="0" max="0" value="0" aria-label="Scrape day"><b id="m-date"></b></div>
-    <p class="lead" id="m-lead"></p>
-    <div id="mapw"></div>
-    <div class="keys" id="m-keys"></div>
-    <p class="note">Bubble size: cars listed that day by CarMax, AutoNation and Lithia in the metro (Carvana ships everywhere, so it isn't counted in size). Color: the cheapest dealer in that metro that day, comparing all four dealers, Carvana included, on like-for-like cars after adjusting for mileage. Grey: too few overlapping cars. Follows the Model, Year and Mileage filters. The table below counts cars per metro and dealer; Carvana's national inventory is listed once at the bottom.</p>
-    <div class="scroll"><table id="m-t"></table></div>
   </div>
   <div id="inv" hidden>
     <div class="opts">
@@ -268,10 +254,9 @@ function sorted(list,[k,dir]){return [...list].sort((a,b)=>{const x=a[k],y=b[k];
 
 let current=[];
 function render(){
-  const mv=st.view==="map";$("map").hidden=!mv;$("v-map").classList.toggle("on",mv);$("ladw").hidden=st.view!=="cmp";
-  if(mv){for(const id of ["idx","chg","inv","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-chg","v-inv","v-list","v-cmp"])$(id).classList.remove("on");renderMap();return}
+  $("ladw").hidden=st.view!=="cmp";
   const nv=st.view==="inv";$("inv").hidden=!nv;$("v-inv").classList.toggle("on",nv);
-  if(nv){for(const id of ["idx","chg","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-chg","v-list","v-cmp","v-map"])$(id).classList.remove("on");$("map").hidden=true;renderInv();return}
+  if(nv){for(const id of ["idx","chg","tw","pgw","only2wrap","cmpnote","mtw"])$(id).hidden=true;for(const id of ["v-idx","v-chg","v-list","v-cmp"])$(id).classList.remove("on");renderInv();return}
   for(const e of document.querySelectorAll(".md"))e.textContent=matchDesc();
   const cv=st.view==="chg";$("chg").hidden=!cv;$("v-chg").classList.toggle("on",cv);
   if(cv){for(const id of ["idx","tw","pgw","only2wrap","cmpnote","mtw","inv"])$(id).hidden=true;for(const id of ["v-idx","v-list","v-cmp"])$(id).classList.remove("on");renderChg();return}
@@ -554,43 +539,6 @@ function renderModels(fl,L){
 }
 function invCsv(){return csv(["by","name","current","added","removed","net","removal_rate_pct"],invRows.map(([t,n,x])=>[t,n,x.now,x.add,x.rem,x.net,x.rate==null?"":x.rate.toFixed(2)]))+"\n\n"+csv(["model",...(modRows.dealers||[]).map(d=>NAMES[d]+"_current"),"total_current"],modRows)+"\n\n"+csv(["by","name",...D.dates],tsRows.map(([t,n,v])=>[t,n,...v]))}
 
-// map
-let mapCache=null,mapTimer=null;
-function mapData(){
-  const tl=tsFiltered(false),n=D.dates.length,mk=Object.keys(D.markets);
-  return D.dates.map((_,i)=>{const day=tl.filter(x=>x.P.has(i)).map(x=>({...x,price:x.P.get(i)}));
-    return mk.map(m=>{const sub=day.filter(x=>x.mk.includes(m)),inv=sub.filter(x=>x.dealer!=="CVNA").length;
-      const R=regress(sub,"KMX","price").est,pr={};if(sub.some(x=>x.dealer==="KMX"))pr.KMX=0;
-      for(const d in R)pr[d]=R[d].pct;const ds=Object.keys(pr).sort((a,b)=>pr[a]-pr[b]);
-      const best=ds.length>1?ds[0]:null,gap=best?(best==="KMX"?pr[ds[1]]:pr[best]):null;
-      const cnt=Object.fromEntries(DEALERS.map(d=>[d,sub.filter(x=>x.dealer===d).length]));
-      return {m,inv,cnt,pr,best,gap}})});
-}
-function renderMap(){
-  const M=D.map;if(!M){$("mapw").textContent="Map data missing.";return}
-  mapCache=mapData();const sl=$("m-day");sl.max=D.dates.length-1;if(!renderMap.init){sl.value=D.dates.length-1;renderMap.init=1}
-  drawMap(+sl.value);
-}
-function drawMap(i){
-  const M=D.map,day=mapCache[i],mx=Math.max(1,...mapCache.flat().map(x=>x.inv));
-  $("m-date").textContent=fmtD(i);
-  const off={orl:[14,-6],tpa:[-14,8],mia:[12,10],hou:[10,12],dfw:[-10,-8],lax:[0,16],las:[0,-12],phx:[0,22],dca:[12,0]};
-  const b=day.slice().sort((a,b)=>b.inv-a.inv).map(x=>{const [cx,cy]=M.metros[x.m],r=6+28*Math.sqrt(x.inv/mx),c=x.best?DC[x.best]:"#9a9a94";
-    return `<circle class="bb" cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${c}"><title>${esc(D.markets[x.m])}: ${num(x.inv)} local cars${x.best?`; cheapest ${NAMES[x.best]}`:""}</title></circle>`}).join("");
-  const lab=day.map(x=>{const [cx,cy]=M.metros[x.m],[dx,dy]=off[x.m]||[0,0],r=6+28*Math.sqrt(x.inv/mx),anchor=dx<0?"end":"start",tx=cx+(dx<0?-r-4:r+4)+(dx||0)*0,ty=cy+dy;
-    return `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(D.markets[x.m])}</text><text class="s" x="${tx}" y="${ty+15}" text-anchor="${anchor}">${x.best?esc(NAMES[x.best]):"n/a"}</text>`}).join("");
-  $("mapw").innerHTML=`<svg viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="US map of the 10 metros">${M.states.map(st=>`<path class="st" d="${st.d}"/>`).join("")}${b}${lab}</svg>`;
-  const wins={};day.forEach(x=>{if(x.best)wins[x.best]=(wins[x.best]||0)+1});
-  $("m-lead").innerHTML=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]).map(d=>`${esc(NAMES[d])} is cheapest in <b>${wins[d]}</b> of ${day.length} metros`).join(", ")+` on ${esc(fmtD(i))}.`;
-  const present=DEALERS.filter(d=>mapCache.flat().some(x=>x.pr[d]!=null));
-  $("m-keys").innerHTML=present.map(d=>`<span><i style="background:${DC[d]}"></i>${esc(NAMES[d])}</span>`).join("")+`<span><i style="background:#9a9a94"></i>Too few cars</span>`;
-  const LOC=DEALERS.filter(d=>d!=="CVNA"),cv=day.length?day[0].cnt.CVNA:0;
-  $("m-t").innerHTML=`<thead><tr><th>Metro</th>${LOC.map(d=>`<th class="n">${esc(NAMES[d])}</th>`).join("")}<th class="n">Total</th><th>Cheapest</th></tr></thead><tbody>`+
-    day.slice().sort((a,b)=>b.inv-a.inv).map(x=>`<tr><td>${esc(D.markets[x.m])}</td>${LOC.map(d=>`<td class="n">${num(x.cnt[d])}</td>`).join("")}<td class="n">${num(x.inv)}</td><td>${x.best?esc(NAMES[x.best]):""}</td></tr>`).join("")+
-    `<tr style="font-weight:600"><td>All 10 metros</td>${LOC.map(d=>`<td class="n">${num(day.reduce((t,x)=>t+x.cnt[d],0))}</td>`).join("")}<td class="n">${num(day.reduce((t,x)=>t+x.inv,0))}</td><td></td></tr>`+
-    `<tr><td>Carvana (national, ships to every metro)</td>${LOC.map(()=>"<td></td>").join("")}<td class="n">${num(cv)}</td><td></td></tr></tbody>`;
-}
-function mapCsv(){return csv(["date","metro",...DEALERS.map(d=>NAMES[d]+"_cars"),"local_cars","cheapest"],mapCache.flatMap((day,i)=>day.map(x=>[D.dates[i],D.markets[x.m],...DEALERS.map(d=>x.cnt[d]),x.inv,x.best||""])))}
 
 // price ladder
 const LS=["model","year","trim","drive","band"];
@@ -630,11 +578,6 @@ $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
 $("v-chg").addEventListener("click",()=>{st.view="chg";render()});
 $("v-inv").addEventListener("click",()=>{st.view="inv";render()});
-$("v-map").addEventListener("click",()=>{st.view="map";render()});
-$("m-day").addEventListener("input",()=>{if(mapCache)drawMap(+$("m-day").value)});
-$("m-play").addEventListener("click",()=>{if(mapTimer){clearInterval(mapTimer);mapTimer=null;$("m-play").textContent="Play";return}
-  const sl=$("m-day");if(+sl.value>=+sl.max)sl.value=0;drawMap(+sl.value);$("m-play").textContent="Pause";
-  mapTimer=setInterval(()=>{if(+sl.value>=+sl.max){clearInterval(mapTimer);mapTimer=null;$("m-play").textContent="Play";return}sl.value=+sl.value+1;drawMap(+sl.value)},1000)});
 for(const k of LS)$("l-"+k).addEventListener("change",()=>{if(k==="model")for(const k2 of LS.slice(1))$("l-"+k2).value="";renderLadder()});
 $("t").tBodies[0].addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr||st.view!=="cmp")return;const x=current[st.page*PER+[...tr.parentNode.children].indexOf(tr)];if(!x)return;
   $("l-model").innerHTML=`<option>${esc(x.make+" "+x.model)}</option>`;$("l-model").value=x.make+" "+x.model;
@@ -649,7 +592,7 @@ $("next").addEventListener("click",()=>{st.page++;render()});
 const sortBy=th=>{if(!th)return;const k=th.dataset.k,s=st.sort[st.view];st.sort[st.view]=[k,s[0]===k?-s[1]:1];render()};
 $("t").tHead.addEventListener("click",e=>sortBy(e.target.closest("th")));
 $("t").tHead.addEventListener("keydown",e=>{if(e.key==="Enter")sortBy(e.target.closest("th"))});
-$("dl").addEventListener("click",()=>st.view==="map"?save(`metro_map_${stamp()}.csv`,mapCsv()):st.view==="inv"?save(`inventory_flow_${stamp()}.csv`,invCsv()):st.view==="chg"?save(`price_changes_${stamp()}.csv`,chgCsv()):st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
+$("dl").addEventListener("click",()=>st.view==="inv"?save(`inventory_flow_${stamp()}.csv`,invCsv()):st.view==="chg"?save(`price_changes_${stamp()}.csv`,chgCsv()):st.view==="idx"?save(`price_index_${stamp()}.csv`,idxCsv()):save(`${st.view==="cmp"?"dealer_comparison":"listings"}_${stamp()}.csv`,st.view==="cmp"?cmpCsv(current):listCsv(current)));
 $("dlall").addEventListener("click",()=>save(`all_listings_${stamp()}.csv`,listCsv(rows)));
 render();
 }

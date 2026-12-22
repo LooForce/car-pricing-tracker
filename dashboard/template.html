@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used car pricing database</title>
-<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows each dealer's premium; an inventory tab counts cars added and removed (likely sold) by dealer and market, and current stock by model for each dealer; a price ladder plots every listing of one car by dealer; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
+<meta name="claude:search" content="A simple dashboard over a used car pricing database for four public dealer groups (CarMax, AutoNation, Lithia, Carvana). A price index tab shows how much more or less each dealer charges for the same car with the same miles; an inventory tab counts cars added and removed (likely sold) by dealer and market, and current stock by model for each dealer; a price ladder plots every listing of one car by dealer; a price changes tab shows heatmaps of price cuts by dealer, market, model and day, over a chosen period (past day, week, month, year). The index uses mileage-adjusted prices on like-for-like cars, by market and model. Filter listings by dealer, market, model, year and mileage, compare like-for-like median prices side by side, and download the result as CSV. A plain, spreadsheet-like data browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,12 +57,17 @@ a{color:inherit}
 .lead b{background:var(--hi);color:var(--hiink);padding:0 4px}
 .opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
 .bars{display:grid;gap:10px;max-width:900px}
-.br{display:grid;grid-template-columns:9em minmax(0,1fr) 11em;gap:12px;align-items:center}
+.br{display:grid;grid-template-columns:7em minmax(0,1fr) 17em;gap:12px;align-items:center}
 .br .tr{position:relative;height:26px;background:var(--line)}
 .br .z{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .br .v{position:absolute;top:5px;height:16px;background:var(--ink)}
-.br .ci{position:absolute;top:12px;height:2px;background:var(--mute)}
-.br .base .v{display:none}
+.br .v.weak{opacity:.3}
+.br.ax{font-size:13px;color:var(--mute)}.br.ax div{display:flex;justify-content:space-between}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px 28px;max-width:1100px}
+.steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:8px}.steps b{display:block}.steps b::before{content:counter(s) ". "}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:24px 40px;align-items:start}
+td.weak{color:var(--mute)}#idx th{cursor:default}
+#i-more{border-top:1px solid var(--line);padding-top:14px}#i-more summary{cursor:pointer;font-weight:600;min-height:32px}#i-more section{margin-top:20px}
 .br span:last-child{font-variant-numeric:tabular-nums}
 .br small{color:var(--mute)}
 .hm td.h{text-align:center;font-weight:600;min-width:6.5em}
@@ -161,14 +166,18 @@ td.pos{color:light-dark(#9b1c1c,#ff8a80)}td.neg{color:light-dark(#0b6b3a,#7ee0a6
     <div class="opts">
       <label>Compare against<select id="i-base"></select></label>
       <label>Price<select id="i-px"><option value="price">Sticker price</option><option value="all_in">All-in (with fees)</option></select></label>
-      <label>Min. cars per dealer in a group<select id="i-min"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
     </div>
     <p class="lead" id="i-lead"></p>
-    <section><h2>Mileage-adjusted premium</h2><p>A regression of log price on exact mileage and the dealer, within groups of the same model, year, trim and drivetrain. Bars show each dealer's premium against the comparison dealer, with a 95% range. Uses every listing with mileage.</p><div class="bars" id="i-bars"></div></section>
-    <section><h2>Matched-group gap</h2><p>For every like-for-like group (same model, year, trim, drivetrain and mileage band) where both dealers have enough cars, the % difference in median price. Read across: the row dealer is this much above (+) or below (−) the column dealer, median over the groups shown in brackets.</p><div class="scroll"><table id="i-pair"></table></div></section>
-    <section><h2 id="i-bh">By market</h2><p>Mileage-adjusted premium against the comparison dealer, run separately for each slice. Each column reads "this dealer vs the comparison dealer": positive (green) means this dealer is pricier, negative (red) means it is cheaper. Blank where there are too few overlapping cars.</p><div class="scroll"><table id="i-mkt"></table></div></section>
-    <section><h2>By model</h2><div class="scroll"><table id="i-mod"></table></div></section>
-    <section><h2>Price index over time</h2><p>The mileage-adjusted premium above, recomputed for every scrape day from the cars listed that day (sticker price). The dashed line is the comparison dealer. A line moving toward zero means that gap is closing.</p><svg class="lc" id="i-ts" role="img" aria-label="Price index over time by dealer"></svg></section>
+    <section id="i-main"><h2>Same car, same miles: who charges less?</h2><p id="i-ex"></p><div class="bars" id="i-bars"></div></section>
+    <section id="i-how"><h2>How the comparison works</h2><p>Average prices alone would mislead, because one dealer may simply have newer or lower-mileage cars. A regression makes the comparison fair in three steps.</p>
+      <ol class="steps"><li><b>Match the cars.</b> Only compare cars of the same model, year, trim and drivetrain.</li><li><b>Even out the miles.</b> <span id="i-mile"></span></li><li><b>See what's left.</b> The price gap that remains is the dealer's gap shown above.</li></ol>
+      <p class="note">Listings don't tell us a car's condition, accident history or options, so those could explain part of a gap.</p></section>
+    <section id="i-by"><h2>Does the gap change by market or model?</h2><p id="i-byp"></p>
+      <div class="two"><div class="scroll" id="i-mktw"><table id="i-mkt"></table></div><div class="scroll" id="i-modw"><table id="i-mod"></table></div></div></section>
+    <details id="i-more"><summary>More detail: gap over time and how sure we are</summary>
+      <section><h2>Is the gap growing or shrinking?</h2><p id="i-tsp"></p><svg class="lc" id="i-ts" role="img" aria-label="Each dealer's price gap to the comparison dealer over time"></svg></section>
+      <section><h2>How sure are we?</h2><p>The likely range is where the true gap probably sits (a 95% confidence interval). The simple check skips the regression: it compares the two dealers' median prices within each group of the same model, year, trim, drivetrain and mileage band, then takes the middle result. When both point the same way, that backs up the result.</p><div class="scroll"><table id="i-sure"></table></div></section>
+    </details>
   </div>
   <div id="msg" role="status"></div>
   <section id="ladw" hidden><h2>Price ladder</h2><p class="note">Every listing of one like-for-like car, one dot per car, by dealer; the bar marks each dealer's median. Click any row in the table below to load it here. Follows the filters at the top (market, mileage).</p>
@@ -352,42 +361,60 @@ function pairs(list,px,min){
 }
 const pct=v=>v==null||!isFinite(v)?"":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
 let idxRows=[];
+// a gap counts as clear only when its 95% range stays on one side of zero
+const clear=e=>e.lo>0||e.hi<0;
+const gapTxt=e=>clear(e)?`${Math.abs(e.pct).toFixed(1)}% ${e.pct<0?"less":"more"}`:"No clear gap";
+const joinAnd=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function renderIdx(){
-  const list=filtered(),px=$("i-px").value,min=+$("i-min").value;
+  const list=filtered(),px=$("i-px").value;
   const have=DEALERS.filter(d=>list.some(r=>r.dealer===d));
   if(!$("i-base").options.length){$("i-base").innerHTML=present.map(d=>`<option value="${d}">${esc(NAMES[d])}</option>`).join("");$("i-base").value=present.includes("KMX")?"KMX":present[0]}
-  const base=$("i-base").value;
+  const base=$("i-base").value,bn=esc(NAMES[base]);
   const R=regress(list,base,px);
-  $("count").textContent=`${num(list.length)} listings in view. ${num(R.n)} sit in groups where two or more dealers compete.`;
-  const others=have.filter(d=>d!==base&&R.est[d]);
-  $("i-lead").innerHTML=others.length?others.map(d=>{const e=R.est[d];return `${esc(NAMES[d])} is <b>${Math.abs(e.pct).toFixed(1)}% ${e.pct<0?"cheaper":"pricier"}</b>`}).join(", ")+` than ${esc(NAMES[base])} on like-for-like cars, after adjusting for mileage. Each extra 10k miles is worth ${esc(pct(R.mile))} on price.`:"Not enough overlapping cars in this view to compare dealers. Widen the filters.";
-  // bars
-  const vals=[0,...others.flatMap(d=>[R.est[d].lo,R.est[d].hi])],span=Math.max(5,...vals.map(Math.abs))*1.1;
-  const X=v=>50+v/span*50;
-  $("i-bars").innerHTML=[base,...others].map(d=>{const e=R.est[d];
-    if(!e)return `<div class="br base"><span>${esc(NAMES[d])}</span><div class="tr"><i class="z" style="left:50%"></i></div><span><small>comparison dealer</small></span></div>`;
-    const a=Math.min(X(0),X(e.pct)),w=Math.abs(X(e.pct)-X(0));
-    return `<div class="br"><span>${esc(NAMES[d])}</span><div class="tr"><i class="ci" style="left:${X(e.lo)}%;width:${X(e.hi)-X(e.lo)}%"></i><i class="v" style="left:${a}%;width:${w}%"></i><i class="z" style="left:50%"></i></div><span><b>${esc(pct(e.pct))}</b> <small>(${esc(pct(e.lo))} to ${esc(pct(e.hi))}, ${num(e.n)} cars in view)</small></span></div>`}).join("");
-  // pairwise
-  const P=pairs(list,px,min);
-  $("i-pair").innerHTML=`<thead><tr><th></th>${have.map(d=>`<th class="n">vs ${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>`+
-    have.map(a=>`<tr><td><b>${esc(NAMES[a])}</b></td>${have.map(b=>{const v=P[a]?.[b];if(a===b||!v)return "<td></td>";const m=median(v)*100;
-      return `<td class="n ${m>0?"neg":"pos"}">${esc(pct(m))} <small>(${v.length})</small></td>`}).join("")}</tr>`).join("")+"</tbody>";
+  const others=have.filter(d=>d!==base&&R.est[d]),ok=have.includes(base)&&others.length>0;
+  for(const id of ["i-main","i-how","i-by","i-more"])$(id).hidden=!ok;
+  if(!ok){$("count").textContent=`${num(list.length)} listings in view.`;
+    $("i-lead").textContent=$("f-dealer").value?"This page compares dealers with each other. Set the Dealer filter to All dealers to see it.":"Not enough matching cars in this view to compare dealers. Widen the filters.";
+    idxRows=[];idxRows.others=[];idxRows.base=base;idxRows.ts=[];return}
+  $("count").textContent=`Based on ${num(R.n)} cars that at least two dealers sell in the same model, year, trim and drivetrain.`;
+  const cl=others.filter(d=>clear(R.est[d])),un=others.filter(d=>!clear(R.est[d]));
+  $("i-lead").innerHTML=(cl.length?`For the same car with the same miles, ${joinAnd(cl.map(d=>`${esc(NAMES[d])} charges <b>${gapTxt(R.est[d])}</b>`))} than ${bn}.`:"")+
+    (un.length?` There is no clear gap between ${bn} and ${un.map(d=>esc(NAMES[d])).join(" or ")}.`:"");
+  // dollar example: a typical car at the comparison dealer
+  const ex=Math.round(median(list.filter(r=>r.dealer===base&&r[px]>0).map(r=>r[px]))/1000)*1000;
+  $("i-ex").textContent=`Dollar amounts are for a car that ${NAMES[base]} lists at ${money(ex)}, its typical price here.`;
+  // all-in falls back to the sticker price where a dealer's fees aren't in the listing
+  const noFee=px==="all_in"?[base,...others].filter(d=>{const l=list.filter(r=>r.dealer===d);return l.filter(r=>r.fees!=null).length<l.length/2}):[];
+  if(noFee.length)$("i-ex").textContent+=` Most ${noFee.map(d=>NAMES[d]).join(" and ")} listings don't show fees, so their sticker price is used and the all-in gaps are not a fair comparison.`;
+  $("i-mile").textContent=R.mile<0?`Every extra 10,000 miles lowers the price by about ${Math.abs(R.mile).toFixed(1)}%, so we adjust each car for its miles.`:"We adjust each car's price for its miles.";
+  const span=Math.max(5,...others.map(d=>Math.abs(R.est[d].pct)))*1.1,X=v=>50+v/span*50;
+  $("i-bars").innerHTML=`<div class="br ax"><span></span><div><span>← Cheaper than ${bn}</span><span>Pricier →</span></div><span></span></div>`+others.map(d=>{const e=R.est[d],c=clear(e);
+    const a=Math.min(X(0),X(e.pct)),w=Math.abs(X(e.pct)-X(0)),usd=Math.round(Math.abs(e.pct)/100*ex/10)*10;
+    return `<div class="br"><span>${esc(NAMES[d])}</span><div class="tr"><i class="v${c?"":" weak"}" style="left:${a}%;width:${w}%"></i><i class="z" style="left:50%"></i></div><span><b>${gapTxt(e)}</b>${c?` <small>(about ${money(usd)} ${e.pct<0?"less":"more"})</small>`:""}</span></div>`}).join("");
   // breakdowns
-  const slice=(key,vals,lab)=>{const rows=vals.map(v=>{const sub=list.filter(r=>key(r,v));const e=regress(sub,base,px).est;return {lab:lab(v),n:sub.length,e}});
-    return {rows,html:`<thead><tr><th></th>${others.map(d=>`<th class="n">${esc(NAMES[d])} vs ${esc(NAMES[base])}</th>`).join("")}<th class="n">Listings</th></tr></thead><tbody>`+
-    rows.map(r=>`<tr><td>${esc(r.lab)}</td>${others.map(d=>{const e=r.e[d];return e?`<td class="n ${e.pct>0?"neg":"pos"}">${esc(pct(e.pct))} <small>±${(Math.abs(e.hi-e.lo)/2).toFixed(1)}</small></td>`:"<td></td>"}).join("")}<td class="n">${num(r.n)}</td></tr>`).join("")+"</tbody>"}};
-  const mk=$("f-market").value?null:slice((r,m)=>r.mk.includes(m),Object.keys(D.markets),m=>D.markets[m]);
-  $("i-bh").textContent=mk?"By market":"By market (pick All markets to see this)";
-  $("i-mkt").innerHTML=mk?mk.html:"";
-  const mods=[...new Set(list.map(r=>r.carModel))].sort();
-  const md=slice((r,m)=>r.carModel===m,mods,m=>m);$("i-mod").innerHTML=md.html;
-  idxRows=[["all","All",list.length,R.est],...(mk?mk.rows.map(r=>["market",r.lab,r.n,r.e]):[]),...md.rows.map(r=>["model",r.lab,r.n,r.e])];
+  const slice=(key,vals,lab,head)=>{const rows=vals.map(v=>{const sub=list.filter(r=>key(r,v));const e=regress(sub,base,px).est;return {lab:lab(v),n:sub.length,e}});
+    return {rows,html:`<thead><tr><th>${head}</th>${others.map(d=>`<th class="n">${esc(NAMES[d])}</th>`).join("")}</tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${esc(r.lab)}</td>${others.map(d=>{const e=r.e[d];return e?`<td class="n${clear(e)?"":" weak"}">${gapTxt(e)}</td>`:`<td class="n weak">Too few cars</td>`}).join("")}</tr>`).join("")+"</tbody>"}};
+  const mk=$("f-market").value?null:slice((r,m)=>r.mk.includes(m),Object.keys(D.markets),m=>D.markets[m],"Market");
+  const md=$("f-model").value?null:slice((r,m)=>r.carModel===m,[...new Set(list.map(r=>r.carModel))].sort(),m=>m,"Model");
+  $("i-mktw").hidden=!mk;$("i-modw").hidden=!md;$("i-by").hidden=!mk&&!md;
+  $("i-mkt").innerHTML=mk?mk.html:"";$("i-mod").innerHTML=md?md.html:"";
+  $("i-byp").textContent=`Each cell is how much more or less that dealer charges than ${NAMES[base]}. "No clear gap" means the difference is too small, or there are too few cars, to be sure.`+(mk&&others.concat(base).includes("CVNA")?" Carvana delivers nationwide, so the same Carvana cars count in every market.":"");
+  // more detail
+  const P=pairs(list,px,2);
+  $("i-sure").innerHTML=`<thead><tr><th>Compared with ${bn}</th><th class="n">Regression gap</th><th class="n">Likely range</th><th class="n">Simple check</th><th class="n">Groups in check</th></tr></thead><tbody>`+
+    others.map(d=>{const e=R.est[d],v=P[d]?.[base];return `<tr><td>${esc(NAMES[d])}</td><td class="n">${esc(pct(e.pct))}</td><td class="n">${esc(pct(e.lo))} to ${esc(pct(e.hi))}</td><td class="n">${v?esc(pct(median(v)*100)):"Too few cars"}</td><td class="n">${v?v.length:0}</td></tr>`}).join("")+"</tbody>";
+  idxRows=[["all","All",list.length,R.est],...(mk?mk.rows.map(r=>["market",r.lab,r.n,r.e]):[]),...(md?md.rows.map(r=>["model",r.lab,r.n,r.e]):[])];
   idxRows.others=others;idxRows.base=base;
   const tl=tsFiltered(false);
-  const per=D.dates.map((_,i)=>regress(tl.filter(x=>x.P.has(i)).map(x=>({...x,price:x.P.get(i)})),base,"price").est);
-  lineChart($("i-ts"),[{lab:NAMES[base],c:DC[base],v:D.dates.map(()=>0)},...others.map(d=>({lab:NAMES[d],c:DC[d],v:per.map(e=>e[d]?e[d].pct:null)}))],{ref:0,fmt:fPct});
-  idxRows.ts=per;
+  idxRows.ts=D.dates.map((_,i)=>regress(tl.filter(x=>x.P.has(i)).map(x=>({...x,price:x.P.get(i)})),base,"price").est);
+  $("i-tsp").textContent=`Each line is a dealer's gap to ${NAMES[base]} on that day, not its price. ${NAMES[base]} is the dashed line at 0%. A line moving toward 0% means that dealer's prices are getting closer to ${NAMES[base]}'s. Uses sticker prices, and the latest day can differ slightly from the figures above.`;
+  drawIdxTs();
+}
+// drawn only while the section is open, because a closed one has no width to draw into
+function drawIdxTs(){
+  if(!$("i-more").open||!idxRows.ts?.length)return;
+  lineChart($("i-ts"),idxRows.others.map(d=>({lab:NAMES[d],c:DC[d],v:idxRows.ts.map(e=>e[d]?e[d].pct:null)})),{ref:0,fmt:fPct});
 }
 function idxCsv(){const o0=idxRows.others,b0=idxRows.base,t=csv(["date",...o0.map(d=>`${d}_vs_${b0}_pct`)],D.dates.map((dt,i)=>[dt,...o0.map(d=>idxRows.ts?.[i]?.[d]?idxRows.ts[i][d].pct.toFixed(2):"")]));return idxCsv0()+"\n\n"+t}
 function idxCsv0(){const o=idxRows.others;return csv(["slice","name","listings",...o.flatMap(d=>[`${d}_vs_${idxRows.base}_pct`,"ci_low","ci_high"])],
@@ -572,7 +599,8 @@ function renderLadder(){
 // events
 for(const id of ["f-dealer","f-market","f-model","f-year","f-band","only2","m-year","m-trim","m-drive","m-band"])$(id).addEventListener("change",()=>{st.page=0;render()});
 $("f-q").addEventListener("input",()=>{st.page=0;render()});
-$("reset").addEventListener("click",()=>{$("f").reset();st.page=0;render()});
+// the button's id shadows form.reset, so call the prototype's method
+$("reset").addEventListener("click",()=>{HTMLFormElement.prototype.reset.call($("f"));st.page=0;render()});
 $("v-list").addEventListener("click",()=>{st.view="list";st.page=0;render()});
 $("v-cmp").addEventListener("click",()=>{st.view="cmp";st.page=0;render()});
 $("v-idx").addEventListener("click",()=>{st.view="idx";render()});
@@ -586,7 +614,8 @@ $("t").tBodies[0].addEventListener("click",e=>{const tr=e.target.closest("tr");i
 $("v-win").addEventListener("change",render);$("t-mode").addEventListener("change",render);
 let lastW=0;const roTS=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==lastW){const first=!lastW;lastW=w;if(!first&&["inv","idx","chg","cmp"].includes(st.view))render()}});roTS.observe(document.querySelector("main"));$("f-new").addEventListener("change",()=>{st.page=0;render()});
 for(const id of ["c-rows","c-met","c-win"])$(id).addEventListener("change",render);
-for(const id of ["i-base","i-px","i-min"])$(id).addEventListener("change",render);
+for(const id of ["i-base","i-px"])$(id).addEventListener("change",render);
+$("i-more").addEventListener("toggle",drawIdxTs);
 $("prev").addEventListener("click",()=>{st.page--;render()});
 $("next").addEventListener("click",()=>{st.page++;render()});
 const sortBy=th=>{if(!th)return;const k=th.dataset.k,s=st.sort[st.view];st.sort[st.view]=[k,s[0]===k?-s[1]:1];render()};
